@@ -18,8 +18,44 @@ for(const board of ['stopwatch-c152','waveshare-175g'])test(`browser talks to th
  const dir=await mkdtemp(join(tmpdir(),'trainer-usb-'));let child,client,diagnostic="";
  try{
   const device=new URL('../device/',import.meta.url).pathname;
-  const firmwareVersion=board==='waveshare-175g'?'1.18-WSdev17-gpsretry':'1.18-SWdev11-webusb';
+  const firmwareVersion=board==='waveshare-175g'?'1.18-WSdev21-arcade-round':'1.18-SWdev11-webusb';
   const receiver=join(device,board==='waveshare-175g'?'waveshare/trainer_transfer.cpp':'trainer_transfer.cpp');
+  await writeFile(join(dir,'arcade_device.h'),`#pragma once
+#include <stdint.h>
+#include <stddef.h>
+struct esp_partition_t;
+inline void arcadeBoot(const esp_partition_t*){}
+inline void arcadeStatus(uint32_t&n,uint32_t&sum){n=0;sum=0;}
+inline const char* arcadeInstall(const uint8_t*,size_t){return nullptr;}
+`);
+  await writeFile(join(dir,'arcade_cart.h'),`#pragma once
+#include <stdint.h>
+namespace Arcade{
+constexpr uint32_t MaxCart=65536;
+inline uint32_t word(const uint8_t*p){return uint32_t(p[0])|(uint32_t(p[1])<<8)|(uint32_t(p[2])<<16)|(uint32_t(p[3])<<24);}
+}
+`);
+  await writeFile(join(dir,'wifi_ota.h'),`#pragma once
+#include <stdint.h>
+#include <stddef.h>
+#include <string.h>
+namespace WifiOta{
+struct Config{int16_t tzOffsetMin=480;};
+inline const Config& config(){static Config c;return c;}
+inline bool decodeHexStr(const char*hex,char*out,size_t outCap){
+  if(!out||!outCap)return false; out[0]=0;
+  if(!hex||!hex[0]||(hex[0]=='-'&&hex[1]==0))return true;
+  size_t len=strlen(hex); if(len%2||len/2>=outCap)return false;
+  for(size_t i=0;i<len;i+=2){
+    auto hv=[](char c)->int{if(c>='0'&&c<='9')return c-'0';if(c>='a'&&c<='f')return c-'a'+10;if(c>='A'&&c<='F')return c-'A'+10;return -1;};
+    int a=hv(hex[i]),b=hv(hex[i+1]); if(a<0||b<0)return false;
+    out[i/2]=char((a<<4)|b);
+  }
+  out[len/2]=0; return true;
+}
+inline bool setConfig(const char*,const char*,const char*,int16_t=480){return true;}
+}
+`);
   await writeFile(join(dir,'Arduino.h'),`#pragma once
 #include <string>
 #include <stdint.h>
@@ -50,8 +86,11 @@ int esp_partition_erase_range(const esp_partition_t*,size_t,size_t);
 #include <iostream>
 #include <cstring>
 #include <cassert>
-uint32_t clockMs=0;bool allocationFails=false;SerialStub Serial;bool artworkBusy=false,customSlot=false;
+uint32_t clockMs=0;bool allocationFails=false;SerialStub Serial;bool artworkBusy=false,customSlot=false,bgFull=false;uint32_t syncedEpoch=0;int16_t syncedTz=480;
 bool trainerArtworkBusy(){return artworkBusy;}bool trainerHasCustomSlot(){return customSlot;}
+bool trainerBgFullMode(){return bgFull;}void trainerSetBgFullMode(bool full){bgFull=full;}
+void trainerNotifyArtworkSynced(){}
+void trainerSyncTimeFromUsb(uint32_t localEpoch,int16_t tzOffsetMin){syncedEpoch=localEpoch;syncedTz=tzOffsetMin;}
 std::vector<uint8_t> flash(0x9e0000,255);const esp_partition_t partition={0x610000,0x9e0000,false};
 const esp_partition_t*esp_partition_find_first(int,int,const char*){return &partition;}
 int esp_partition_read(const esp_partition_t*,size_t o,void*p,size_t n){assert(o+n<=flash.size());memcpy(p,flash.data()+o,n);return 0;}
@@ -94,6 +133,13 @@ int main(){trainerSceneBegin();trainerTransferBegin();std::string line;while(std
   await client.request('TESTIDLE',kind=>kind==='TEST');const custom=await client.upload(playable);assert.equal(custom.generation,3);
   await client.request('TESTSLOT',kind=>kind==='TEST');await assert.rejects(client.upload(second),{code:'companion_required'});assert.equal((await client.info()).generation,3);
   await client.request('TESTREBOOT',kind=>kind==='RESET');assert.equal((await client.info()).crc,custom.crc);
+  if(board==='waveshare-175g'){
+    assert.equal(await client.setBgMode('full'),'full');
+    assert.equal((await client.info()).bgmode,'full');
+    assert.equal(await client.setBgMode('window'),'window');
+    await client.syncTime(new Date('2026-12-11T08:00:00Z'));
+    assert.equal(await client.setWifiConfig({ssid:'BlockPlanet24G',pass:'camp2027',otaUrl:'https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/ota.json'}),'ok');
+  }
   await client.close();assert.equal(client.closed,true);await assert.rejects(client.info(),{code:'disconnected'});assert.equal(errors,'');
  }catch(error){error.message+=` [${diagnostic}]`;throw error;}finally{await client?.close();child?.kill();await rm(dir,{recursive:true,force:true});}
 });

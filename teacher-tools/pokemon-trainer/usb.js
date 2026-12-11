@@ -58,6 +58,22 @@ export class ArtworkConnection {
     }
   }
   async info(){const r=await this.request('HELLO',kind=>kind==='INFO',{retries:1});return parseInfo(r.body);}
+  async setBgMode(mode){
+    const m=mode==='full'?'full':'window';
+    const r=await this.request(`BGMODE ${m}`,(kind,body)=>kind==='BGMODE'&&(body==='window'||body==='full'),{retries:1});
+    return r.body;
+  }
+  async syncTime(date=new Date()){
+    const tzMin=-date.getTimezoneOffset();
+    const localEpoch=Math.floor(date.getTime()/1000)+tzMin*60;
+    const r=await this.request(`TIME ${localEpoch} ${tzMin}`,kind=>kind==='TIME',{retries:1});
+    return r.body;
+  }
+  async setWifiConfig({ssid='',pass='',otaUrl=''}={}){
+    const enc=s=>s?hex(new TextEncoder().encode(s)):'-';
+    const r=await this.request(`WIFI ${enc(ssid)} ${enc(pass)} ${enc(otaUrl)}`,(kind,body)=>kind==='WIFI'&&body==='ok',{retries:1});
+    return r.body;
+  }
   async upload(bytes,{signal,onProgress=()=>{}}={}){
     if(this.uploading)throw new DeviceError('busy','正在傳送作品。');
     const artwork=decodeDevice(bytes);const crc=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(12,true).toString(16).padStart(8,'0');

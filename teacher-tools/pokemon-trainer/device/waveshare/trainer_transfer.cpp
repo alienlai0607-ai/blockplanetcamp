@@ -1,11 +1,18 @@
 #include "trainer_transfer.h"
+#include "arcade_device.h"
+#include "arcade_cart.h"
 #include "trainer_store.h"
 #include "trainer_scene.h"
+#include "wifi_ota.h"
 #include <esp_partition.h>
 #include <esp_system.h>
 
 extern bool trainerArtworkBusy();
 extern bool trainerHasCustomSlot();
+extern bool trainerBgFullMode();
+extern void trainerSetBgFullMode(bool full);
+extern void trainerNotifyArtworkSynced();
+extern void trainerSyncTimeFromUsb(uint32_t localEpoch, int16_t tzOffsetMin);
 namespace {
 class PartitionFlash:public TrainerStore::Flash {
  public:
@@ -21,6 +28,7 @@ TrainerStore::Store store(flash);
 uint8_t *incoming=nullptr;
 uint32_t expected=0,received=0,expectedCRC=0,lastActivity=0;
 char session[9]={},committed[9]={};
+bool gameUpload=false;
 bool partitionOK=false,storageLoaded=false;
 void abortTransfer(){free(incoming);incoming=nullptr;expected=received=expectedCRC=0;session[0]=0;}
 bool number(const char*s,uint32_t&value,int base=10){
@@ -31,14 +39,16 @@ bool number(const char*s,uint32_t&value,int base=10){
 bool tokenOK(const char*s){uint32_t ignored;return s&&strlen(s)==8&&number(s,ignored,16);}
 void reply(const char*token,const char*kind,const char*message){Serial.printf("TP %s %s %s\n",token,kind,message);}
 void info(const char*token,const char*version){
-  Serial.printf("TP %s INFO protocol=1 board=waveshare-175g fw=%s max=65536 chunk=256 storage=%s size=%lu crc=%08lx generation=%lu capabilities=backgrounds,trainer-v1,companion-v1,food-v1\n",token,version,
-    partitionOK&&storageLoaded?store.state():"blocked",(unsigned long)store.active.size,(unsigned long)store.active.crc,(unsigned long)store.active.sequence);
+  Serial.printf("TP %s INFO protocol=1 board=waveshare-175g fw=%s max=65536 chunk=256 storage=%s size=%lu crc=%08lx generation=%lu bgmode=%s capabilities=backgrounds,trainer-v1,companion-v1,food-v1,arcade-v1,bgmode-v1,time-v1,wifi-v1,ota-v1\n",token,version,
+    partitionOK&&storageLoaded?store.state():"blocked",(unsigned long)store.active.size,(unsigned long)store.active.crc,(unsigned long)store.active.sequence,
+    trainerBgFullMode()?"full":"window");
 }
 }
 void trainerTransferBegin(){
   flash.partition=esp_partition_find_first(ESP_PARTITION_TYPE_DATA,ESP_PARTITION_SUBTYPE_DATA_FAT,"ffat");
   partitionOK=flash.partition&&flash.partition->address==TrainerStore::PARTITION_ADDRESS&&flash.partition->size==TrainerStore::PARTITION_SIZE&&!flash.partition->encrypted;
   if(!partitionOK){flash.partition=nullptr;return;}
+  arcadeBoot(flash.partition);
   auto *scratch=static_cast<uint8_t*>(ps_malloc(TrainerAssets::MAX_BYTES));
   if(!scratch)return;
   size_t size=store.load(scratch,TrainerAssets::MAX_BYTES);storageLoaded=true;
@@ -55,16 +65,44 @@ bool trainerTransferCommand(const String &line,const char *version){
   if(!tokenOK(token)||!command)return true;
   char *a=strtok_r(nullptr," ",&save),*b=strtok_r(nullptr," ",&save),*extra=strtok_r(nullptr," ",&save);
   if(!strcmp(command,"HELLO")&&!a){info(token,version);return true;}
+  if(!strcmp(command,"BGMODE")&&!b){
+    if(!a){reply(token,"BGMODE",trainerBgFullMode()?"full":"window");return true;}
+    if(!strcmp(a,"window")){trainerSetBgFullMode(false);reply(token,"BGMODE","window");return true;}
+    if(!strcmp(a,"full")){trainerSetBgFullMode(true);reply(token,"BGMODE","full");return true;}
+    reply(token,"ERR","invalid_bgmode");return true;
+  }
+  if(!strcmp(command,"TIME")){
+    uint32_t ep=0;
+    if(!a||!number(a,ep)||ep<1735689600u){reply(token,"ERR","invalid_time");return true;}
+    int16_t tz=480;
+    if(b){ long v=strtol(b,nullptr,10); if(v>=-720&&v<=840)tz=int16_t(v); }
+    trainerSyncTimeFromUsb(ep,tz);
+    Serial.printf("TP %s TIME %lu %d\n",token,(unsigned long)ep,(int)tz);
+    return true;
+  }
+  if(!strcmp(command,"WIFI")){
+    char ssid[33]={},pass[65]={},url[129]={};
+    if(!a||!WifiOta::decodeHexStr(a,ssid,sizeof ssid)||!WifiOta::decodeHexStr(b,pass,sizeof pass)||!WifiOta::decodeHexStr(extra,url,sizeof url)){
+      reply(token,"ERR","invalid_wifi");return true;
+    }
+    if(!WifiOta::setConfig(ssid,pass,extra?url:nullptr,WifiOta::config().tzOffsetMin)){
+      reply(token,"ERR","storage_write");return true;
+    }
+    reply(token,"WIFI","ok");return true;
+  }
   if(!strcmp(command,"ABORT")&&!a){if(!incoming||!strcmp(token,session)){abortTransfer();reply(token,"ABORTED","ok");}else reply(token,"ERR","busy");return true;}
-  if(!strcmp(command,"BEGIN")){
+  if(!strcmp(command,"GAMEINFO")&&!a){uint32_t n,sum;arcadeStatus(n,sum);Serial.printf("TP %s GAME %lu %08lx\n",token,(unsigned long)n,(unsigned long)sum);return true;}
+  bool wantGame=!strcmp(command,"GBEGIN");
+  if(wantGame||!strcmp(command,"BEGIN")){
     uint32_t size,crc;
-    if(extra||!number(a,size)||!b||strlen(b)!=8||!number(b,crc,16)||size<TrainerAssets::HEADER||size>TrainerAssets::MAX_BYTES){reply(token,"ERR","invalid_size");return true;}
-    if(!partitionOK||!storageLoaded||!store.available()){reply(token,"ERR","storage_blocked");return true;}
-    if(incoming){if(!strcmp(token,session)&&size==expected&&crc==expectedCRC){Serial.printf("TP %s READY %lu\n",token,(unsigned long)received);lastActivity=millis();}else reply(token,"ERR","busy");return true;}
+    if(extra||!number(a,size)||!b||strlen(b)!=8||!number(b,crc,16)||size<TrainerAssets::HEADER||size>(wantGame?Arcade::MaxCart:TrainerAssets::MAX_BYTES)){reply(token,"ERR","invalid_size");return true;}
+    if(!partitionOK||(!wantGame&&(!storageLoaded||!store.available()))){reply(token,"ERR","storage_blocked");return true;}
+    if(incoming){if(wantGame==gameUpload&&!strcmp(token,session)&&size==expected&&crc==expectedCRC){Serial.printf("TP %s READY %lu\n",token,(unsigned long)received);lastActivity=millis();}else reply(token,"ERR","busy");return true;}
     incoming=static_cast<uint8_t*>(ps_malloc(size));if(!incoming){reply(token,"ERR","memory");return true;}
-    expected=size;expectedCRC=crc;received=0;strcpy(session,token);committed[0]=0;lastActivity=millis();reply(token,"READY","0");return true;
+    gameUpload=wantGame;expected=size;expectedCRC=crc;received=0;strcpy(session,token);committed[0]=0;lastActivity=millis();reply(token,"READY","0");return true;
   }
   if(!strcmp(command,"COMMIT")&&!a&&!incoming&&!strcmp(token,committed)){
+    if(gameUpload){uint32_t n,sum;arcadeStatus(n,sum);Serial.printf("TP %s STORED %lu %08lx\n",token,(unsigned long)n,(unsigned long)sum);return true;}
     Serial.printf("TP %s STORED %lu %08lx\n",token,(unsigned long)store.active.size,(unsigned long)store.active.crc);return true;
   }
   if(!incoming||strcmp(token,session)){reply(token,"ERR","no_session");return true;}
@@ -79,6 +117,12 @@ bool trainerTransferCommand(const String &line,const char *version){
     Serial.printf("TP %s ACK %lu\n",token,(unsigned long)received);return true;
   }
   if(!strcmp(command,"COMMIT")&&!a){
+    if(gameUpload){
+      if(received!=expected||Arcade::word(incoming+8)!=expectedCRC){reply(token,"ERR","invalid_package");abortTransfer();return true;}
+      const char*error=trainerArtworkBusy()?"game_busy":arcadeInstall(incoming,expected);
+      if(error)reply(token,"ERR",error);else{strcpy(committed,token);Serial.printf("TP %s STORED %lu %08lx\n",token,(unsigned long)expected,(unsigned long)expectedCRC);}
+      abortTransfer();return true;
+    }
     TrainerAssets::Package p;
     if(received!=expected){reply(token,"ERR","incomplete");return true;}
     if(!p.load(incoming,expected)||TrainerAssets::u32(incoming+12)!=expectedCRC){reply(token,"ERR","invalid_package");abortTransfer();return true;}
@@ -88,6 +132,7 @@ bool trainerTransferCommand(const String &line,const char *version){
     if(!scene){reply(token,"ERR","memory");abortTransfer();return true;}
     if(!store.commit(incoming,expected)){free(scene);reply(token,"ERR",store.available()?"storage_write":"storage_blocked");abortTransfer();return true;}
     trainerScenePublish(scene);strcpy(committed,token);abortTransfer();
+    trainerNotifyArtworkSynced();
     Serial.printf("TP %s STORED %lu %08lx\n",token,(unsigned long)store.active.size,(unsigned long)store.active.crc);return true;
   }
   reply(token,"ERR","invalid_command");return true;

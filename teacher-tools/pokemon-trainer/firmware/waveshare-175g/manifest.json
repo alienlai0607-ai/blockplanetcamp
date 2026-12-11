@@ -3,31 +3,48 @@
   "board": "waveshare-175g",
   "chip": "ESP32-S3",
   "flashBytes": 16777216,
-  "version": "1.18-WSdev10-175g",
+  "version": "1.18-WSdev21-arcade-round",
+  "url": "https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/game.bin",
   "hardwareTested": false,
   "features": [
     "background-upload",
+    "bgmode-window-or-full",
     "local-friendly-battle",
+    "real-level-4move-link-battle",
+    "coop-world-boss-raid",
+    "5-elemental-combo-finishers",
+    "home-friend-visit",
     "battle-music",
-    "type-effects",
+    "75-unique-move-vfx",
+    "true-battle-physics",
     "capture-animation",
     "trainer-profile",
     "trainer-intro",
     "peer-trainer-card",
     "clock-battery-status",
+    "usb-and-wifi-ntp-real-time",
+    "dual-mode-wifi-ota",
     "software-shutdown",
     "boot-trainer-intro",
     "trainer-companion",
     "trainer-auto-motion",
     "custom-companion",
     "custom-food",
-    "peer-companion-card"
+    "peer-companion-card",
+    "shop-and-24-skill-books",
+    "motion-magic-qte",
+    "nfc-magic-cards-and-egg",
+    "footprint-adventure-map",
+    "personality-and-diary",
+    "gentle-rest-reminder",
+    "arcade-cartridge",
+    "imu-step-explore-no-gps"
   ],
   "linkBattle": {
     "protocol": 3,
     "rules": "334c5031",
-    "level": 50,
-    "mode": "local-1v1"
+    "level": "real",
+    "mode": "local-1v1-and-coop-raid"
   },
   "files": [
     {
@@ -51,12 +68,12 @@
     {
       "file": "game.bin",
       "offset": 65536,
-      "bytes": 2156096,
-      "sha256": "8528930219c3b671a5a0a4614c9a092f3a65dcf8672eb167bfa4cc660bdc6ec3"
+      "bytes": 2954992,
+      "sha256": "2761a9792146bbf000e6ba5a5ff93af22c5e12fc694b7ec7ab32881b6f67e440"
     }
   ],
   "source": {
     "file": "source.zip",
-    "sha256": "f68bc7857cee75a750363f6ea68d1ced26e9addb0950d1d43084f517f9a6b97d"
+    "sha256": "50f93fb85c5b1a4b3a1500a4049f5953e1c991baceb9bd0ec4f968e11d030ee2"
   }
 }

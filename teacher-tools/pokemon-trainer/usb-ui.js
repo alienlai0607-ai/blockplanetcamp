@@ -1,6 +1,8 @@
 import {boardProfile} from './boards.js?v=2';
-import {ArtworkConnection} from './usb.js?v=9';
+import {ArtworkConnection} from './usb.js?v=10';
 import {FirmwareInstaller,latestBackup} from './firmware.js?v=5';
+
+const DEFAULT_OTA_URL='https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/ota.json';
 
 export function mountDevicePanel({getArtwork,download,toast}){
   const $=id=>document.getElementById(id),supported=globalThis.isSecureContext&&!!navigator.serial;
@@ -9,7 +11,19 @@ export function mountDevicePanel({getArtwork,download,toast}){
   try{const requested=new URLSearchParams(window.location.search).get('board');if(requested)$('firmwareBoard').value=boardProfile(requested).id;}catch{}
 
   const selectedBoard=()=>boardProfile($('firmwareBoard').value);
-  function showBoard(){const board=selectedBoard();$('boardConfirmation').textContent=`我確認手上的設備是 ${board.name}。`;$('firmwareVersion').textContent=`${board.name} 專用 · 自繪夥伴與食物版 · 雙方連線都需更新`;$('boardDownloadHelp').textContent=board.help;$('firmwareSource').href=`./firmware/${board.directory}/source.zip`;$('firmwareCredits').href=`./firmware/${board.directory}/TamaPoke-CREDITS.md`;}
+  function showBoard(){
+    const board=selectedBoard();
+    const isWaveshare=board.id==='waveshare-175g';
+    $('boardConfirmation').textContent=`我確認手上的設備是 ${board.name}。`;
+    $('firmwareVersion').textContent=isWaveshare
+      ?`${board.name} 專用 · 1.18-WSdev21（75招獨立特效・六大玩法・Wi-Fi無線OTA・去GPS計步）`
+      :`${board.name} 專用 · 自繪夥伴與食物版 · 雙方連線都需更新`;
+    if($('waveshareHighlights'))$('waveshareHighlights').hidden=!isWaveshare;
+    $('boardDownloadHelp').textContent=board.help;
+    $('firmwareSource').href=`./firmware/${board.directory}/source.zip`;
+    $('firmwareCredits').href=`./firmware/${board.directory}/TamaPoke-CREDITS.md`;
+    if($('firmwareOtaBin'))$('firmwareOtaBin').href=`./firmware/${board.directory}/game.bin`;
+  }
   showBoard();
   $('firmwareBoard').addEventListener('change',()=>{if(firmwareBusy||installer?.ready)return;$('confirmStopWatch').checked=false;backup=null;downloaded=false;$('confirmBackup').checked=false;$('confirmErase').checked=false;$('firmwareProgress').hidden=true;firmwareStatus('請確認板型，連接後會先備份與校驗。');showBoard();flashControls();});
   function diagnostic(message){diagnosticLines.push(`${new Date().toISOString()} ${String(message).slice(0,600)}`);diagnosticLines=diagnosticLines.slice(-120);$('firmwareLog').textContent=diagnosticLines.join('\n');$('firmwareDownloadLog').disabled=firmwareBusy||!diagnosticLines.length;}
@@ -17,8 +31,11 @@ export function mountDevicePanel({getArtwork,download,toast}){
   const storageHelp=detail=>/^1\.18-SWdev11-/.test(detail?.fw||'')?'作品尚未寫入。請按下方「安裝／更新遊戲系統」，選「更新現有遊戲」更新到最新版（含作品區修正），再重新連接傳送。':'作品儲存區未通過安全檢查，已停止寫入。請保留完整 USB 備份供檢查。';
   const firmwareStatus=(text,error=false)=>{$('firmwareStatus').textContent=text;$('firmwareStatus').classList.toggle('error',error);};
   function controls(){
+    const caps=info?.capabilities?.split(',')||[];
     $('usbConnect').disabled=!supported||busy||!!connection||firmwareBusy;
     $('usbSend').disabled=!connection||!info||info.storage==='blocked'||busy||firmwareBusy;
+    if($('usbSaveWifi'))$('usbSaveWifi').disabled=!connection||!info||busy||firmwareBusy;
+    if($('usbSyncTime'))$('usbSyncTime').disabled=!connection||!info||busy||firmwareBusy||!caps.includes('time-v1');
     $('usbDisconnect').hidden=!connection;$('usbDisconnect').disabled=busy;
     $('usbCancel').hidden=!busy;$('openFirmware').disabled=busy||firmwareBusy;
   }
@@ -44,7 +61,12 @@ export function mountDevicePanel({getArtwork,download,toast}){
       const port=await navigator.serial.requestPort();
       candidate=new ArtworkConnection(port,{onDisconnect:()=>{connection=null;info=null;controls();status('設備已離線，重新接上後可再連接。');}});
       info=await candidate.open();connection=candidate;
-      status(info.storage==='blocked'?storageHelp(info):`已連接 ${boardProfile(info.board).shortName} · ${info.fw}${info.size?' · 已有自繪作品':''}`,info.storage==='blocked');
+      if($('homeBgMode')&&(info.bgmode==='window'||info.bgmode==='full'))$('homeBgMode').value=info.bgmode;
+      let timeSynced=false;
+      if(info.capabilities?.split(',').includes('time-v1')){
+        try{await candidate.syncTime(new Date());timeSynced=true;}catch{}
+      }
+      status(info.storage==='blocked'?storageHelp(info):`已連接 ${boardProfile(info.board).shortName} · ${info.fw}${timeSynced?' · 已自動校準真實時間':''}${info.size?' · 已有自繪作品':''}${info.bgmode?` · ${info.bgmode==='full'?'全螢幕基地':'窗景融合'}`:''}`,info.storage==='blocked');
     }catch(error){if(candidate)await candidate.close();connection=null;info=null;status(error.name==='NotFoundError'?'已取消選擇設備。':error.message,true);}
     finally{busy=false;controls();}
   });
@@ -59,11 +81,44 @@ export function mountDevicePanel({getArtwork,download,toast}){
         if(phase==='sending')status(`正在傳送作品… ${Math.floor(done/total*100)}%`);
         if(phase==='committing'){$('usbProgress').removeAttribute('value');$('usbCancel').disabled=true;status('正在儲存與校驗，請保持連線。');}
       }});
-      status('作品已寫入並校驗成功！請在遊戲機按「夥伴 → 自畫上場」。食物、訓練家與背景已套用，原有進度保留。');toast('夥伴和食物已放進遊戲機！');
+      const wantMode=$('homeBgMode')?.value==='full'?'full':'window';
+      if(info.capabilities?.split(',').includes('bgmode-v1')){
+        try{info.bgmode=await current.setBgMode(wantMode);}catch{}
+      }
+      const modeName=(info.bgmode||wantMode)==='full'?'全螢幕基地':'窗景融合';
+      status(`作品已寫入並校驗成功！家裡背景已套用「${modeName}」，點窗戶或小鎮可隨時切換。原有進度完整保留。`);toast(`作品已同步（${modeName}）！`);
     }catch(error){$('usbProgress').hidden=true;if(error.code==='storage_blocked'){if(info)info.storage='blocked';status(storageHelp(info),true);}else status(error.message,true);}
     finally{busy=false;controller=null;controls();}
   });
   $('usbCancel').addEventListener('click',()=>{controller?.abort();$('usbCancel').disabled=true;status('正在取消傳送…');});
+  $('homeBgMode')?.addEventListener('change',async()=>{
+    if(!connection||!info||busy||firmwareBusy||!info.capabilities?.split(',').includes('bgmode-v1'))return;
+    const mode=$('homeBgMode').value==='full'?'full':'window';
+    try{info.bgmode=await connection.setBgMode(mode);toast(`遊戲機已切換為「${info.bgmode==='full'?'全螢幕基地':'窗景融合'}」！`);}
+    catch(error){status(error.message,true);}
+  });
+  $('usbSyncTime')?.addEventListener('click',async()=>{
+    if(!connection||!info||busy||firmwareBusy)return;
+    busy=true;controls();
+    try{
+      await connection.syncTime(new Date());
+      toast('真實時間已同步到遊戲機硬體時鐘！');
+      status('已將電腦目前時間寫入遊戲機硬體時鐘（PCF85063 RTC）。');
+    }catch(error){status(error.message,true);}
+    finally{busy=false;controls();}
+  });
+  $('usbSaveWifi')?.addEventListener('click',async()=>{
+    if(!connection||!info||busy||firmwareBusy)return;
+    const ssid=$('wifiSsid')?.value.trim()||'',pass=$('wifiPass')?.value||'',otaUrl=($('wifiOtaUrl')?.value.trim()||DEFAULT_OTA_URL);
+    if(!ssid){toast('請先輸入 2.4GHz Wi-Fi 名稱');return;}
+    busy=true;controls();
+    try{
+      await connection.setWifiConfig({ssid,pass,otaUrl});
+      toast('Wi-Fi 與無線更新設定已存進遊戲機！');
+      status(`已寫入 Wi-Fi「${ssid}」與雲端更新網址！現在可在遊戲機點「秘密基地 → 好友作客 → Wi-Fi 更新」使用。`);
+    }catch(error){status(error.message,true);}
+    finally{busy=false;controls();}
+  });
   $('openFirmware').addEventListener('click',async()=>{
     if(busy||firmwareBusy)return;
     if(info?.board){$('firmwareBoard').value=info.board;$('confirmStopWatch').checked=false;showBoard();}

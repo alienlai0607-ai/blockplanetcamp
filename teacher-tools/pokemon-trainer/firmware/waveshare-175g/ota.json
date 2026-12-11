@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "board": "waveshare-175g",
+  "version": "1.18-WSdev21-arcade-round",
+  "url": "https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/game.bin",
+  "bytes": 2954992,
+  "sha256": "2761a9792146bbf000e6ba5a5ff93af22c5e12fc694b7ec7ab32881b6f67e440",
+  "notes": "75 招獨立像素特效、六大獨門玩法、雙機合作巨型 BOSS、真實等級 4 招 PK、探險商店＆技能書、USB/Wi-Fi 真實對時與雙模式無線 OTA（已移除 GPS 改 IMU 計步探索）"
+}
