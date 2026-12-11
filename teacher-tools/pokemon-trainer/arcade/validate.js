@@ -1,4 +1,4 @@
-import {action,actions,controls,events,guards,kinds,origins,props,skins,symbols,themes} from './projects.js';
+import {action,actions,controls,effectKinds,events,guards,kinds,origins,props,sayBadges,sfxKinds,skins,symbols,themes} from './projects.js';
 import {categories} from './roles.js';
 function check(ok){if(!ok)throw Error('這份作品的格式或數值不完整。');}
 const option=(set,v)=>Object.hasOwn(set,v);
@@ -34,6 +34,9 @@ export function validate(p){
     check(rows.every(r=>typeof r==='string'&&r.length===rows[0].length&&Array.from(r).every(c=>option(symbols,c))));
   }
   check(Array.isArray(p.rules)&&p.rules.length<=100&&Array.isArray(p.functions)&&p.functions.length<=24);
+  if(p.variables!==undefined){
+    check(Array.isArray(p.variables)&&p.variables.length<=32&&p.variables.every(v=>typeof v==='string'&&v.trim().length>0&&v.length<=20));
+  }
   const knownRole=id=>id==='player'||p.roles?.some(r=>r.id===id);
   if(p.roles!==undefined){
     check(Array.isArray(p.roles)&&p.roles.length>=1&&p.roles.length<=64);
@@ -47,17 +50,30 @@ export function validate(p){
   }
   if(p.scenePixels!==undefined)check(colors(p.scenePixels,4096));
   const collisionTarget=id=>knownRole(id)||typeof id==='string'&&id.startsWith('#')&&option(categories,id.slice(1));
+  const thresholdGuards=['scoreAt','scoreEq','scoreLt','lifeAt','varAt','varEq','varLt','chance'];
+  const varGuards=['varAt','varEq','varLt'];
   const steps=(list,depth=0)=>{
     check(depth<8);
     check(Array.isArray(list)&&list.length<=48);
     for(const a of list){
       check(a&&option(actions,a.op));
       const d=action(a.op);
-      for(const [k,set] of Object.entries({kind:kinds,art:skins,origin:origins,prop:props}))if(k in d)check(option(set,a[k])||k==='art'&&a.op==='skin'&&Object.hasOwn(p.poses||{},a[k])||k==='kind'&&knownRole(a[k])&&a[k]!=='player');
+      for(const [k,set] of Object.entries({kind:kinds,art:skins,origin:origins,prop:props})){
+        if(!(k in d))continue;
+        if(a.op==='effect'&&k==='kind'){check(option(effectKinds,a.kind));continue;}
+        if(a.op==='playSfx'&&k==='kind'){check(option(sfxKinds,a.kind));continue;}
+        check(option(set,a[k])||k==='art'&&a.op==='skin'&&Object.hasOwn(p.poses||{},a[k])||k==='kind'&&knownRole(a[k])&&a[k]!=='player');
+      }
       for(const k of ['value','vx','vy','follow','bonus'])if(k in d)check(num(k==='bonus'?(a[k]??0):a[k],-2000,2000));
-      if('name' in d)check(typeof a.name==='string'&&a.name.length>0&&a.name.length<=20);
+      if('name' in d){
+        if(a.op==='actorSay')check(option(sayBadges,a.name)||typeof a.name==='string'&&a.name.length>0&&a.name.length<=8);
+        else if(a.op==='condition'){if(varGuards.includes(a.when)||a.name!==undefined)check(typeof a.name==='string'&&a.name.length>0&&a.name.length<=20);}
+        else check(typeof a.name==='string'&&a.name.length>0&&a.name.length<=20);
+      }
       if('count' in d)check(int(a.count,1,8));
       if(a.op==='dragActor')check(['xy','x','y'].includes(a.axes??'xy'));
+      if(a.op==='countdown')check(num(a.value,0,999));
+      if(a.op==='lifeSet')check(num(a.value,1,99));
       if('role' in d)check(knownRole(a.role)||a.op!=='createActor'&&['@first','@second'].includes(a.role));
       if(a.op==='createActor')check(a.role!=='player'&&num(a.x,0,1920)&&num(a.y,0,1280));
       if(a.op==='moveTo')for(const v of [a.x,a.y])check(['touchX','touchY'].includes(v)||num(v,-2000,2000));
@@ -67,7 +83,13 @@ export function validate(p){
       if('fn' in d)check(int(a.fn,0,p.functions.length-1));
     }
   };
-  for(const r of p.rules){check(r&&option(events,r.on)&&option(guards,r.when)&&int(r.ms,40,60000));if(['scoreAt','lifeAt','varAt'].includes(r.when))check(num(r.threshold,-2000,2000));if(r.when==='varAt')check(typeof r.name==='string'&&r.name.length>0&&r.name.length<=20);if(r.on==='collision')check(collisionTarget(r.first)&&collisionTarget(r.second));steps(r.steps);}
+  for(const r of p.rules){
+    check(r&&option(events,r.on)&&option(guards,r.when)&&int(r.ms,40,60000));
+    if(thresholdGuards.includes(r.when))check(num(r.threshold,-2000,2000));
+    if(varGuards.includes(r.when))check(typeof r.name==='string'&&r.name.length>0&&r.name.length<=20);
+    if(r.on==='collision')check(collisionTarget(r.first)&&collisionTarget(r.second));
+    steps(r.steps);
+  }
   for(const f of p.functions){check(f&&typeof f.name==='string'&&f.name.length<=32);steps(f.steps);}
   // Disallow recursive calls so a child's program always returns to the next game frame.
   function visit(i,path){

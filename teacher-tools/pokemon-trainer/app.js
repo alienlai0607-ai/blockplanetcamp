@@ -2,10 +2,10 @@ import {FOOD_NAMES,foodLayer,makeFoods} from './food.js?v=1';
 import {simplifyXiaobuExample} from './mascot.js?v=xiaobu3';
 import {drawTogether,TOGETHER_SCENES} from './trainer-motion.js?v=2';
 import {drawStatusPreview} from './status-preview.js?v=1';
-import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate} from './model.js?v=xiaobu3';
-import {DEVICE,SCENES,encodeDevice,decodeDevice,drawDevice,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=6';
+import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261211-pokki2';
+import {DEVICE,SCENES,COMPANION_PROTOTYPES,encodeDevice,decodeDevice,drawDevice,drawCozyHome,drawFeedPreview,drawPosterCard,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=20261211-pokki2';
 import {AnimationPlayer} from './playback.js?v=4';
-import {mountDevicePanel} from './usb-ui.js?v=10';
+import {mountDevicePanel} from './usb-ui.js?v=20261211-pokki2';
 
 import {TRAINER_KEY,makeTrainer,upgradeTrainerExample,readTrainer,serializeTrainer,trainerName,drawTrainerIntro} from './trainer.js?v=2';
 
@@ -34,7 +34,7 @@ let pointer=null, last=null, saveTimer, toastTimer, dirty=!damagedStorage, keybo
 let confirmResolve=null;
 let onion=true;
 let renderedProjectId=null;
-let deviceScene='exploration',deviceArt=null,deviceBytes=null;
+let deviceScene='home',homeBgMode='window',deviceArt=null,deviceBytes=null,feedTimer=null,feedStarted=0;
 const player=new AnimationPlayer(()=>renderPreview());
 
 function toast(message) { $('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),4200); }
@@ -78,17 +78,23 @@ function render(updateAllFrames=true) {
   $('previewName').textContent=mode==='food'?FOOD_NAMES[foodKind]:mode==='trainer'?trainerName(trainer.name):nameOf(project.name);
   $('previewStats').textContent=mode==='food'?'16 × 16 · 自繪食物':mode==='trainer'?'我的身分卡 · 32 × 32':`${project.width} × ${project.height} · ${project.frames.length} 格動畫`;
   $('canvasSize').value=String(target.width);$('canvasSize').disabled=mode!=='character';
-  $('canvasSizeLabel').textContent=mode==='food'?'食物畫布':mode==='background'?'背景畫布':'角色畫布';
+  $('canvasSize').hidden=mode!=='character';
+  if($('canvasSizeBadge')){$('canvasSizeBadge').hidden=mode==='character';$('canvasSizeBadge').textContent=`${target.width} × ${target.height}`;}
+  if($('namePencil'))$('namePencil').hidden=mode==='food';
+  if($('mascotExample'))$('mascotExample').hidden=mode!=='character';
+  if($('partnerElementPanel'))$('partnerElementPanel').hidden=mode!=='character';
+  if($('speedControls'))$('speedControls').hidden=mode==='food'||mode==='trainer';
+  $('canvasSizeLabel').textContent=mode==='food'?'點心畫布':mode==='background'?'世界畫布':'角色畫布';
   $('undo').disabled=!history.past.length;$('consoleB').disabled=!history.past.length;$('redo').disabled=!history.future.length;
   $('projectCount').textContent=collection.projects.length;
   $('projectNumber').textContent=String(collection.projects.indexOf(project)+1).padStart(3,'0');
 }
 function renderPreview() {
   if(mode==='food'){
-    const c=$('deviceCanvas');c.width=466;c.height=466;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#e9edcf';g.fillRect(0,0,466,466);
-    project.foods[foodKind].forEach((color,i)=>{if(color){g.fillStyle=color;g.fillRect(105+(i%16)*16,91+Math.floor(i/16)*16,16,16);}});
-    g.fillStyle='#27344b';g.font='bold 24px sans-serif';g.textAlign='center';g.fillText(FOOD_NAMES[foodKind],233,386);
-    $('previewName').textContent=FOOD_NAMES[foodKind];$('previewStats').textContent='16 × 16 · 自繪食物';$('playbackStatus').textContent='餵食時使用這張圖';return;
+    const elapsed=feedTimer?(performance.now()-feedStarted)/1600:0;
+    drawFeedPreview($('deviceCanvas'),project,foodKind,Math.min(1,elapsed));
+    drawStatusPreview($('deviceCanvas'),Number($('previewHour').value));
+    $('previewName').textContent=FOOD_NAMES[foodKind];$('previewStats').textContent='16 × 16 · 自繪點心';$('playbackStatus').textContent=feedTimer?'試餵中！夥伴吃得超開心 ♥':'點下方「試餵夥伴」搶先看動畫';return;
   }
 
   if(mode==='trainer'){
@@ -99,9 +105,18 @@ function renderPreview() {
     $('playbackStatus').textContent=(scene==='intro'?'丟球出場':TOGETHER_SCENES[scene])+(introTimer?' · 播放中':' · 按播放鍵試試');return;
   }
   const index=player.running?player.index:project.activeFrame;
-  if(deviceArt){const deviceFrame=player.running?player.index:project.activeFrame;drawDevice($('deviceCanvas'),deviceArt,time,deviceFrame,deviceScene);if($('deviceUIToggle').checked)drawStatusPreview($('deviceCanvas'),Number($('previewHour').value));}
+  if(deviceArt){
+    const deviceFrame=player.running?player.index:project.activeFrame;
+    if(deviceScene==='home'){
+      drawCozyHome($('deviceCanvas'),project,trainer,time,deviceFrame,homeBgMode,Number($('previewHour').value));
+      if($('deviceUIToggle').checked)drawStatusPreview($('deviceCanvas'),Number($('previewHour').value));
+    }else{
+      drawDevice($('deviceCanvas'),deviceArt,time,deviceFrame,deviceScene);
+      if($('deviceUIToggle').checked)drawStatusPreview($('deviceCanvas'),Number($('previewHour').value));
+    }
+  }
   renderSprite($('previewCanvas'),{...project,pixels:project.frames[index]});
-  $('playbackStatus').textContent=TIME_NAMES[time]+' · '+(player.running?`播放中 ${index+1} / ${project.frames.length}`:`預覽第 ${index+1} 格`);
+  $('playbackStatus').textContent=TIME_NAMES[time]+(deviceScene==='home'?(homeBgMode==='window'?' · 木屋窗景':' · 全螢幕基地'):' · 計步探索')+' · '+(player.running?`播放中 ${index+1} / ${project.frames.length}`:`第 ${index+1} 格`);
   for(const b of all('[data-frame]'))b.classList.toggle('is-playing',player.running&&Number(b.dataset.frame)===index);
 }
 function refreshDevice(full=true){
@@ -116,10 +131,12 @@ function refreshDevice(full=true){
   }
   $('deviceWarnings').replaceChildren(...deviceWarnings(project,deviceScene).map(message=>Object.assign(document.createElement('li'),{textContent:message})));
   $('explorationOverlay').toggleAttribute('hidden',deviceScene!=='exploration');$('homeOverlay').toggleAttribute('hidden',deviceScene!=='home');
-  $('deviceUI').toggleAttribute('hidden',(mode==='trainer'||mode==='food')||!$('deviceUIToggle').checked);
+  $('deviceUI').toggleAttribute('hidden',(mode==='trainer'||mode==='food'||deviceScene==='home')||!$('deviceUIToggle').checked);
   $('deviceGuides').toggleAttribute('hidden',mode!=='background'||!$('guideToggle').checked);
-  $('guideRegions').replaceChildren(...SCENES[deviceScene].regions.map(([x,y,w,h])=>{const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');for(const [k,v]of Object.entries({x,y,width:w,height:h}))rect.setAttribute(k,v);return rect;}));
-  const p=spritePlacement(project,deviceScene);$('guideCharacter').toggleAttribute('hidden',!p);
+  const guideKey=deviceScene==='home'?(homeBgMode==='window'?'homeWindow':'home'):'exploration';
+  $('guideRegions').replaceChildren(...SCENES[guideKey].regions.map(([x,y,w,h])=>{const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');for(const [k,v]of Object.entries({x,y,width:w,height:h}))rect.setAttribute(k,v);return rect;}));
+  if($('guideWindow'))$('guideWindow').toggleAttribute('hidden',guideKey!=='homeWindow');
+  const p=spritePlacement(project,deviceScene);$('guideCharacter').toggleAttribute('hidden',!p||guideKey==='homeWindow');
   if(p)for(const [k,v]of Object.entries({x:p.x+p.left*p.scale,y:p.y+p.top*p.scale,width:p.width,height:p.height}))$('guideCharacter').setAttribute(k,v);
 }
 $('previewMode').addEventListener('change',()=>{const playing=player.running;stopPlayback();$('previewStage').classList.toggle('device-mode',$('previewMode').value==='device');render();if(playing)togglePlayback();});
@@ -163,7 +180,7 @@ function renderBackgroundUI(updateAll=true) {
   $('downloadProject').lastChild.textContent=editingTrainer?'保存訓練家檔':'保存完整作品';$('importProject').lastChild.textContent=editingTrainer?'開啟訓練家檔':'開啟作品檔';$('fpsInput').disabled=editingTrainer||editingFood;$('deviceScene').disabled=editingTrainer||editingFood;
   if(editingTrainer){$('frameBadge').textContent='TRAINER · 32 × 32';all('[data-frame-step]').forEach(b=>b.disabled=true);}
   $('animationPanel').hidden=mode!=='character';$('backgroundPanel').hidden=!editingBackground;
-  $('drawingModeHint').textContent=editingFood?'正在畫'+FOOD_NAMES[foodKind]+' · 16 × 16；會出現在餵食選單和吃飯動畫。':editingTrainer?'正在畫自己 · 一張造型，自動帶入陪伴動作。':editingBackground?`正在畫${TIME_NAMES[time]}背景 · 64 × 64 像素，在「冒險小視窗」查看角色與場景。`:'正在畫角色 · 透明的地方會透出背景。';
+  $('drawingModeHint').textContent=editingFood?'正在畫'+FOOD_NAMES[foodKind]+' · 16 × 16；會出現在餵食選單和吃飯動畫。':editingTrainer?'正在畫自己 · 一張造型，自動帶入陪伴動作。':editingBackground?`正在畫${TIME_NAMES[time]}背景 · 64 × 64 像素，在「BlockPokki 1.75G 預覽」查看木屋窗景與全螢幕效果。`:'正在畫夥伴 · 透明的地方會透出背景。';
   $('coordinate').textContent=`${drawing().width} × ${drawing().height} 像素`;
   $('dpadCaption').textContent=editingBackground?'切換時段':'切換畫格';
   $('dpad').setAttribute('aria-label',editingBackground?'切換背景時段':'切換動畫畫格');
@@ -175,7 +192,7 @@ function renderBackgroundUI(updateAll=true) {
   });
   renderSprite($('previewBackground'),backgroundLayer(project,time));
   $('previewBackground').setAttribute('aria-label',`${TIME_NAMES[time]}自繪背景`);
-  $('deviceTimeLabel').textContent=TIME_NAMES[time];
+  $('deviceTimeLabel').textContent=`${TIME_NAMES[time]} · 計步尋寶中`;
   $('previewHour').value={morning:7,day:12,night:21}[time];
   $('previewHourLabel').textContent={morning:'早晨 05:00–09:59',day:'白天 10:00–17:59',night:'夜晚 18:00–04:59'}[time];
   $('copyBackgroundLabel').textContent=`複製到${TIME_NAMES[time]}`;
@@ -218,22 +235,72 @@ $('copyBackground').addEventListener('click',async()=>{
   if(await ask(`用${TIME_NAMES[source]}背景作為起點？`,`會覆蓋${TIME_NAMES[time]}背景，仍可按復原找回。複製後可以各自修改。`,'複製背景'))action(()=>{drawing().pixels=project.backgrounds[source].slice();});
 });
 $('resetBackground').addEventListener('click',async()=>{
-  if(mode==='background'&&await ask(`載入${TIME_NAMES[time]}範例？`,'會替換目前這張背景，仍可按復原找回。','載入範例'))action(()=>{drawing().pixels=backgroundTemplate(time);});
+  if(mode!=='background')return;
+  const pick=$('worldPresetPicker')?.value||'default';
+  const label=pick==='default'?`${TIME_NAMES[time]}預設風景`:WORLD_PRESETS[pick];
+  if(await ask(`套用「${label}」範本？`,'會替換目前這張世界背景，仍可按復原找回。','套用範本'))action(()=>{drawing().pixels=pick==='default'?backgroundTemplate(time):worldPreset(pick);});
 });
+function syncBgModeUI(next){
+  homeBgMode=next==='full'?'full':'window';
+  if($('homeBgMode'))$('homeBgMode').value=homeBgMode;
+  for(const b of all('#worldBgModeButtons button')){
+    const on=b.dataset.bgmode===homeBgMode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
+  }
+  render();
+}
+for(const b of all('#worldBgModeButtons button'))b.addEventListener('click',()=>{deviceScene='home';if($('deviceScene'))$('deviceScene').value='home';syncBgModeUI(b.dataset.bgmode);});
+$('homeBgMode')?.addEventListener('change',()=>syncBgModeUI($('homeBgMode').value));
+$('homeBgMode')?.addEventListener('sync',()=>syncBgModeUI($('homeBgMode').value));
+function syncElementUI(){
+  const base=Number(project.companionBase??133);
+  const proto=COMPANION_PROTOTYPES.find(x=>x.id===base)||COMPANION_PROTOTYPES[4];
+  if($('companionBase'))$('companionBase').value=String(proto.id);
+  if($('elementPreviewMeta'))$('elementPreviewMeta').textContent=`${proto.emoji} ${proto.type} · ${proto.world} · ${proto.moves}`;
+  for(const b of all('#partnerElementBar button')){
+    const on=Number(b.dataset.base)===proto.id;
+    b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
+  }
+}
+if($('partnerElementBar')){
+  for(const proto of COMPANION_PROTOTYPES){
+    const b=document.createElement('button');b.type='button';b.className='el-chip';b.dataset.base=String(proto.id);
+    b.style.setProperty('--el-col',proto.color);b.style.setProperty('--el-bg',proto.bg);
+    b.textContent=`${proto.emoji} ${proto.name}`;
+    b.addEventListener('click',()=>{project.companionBase=proto.id;changed();refreshDevice();syncElementUI();});
+    $('partnerElementBar').append(b);
+  }
+}
 function syncPlayButtons() {
-  $('playAnimation').disabled=$('consoleA').disabled=mode==='food';
-  if(mode==='food'){$('playLabel').textContent='食物預覽';$('animationHint').textContent='食物會在遊戲機的餵食選單和吃飯動畫中出現。';return;}
+  $('playAnimation').disabled=$('consoleA').disabled=false;
+  if(mode==='food'){
+    $('playLabel').textContent=feedTimer?'試餵動畫中…':'🍎 試餵夥伴！';
+    $('playIcon').setAttribute('href',feedTimer?'#i-pause':'#i-play');
+    $('playAnimation').setAttribute('aria-pressed',String(!!feedTimer));
+    $('animationHint').textContent='按「試餵夥伴！」搶先看自己畫的點心飛進夥伴嘴裡冒愛心！';
+    return;
+  }
   if(mode==='trainer'){$('playLabel').textContent=introTimer?'停止預覽':'播放陪伴動畫';$('playIcon').setAttribute('href',introTimer?'#i-pause':'#i-play');$('playAnimation').setAttribute('aria-pressed',String(!!introTimer));$('consoleA').setAttribute('aria-pressed',String(!!introTimer));$('animationHint').textContent='選一個情境，再按播放；原本畫的造型會自動動起來，不用重畫。';$('consoleA').setAttribute('aria-label','A：訓練家陪伴預覽');return;}
   $('playAnimation').setAttribute('aria-pressed',String(player.running));$('consoleA').setAttribute('aria-pressed',String(player.running));
   $('playLabel').textContent=player.running?'暫停動畫':'播放動畫';$('playIcon').setAttribute('href',player.running?'#i-pause':'#i-play');
   $('consoleA').setAttribute('aria-label',player.running?'A：暫停動畫':'A：播放動畫');
   $('playAnimation').disabled=$('consoleA').disabled=false;
   const identical=project.frames.length>1&&project.frames.every(frame=>frame.every((pixel,i)=>pixel===project.frames[0][i]));
-  const hint=project.frames.length<2?(mode==='background'?'角色目前只有 1 格。切回「畫夥伴」，複製此格並改一點動作，就能搭配背景播放。':'目前只有 1 格。按「複製此格」，改一點動作後就能播放。'):identical?'每格圖案目前相同，播放時會像靜止；修改其中一格就能看見動作。':'動畫會在上方「冒險小視窗」預覽中播放。';
+  const hint=project.frames.length<2?(mode==='background'?'角色目前只有 1 格。切回「畫夥伴」，複製此格並改一點動作，就能搭配背景播放。':'目前只有 1 格。按「複製此格」，改一點動作後就能播放。'):identical?'每格圖案目前相同，播放時會像靜止；修改其中一格就能看見動作。':'動畫會在上方「BlockPokki 1.75G 預覽」中播放。';
   if($('animationHint').textContent!==hint)$('animationHint').textContent=hint;
 }
-function stopPlayback() {if(introTimer){clearInterval(introTimer);introTimer=null;}player.stop();syncPlayButtons();renderPreview();}
-function togglePlayback() {if(mode==='food')return;finishStroke();if(mode==='trainer'){if(introTimer){stopPlayback();return;}introStarted=performance.now();introTimer=setInterval(()=>{renderPreview();if($('trainerScene').value==='intro'&&performance.now()-introStarted>=2800){clearInterval(introTimer);introTimer=null;syncPlayButtons();}},33);syncPlayButtons();renderPreview();return;}if(project.frames.length<2){toast(mode==='background'?'先切回「畫夥伴」，複製出第 2 格並改一點動作，就能播放。':'還需要第 2 格：先按「複製此格」，再改一點表情或動作。');return;}if(player.running)stopPlayback();else if(player.start({...project,fps:$('previewMode').value==='device'?Math.min(project.fps,DEVICE.maxFps):project.fps}))syncPlayButtons();}
+function stopPlayback() {if(introTimer){clearInterval(introTimer);introTimer=null;}if(feedTimer){clearInterval(feedTimer);feedTimer=null;}player.stop();syncPlayButtons();renderPreview();}
+function togglePlayback() {
+  finishStroke();
+  if(mode==='food'){
+    if(feedTimer){stopPlayback();return;}
+    feedStarted=performance.now();
+    feedTimer=setInterval(()=>{renderPreview();if(performance.now()-feedStarted>=1650){clearInterval(feedTimer);feedTimer=null;syncPlayButtons();renderPreview();}},33);
+    syncPlayButtons();renderPreview();return;
+  }
+  if(mode==='trainer'){if(introTimer){stopPlayback();return;}introStarted=performance.now();introTimer=setInterval(()=>{renderPreview();if($('trainerScene').value==='intro'&&performance.now()-introStarted>=2800){clearInterval(introTimer);introTimer=null;syncPlayButtons();}},33);syncPlayButtons();renderPreview();return;}
+  if(project.frames.length<2){toast(mode==='background'?'先切回「畫夥伴」，複製出第 2 格並改一點動作，就能播放。':'還需要第 2 格：先按「複製此格」，再改一點表情或動作。');return;}
+  if(player.running)stopPlayback();else if(player.start({...project,fps:$('previewMode').value==='device'?Math.min(project.fps,DEVICE.maxFps):project.fps}))syncPlayButtons();
+}
 function selectFrame(index) {if(index<0||index>=project.frames.length)return;finishStroke();stopPlayback();project.activeFrame=index;dirty=true;persist();keyboardCursor=null;render();}
 function finishStroke() {
   if(pointer===null)return;
@@ -242,7 +309,7 @@ function finishStroke() {
   if(history.commit(drawing()))changed();render();
 }
 function action(callback,target=drawing(),undoHistory=history) { finishStroke();stopPlayback();undoHistory.begin(target);callback();if(undoHistory.commit(target))changed();render(); }
-function selectProject(p) { finishStroke();stopPlayback();persist();project=p;collection.activeId=p.id;mode='character';time='day';history=new History();histories={character:history,trainer:trainerHistory};keyboardCursor=null;$('nameInput').value=p.name;dirty=true;persist();render(); }
+function selectProject(p) { finishStroke();stopPlayback();persist();project=p;collection.activeId=p.id;mode='character';time='day';history=new History();histories={character:history,trainer:trainerHistory};keyboardCursor=null;$('nameInput').value=p.name;dirty=true;persist();syncElementUI();render(); }
 function selectTool(value) {
   tool=value;all('[data-tool]').forEach(b=>{const on=b.dataset.tool===tool;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
   $('toolHint').textContent=({pencil:'畫筆 · 按住拖曳就能畫',eraser:'橡皮擦 · 擦掉的地方會變透明',fill:'填色 · 點一下，填滿相連區域',picker:'吸色 · 點一下畫布，選取那個顏色'})[tool];
@@ -381,8 +448,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){finishStro
 window.addEventListener('beforeunload',e=>{finishStroke();if(dirty&&!persist()){e.preventDefault();e.returnValue='';}});
 $('foodKind').addEventListener('change',e=>{finishStroke();foodKind=Number(e.target.value);history=histories[historyKey()] ||= new History();render();});
 $('resetFood').addEventListener('click',async()=>{if(await ask('載入這種食物的範例？','只會替換目前這格食物，可以復原。','載入範例'))action(()=>drawing().pixels=makeFoods()[foodKind]);});
-$('companionBase').addEventListener('change',e=>{project.companionBase=Number(e.target.value);changed();refreshDevice();});
-$('nameInput').value=mode==='trainer'?trainer.name:project.name;selectColor(color);render();
+$('companionBase').addEventListener('change',e=>{project.companionBase=Number(e.target.value);changed();refreshDevice();syncElementUI();});
+$('downloadPoster')?.addEventListener('click',()=>{
+  finishStroke();
+  const card=drawPosterCard(project,trainer,project.companionBase??133,homeBgMode);
+  card.toBlob(blob=>{
+    if(blob){download(blob,filename()+'-BlockPokki海報卡.png');toast('訓練家紀念海報卡 PNG 已下載！');}
+    else toast('海報卡產生失敗，請再試一次。');
+  },'image/png');
+});
+$('nameInput').value=mode==='trainer'?trainer.name:project.name;selectColor(color);syncElementUI();render();
 mountDevicePanel({getArtwork:()=>{finishStroke();refreshDevice();return deviceBytes?.slice();},download,toast});
 if(storageError){saveStatus('未能讀取舊作品，請先下載備份',true);toast('瀏覽器儲存無法讀取。新作品仍可下載；原有資料會先保留。');}
 else{if(!dirty)saveStatus('已儲存在此瀏覽器');else persist();}

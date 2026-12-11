@@ -21,7 +21,7 @@ export function prepareRoles(p){
   add('player',p.art,'主角');
   function visit(steps){
     for(const a of steps){
-      if(a.op==='spawn')add(a.kind,a.art,skins[a.art]);
+      if(a.op==='spawn'||a.op==='actorShoot')add(a.kind,a.art,skins[a.art]);
       if(a.op==='gate')add('enemy','pipe','冰柱');
       if(a.steps)visit(a.steps);
     }

@@ -175,3 +175,49 @@ export function sprout(size=32) {
   if(size===32)return p.pixels;
   return Array.from({length:size*size},(_,i)=>p.pixels[Math.floor(Math.floor(i/size)*32/size)*32+Math.floor((i%size)*32/size)]);
 }
+
+export const WORLD_PRESETS={
+  coral:'🐠 珊瑚海底',
+  volcano:'🌋 火山熔岩',
+  starcastle:'✨ 星空城堡',
+  candy:'🍬 糖果樂園'
+};
+export function worldPreset(kind){
+  const p={width:64,height:64,pixels:Array(4096).fill(null)};
+  const rect=(x,y,w,h,c)=>{for(let py=y;py<y+h;py++)for(let px=x;px<x+w;px++)paint(p,px,py,c);};
+  const circ=(cx,cy,r,c)=>{for(let y=0;y<64;y++)for(let x=0;x<64;x++)if((x-cx)**2+(y-cy)**2<=r*r)paint(p,x,y,c);};
+  if(kind==='coral'){
+    rect(0,0,64,14,'#38b6d9');rect(0,14,64,16,'#2399c4');rect(0,30,64,18,'#1877a6');rect(0,48,64,16,'#ebd197');
+    for(let i=0;i<5;i++)rect(8+i*12,0,4,26+i%2*6,'#7ce3f5');
+    for(const [x,y] of [[12,18],[28,12],[48,22],[54,34],[18,32]]){circ(x,y,2,'#d9fbff');paint(p,x-1,y-1,'#ffffff');}
+    rect(6,38,4,12,'#ff6b8b');rect(10,41,3,9,'#ff6b8b');rect(4,43,3,7,'#ff8fab');
+    rect(48,36,4,14,'#ff9457');rect(52,40,4,10,'#ff9457');rect(44,42,4,8,'#ffb870');
+    for(const x of [22,36]){rect(x,40,2,10,'#37b26c');rect(x+2,43,2,7,'#57d68d');}
+    rect(26,24,7,4,'#ffd43b');rect(24,25,2,2,'#ff9f1c');paint(p,31,25,'#17284a');
+    return p.pixels;
+  }
+  if(kind==='volcano'){
+    rect(0,0,64,16,'#3b1c47');rect(0,16,64,16,'#782442');rect(0,32,64,16,'#b83b36');rect(0,48,64,16,'#3d2b2e');
+    for(let y=0;y<32;y++)rect(22-Math.floor(y*0.6),20+y,20+Math.floor(y*1.2),1,'#4d383c');
+    rect(26,18,12,4,'#ff6b2b');rect(29,22,6,28,'#ff5722');rect(31,22,2,28,'#ffd43b');
+    rect(22,50,20,10,'#ff6b2b');rect(26,52,12,6,'#ffd43b');
+    for(const [x,y] of [[24,12],[34,8],[40,14],[18,16],[44,20]])paint(p,x,y,'#ffe066');
+    return p.pixels;
+  }
+  if(kind==='starcastle'){
+    rect(0,0,64,18,'#131c3d');rect(0,18,64,18,'#1e2c5c');rect(0,36,64,14,'#344785');rect(0,50,64,14,'#253559');
+    circ(48,14,6,'#fff3b0');circ(51,12,5,'#131c3d');
+    for(const [x,y] of [[8,10],[18,6],[28,14],[38,8],[14,22],[56,24],[24,26],[42,22]])paint(p,x,y,'#fff3b0');
+    rect(20,30,24,20,'#5b6aa3');rect(18,22,6,28,'#6f80bf');rect(40,22,6,28,'#6f80bf');rect(29,18,6,32,'#8597db');
+    rect(19,18,4,4,'#f06595');rect(41,18,4,4,'#f06595');rect(30,13,4,5,'#ffd43b');
+    rect(29,40,6,10,'#ffd43b');rect(21,34,3,4,'#fff3b0');rect(41,34,3,4,'#fff3b0');
+    return p.pixels;
+  }
+  // candy
+  rect(0,0,64,18,'#ffd6e7');rect(0,18,64,18,'#ffe8f2');rect(0,36,64,14,'#c2f0fc');rect(0,50,64,14,'#ffcf99');
+  for(const [x,y] of [[14,14],[46,16]]){circ(x,y,5,'#ffffff');circ(x+5,y,4,'#ffffff');circ(x-4,y+1,4,'#ffffff');}
+  for(const [x,col] of [[12,'#ff6b8b'],[50,'#74c0fc']]){rect(x,34,2,16,'#ffffff');circ(x+1,31,6,col);circ(x+1,31,3,'#fff5f8');}
+  circ(32,54,14,'#a9e34b');circ(14,56,10,'#ffc078');circ(50,56,10,'#ffa8c5');
+  for(const [x,y,c] of [[24,48,'#ff6b8b'],[32,46,'#ffd43b'],[40,49,'#74c0fc'],[28,53,'#ffffff']])rect(x,y,2,2,c);
+  return p.pixels;
+}

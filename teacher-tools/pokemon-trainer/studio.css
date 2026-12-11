@@ -28,7 +28,7 @@ body{background-color:#eaf8ff;background-image:radial-gradient(circle at 1px 1px
 .game-open #previewStage>*:not(#arcade-screen){display:none!important}
 .game-open #arcade-screen{display:block;position:absolute;inset:0;cursor:crosshair;touch-action:none;background:#17334c}
 #previewStage #arcade-game{display:block;position:static;width:100%;height:100%;transform:none;object-fit:fill;image-rendering:pixelated}
-#arcadePanel{display:block;width:100%;grid-column:1/3;height:clamp(600px,76dvh,1040px);border:0;background:#fff}
+#arcadePanel{display:block;width:100%;grid-column:1/3;height:100%;min-height:660px;border:0;background:#fff}
 .game-open #arcadeTools{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 2px 0;overscroll-behavior-y:contain}
 .game-open .preview-column{min-width:0;min-height:0;max-height:clamp(600px,76dvh,1040px);overflow:hidden}
 #arcadeTransport,.asset-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
@@ -51,7 +51,7 @@ body{background-color:#eaf8ff;background-image:radial-gradient(circle at 1px 1px
   .workspace .drawing-modes button{flex-direction:column;gap:4px;padding:6px 2px}.workspace .drawing-modes{padding:5px 2px}
   #arcadePanel{height:clamp(460px,72svh,740px)}
   .game-open .workspace.view-preview #arcadePanel{display:none}
-  .game-open .workspace.view-preview .preview-column{max-height:75svh}
+  .game-open .workspace.view-preview .preview-column{max-height:none;overflow:visible}
   .game-open #arcadeTools{width:min(100%,360px);align-self:center}
   #arcadeTheater .pokeball-console{width:min(84vw,calc(90dvh - 160px))}
 }
@@ -70,7 +70,7 @@ body{background-color:#eaf8ff;background-image:radial-gradient(circle at 1px 1px
   .game-open .preview-header h2{font-size:15px}
   .game-open #arcadeTransport .button{min-height:37px;font-size:13px}
 }
-@media(max-width:760px){.game-open .preview-column>.pokeball-console{width:min(100%,330px)}}
+@media(max-width:760px){.game-open .preview-column>.pokeball-console{width:min(100%,265px)}}
 
 /* The same compact toolbar serves drawing and game programming. */
 .studio-header {
@@ -86,7 +86,7 @@ body{background-color:#eaf8ff;background-image:radial-gradient(circle at 1px 1px
 .studio-commands .button {min-height:38px; white-space:nowrap; padding:6px 12px; border-radius:10px; box-shadow:0 2px 0 var(--ink)}
 .studio-meta {gap:10px; margin-left:auto}
 .studio-meta .back-link {padding:5px 0; font-size:12px}
-.game-open .studio-meta .save-status {display:none}
+.game-open .studio-meta .save-status {display:inline-flex}
 @media(max-width:1050px){.studio-header{padding-inline:18px}.studio-meta{flex-wrap:wrap;justify-content:flex-end}}
 @media(max-width:760px){
   .studio-header {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;padding:12px 10px}
@@ -111,29 +111,44 @@ body{background-color:#eaf8ff;background-image:radial-gradient(circle at 1px 1px
 }
 @media(max-width:760px){.drawing-modes .mode-art{width:24px;height:24px}}
 
-/* The game uses the same circular aperture in the editor and the enlarged player. */
-.game-open .pokeball-console {
-  aspect-ratio: 1;
-  padding: 0;
-  border-radius: 50%;
-  background: linear-gradient(#ff6570 0%, #ed4759 49.8%, #e6edf3 50%, #fff 100%);
-}
-.game-open .pokeball-console > :is(.console-topline, .console-bottomline) {
-  display: none;
-}
-.game-open .pokeball-console #previewStage {
-  position: absolute;
-  inset: 3.5%;
-  width: auto;
-  height: auto;
-  max-width: none;
-  margin: 0;
-  border: 2px solid #254761;
-  border-radius: 50%;
-  overflow: hidden;
-}
-.game-open #arcade-screen {
-  border-radius: 50%;
-  clip-path: circle(50%);
-  background: transparent;
+/* Keep the iconic BlockPokki 1.75G Pokeball console shell unified across ALL 5 tabs including Arcade! */
+.brand-chip{background:#ff5463;color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;letter-spacing:.4px;box-shadow:0 2px 0 #b82c3a}
+.drawing-modes button.mode-arcade{border-left:2px dashed #c8dfee;border-radius:12px}
+.size-pill{background:#e7f4fc;color:#2c597a;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px}
+.element-panel{background:#fffdf5;border:1px solid #f0d999;border-radius:12px;margin:5px 12px;padding:8px 10px}
+.element-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:11px;color:#274766}
+.element-meta{font-size:10px;font-weight:700;color:#6b5723}
+.element-bar{display:flex;flex-wrap:wrap;gap:5px}
+.el-chip{border:1.5px solid #d5e2ee;background:#fff;color:#355670;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer}
+.el-chip:hover{background:var(--el-bg);border-color:var(--el-col)}
+.el-chip.active{background:var(--el-bg);border-color:var(--el-col);color:var(--el-col);box-shadow:0 2px 0 #24476b18}
+.world-top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.world-mode-toggle{display:inline-flex;background:#dceef8;border-radius:10px;padding:3px;gap:3px}
+.world-mode-toggle button{border:0;background:transparent;color:#4a718c;font-size:10px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer}
+.world-mode-toggle button.active{background:#fff;color:#1d3f5e;box-shadow:0 1px 4px #1e4b6d24}
+.poster-btn{margin-top:8px;background:#fff4d4!important;border-color:#d8a326!important;color:#5c3d08!important}
+#firmwareDownloadLog{margin-top:8px}
+.system-upgrade-box{margin-top:12px;padding-top:10px;border-top:1px dashed #c8dfee}
+dialog.transfer-dialog,dialog.firmware-dialog{padding:0;overflow:hidden}
+dialog.transfer-dialog[open],dialog.firmware-dialog[open]{display:flex;flex-direction:column}
+.sticky-top{position:sticky;top:0;z-index:5;background:#f8fcff;padding:18px 24px 12px;border-bottom:1px solid #d7e8f3;margin:0!important}
+.dialog-scroll{overflow-y:auto;padding:16px 24px 22px;flex:1 1 auto;min-height:0}
+.fw-highlights{background:#f3fbff;border:1px solid #b6dff4;border-radius:12px;padding:10px 14px;margin:8px 0 12px;text-align:left;font-size:12px;color:#284a68}
+.fw-highlights summary{font-weight:800;cursor:pointer;color:#1a3d5c}
+.fw-highlights ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.fw-highlights li{margin-bottom:4px}
+.game-open #arcade-screen{border-radius:50%;clip-path:circle(50%);background:#17334c}
+.game-open .preview-column{max-height:none;overflow:visible}
+.game-open #arcadeTools{overflow:visible;padding:10px 0 0}
+.game-open #arcadeMaterials{margin-top:12px;padding-top:10px}
+.mat-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.mat-bar h3{margin:0;font-size:13px}
+.game-open #arcade-assets{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;gap:7px;padding:6px 2px 8px}
+.game-open #arcade-assets button{flex:0 0 auto;min-width:74px;padding:5px 7px}
+#arcadeTransport{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#arcadeTransport .button{min-height:34px;font-size:12px;padding:5px 6px}
+@media(max-width:760px){
+  .workspace .drawing-modes button{font-size:10px;white-space:nowrap;padding:5px 1px}
+  .drawing-modes button.mode-arcade{border-left:0}
+  .tool span{white-space:nowrap}
 }

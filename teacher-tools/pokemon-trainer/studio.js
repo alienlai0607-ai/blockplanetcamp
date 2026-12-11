@@ -7,7 +7,7 @@ for (const button of viewButtons) button.addEventListener('click', () => {
   for (const item of viewButtons) item.setAttribute('aria-pressed', String(item === button));
 });
 $('openTransfer').addEventListener('click', () => $('transferDialog').showModal());
-const gameOpen=()=>document.querySelector('.machine').classList.contains('game-open');
+const gameOpen=()=>document.body.classList.contains('game-open');
 $('ballPreview').addEventListener('click',()=>$(gameOpen()?'arcade-play':'playAnimation').click());
 
 const theater=$('arcadeTheater');
@@ -29,7 +29,7 @@ theater.addEventListener('close',()=>{
 const syncDeviceState = () => {
   const connected = !$('usbSend').disabled || !$('usbDisconnect').hidden;
   $('deviceConnection').classList.toggle('connected', connected);
-  $('deviceConnection').textContent = connected ? '● 遊戲機已連接 · 此視窗為作品預覽' : '○ 實機未連接 · 目前為作品預覽';
+  $('deviceConnection').textContent = connected ? '● BlockPokki 1.75G 已連接' : '○ 尚未連接 BlockPokki 1.75G';
   $('ballPreview').disabled = $(gameOpen()?'arcade-play':'playAnimation').disabled;
 };
 const observer = new MutationObserver(syncDeviceState);

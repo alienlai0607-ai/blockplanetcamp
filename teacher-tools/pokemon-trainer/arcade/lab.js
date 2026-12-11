@@ -1,15 +1,15 @@
-import {gameCartridge} from './cartridge-art.js?v=round';
-import {sendCartridge} from './cartridge-usb.js';
-import {ArtworkConnection} from '../usb.js?v=9';
+import {gameCartridge} from './cartridge-art.js?v=20261211-mc2';
+import {sendCartridge} from './cartridge-usb.js?v=20261211-mc2';
+import {ArtworkConnection} from '../usb.js?v=10';
 import {heroSource,heroAppearance,portableGame} from './companion.js';
 import {prepareTouch} from './touch.js';
 import {painter,sampleDrawing} from './painter.js?v=round';
 import {prepareRoles,roleCategory,categories} from './roles.js';
-import {createEditor} from './blocks.js';
-import {Game} from './engine.js';
-import {action,actions,controls,events,example,featuredGames,guards,hints,kinds,names,origins,props,skins,symbols,themes} from './projects.js';
-import {draw,loadArt,pixelArt,point,images,sceneSample} from './view.js?v=round';
-import {validate} from './validate.js';
+import {createEditor} from './blocks.js?v=20261211-mc2';
+import {Game} from './engine.js?v=20261211-mc2';
+import {action,actions,controls,events,example,featuredGames,guards,hints,kinds,names,origins,props,skins,symbols,themes} from './projects.js?v=20261211-mc2';
+import {draw,loadArt,pixelArt,playWebSfx,point,images,sceneSample} from './view.js?v=20261211-mc2';
+import {validate} from './validate.js?v=20261211-mc2';
 import {readCollection,STORAGE_KEY} from '../model.js';
 const studio=window.parent.document;
 const dialogHost=studio.getElementById('arcadeDialogs');
@@ -69,10 +69,17 @@ function refreshHeroPicker(){
   $('heroHint').textContent=source==='studio'&&!heroAppearance(p,store.active,partner)?
     '到「畫夥伴」畫上顏色，就能讓夥伴登場。':'';
 }
+function syncParentSaved(text){
+  $('saved').textContent=text;
+  const parentBadge=studio.getElementById('saveStatus');
+  if(parentBadge&&studio.body.classList.contains('game-open')){
+    parentBadge.replaceChildren(Object.assign(studio.createElement('span'),{className:'status-dot'}),studio.createTextNode(text));
+  }
+}
 function save(){
-  if(!storageOK){$('saved').textContent='瀏覽器內的舊存檔無法讀取，請匯出作品保存。';return;}
-  try{localStorage.setItem(key,JSON.stringify(store));$('saved').textContent='已儲存在此瀏覽器';}
-  catch{$('saved').textContent='瀏覽器儲存空間不足，請匯出作品保存。';}
+  if(!storageOK){syncParentSaved('舊存檔無法讀取，請匯出保存');return;}
+  try{localStorage.setItem(key,JSON.stringify(store));syncParentSaved('已儲存在此瀏覽器');}
+  catch{syncParentSaved('儲存空間不足，請匯出保存');}
 }
 function status(){
   $('status').textContent={ready:'準備試玩',playing:'試玩中',paused:'已暫停',won:'過關成功',lost:'挑戰結束'}[mode];
@@ -109,6 +116,7 @@ function frame(now){
   if(mode==='playing'){
     acc+=last?Math.min(.08,(now-last)/1000):0;last=now;
     while(acc>=1/120){game.tick(1/120);acc-=1/120;}
+    for(const s of game.takeSfx())playWebSfx(s);
     if(game.state!=='playing'){mode=game.state;pointer=null;status();}
     draw(canvas,game,mode,custom);
   }
@@ -128,6 +136,7 @@ const checkVisibility=()=>{if(studio.hidden)pause();};
 studio.addEventListener('visibilitychange',checkVisibility);
 window.addEventListener('pagehide',()=>{studio.removeEventListener('visibilitychange',checkVisibility);window.parent.removeEventListener('blur',pause);},{once:true});
 $('play').onclick=run;$('restart').onclick=()=>{reset();run();};
+if($('shake'))$('shake').onclick=()=>{if(mode!=='playing')run();if(mode==='playing'){game.shake();for(const s of game.takeSfx())playWebSfx(s);draw(canvas,game,mode,custom);}};
 function refresh(reload=true){
   prepareTouch(p);prepareRoles(p);
   $('library').replaceChildren();for(const [id,w] of Object.entries(store.works)){const opt=node('option',w.title);opt.value=id;$('library').append(opt);}
@@ -201,8 +210,9 @@ $('sendGame').onclick=async()=>{
     const port=await window.parent.navigator.serial.requestPort();
     connection=new ArtworkConnection(port);
     const info=await connection.open();
+    if(info.capabilities?.split(',').includes('time-v1')){try{await connection.syncTime(new Date());}catch{}}
     await sendCartridge(connection,info,bytes,text=>transferStatus.textContent=text);
-    transferStatus.textContent='已寫入並核對遊戲檔。請在掌機的「玩耍」選「我的小遊戲」。';
+    transferStatus.textContent='已寫入並校驗成功！請在 BlockPokki 1.75G 點「照顧 → 遊戲 → 自製卡匣」遊玩。';
   }catch(e){transferStatus.textContent=e.name==='NotFoundError'?'已取消選擇裝置。':e.name==='InvalidStateError'?'USB 已被使用，請先中斷其他連線再傳送。':e.message;}
   finally{await connection?.close();button.disabled=false;}
 };
@@ -325,6 +335,7 @@ try{await loadArt();
     try{if(!program)throw Error(error);validate({...p,...program});Object.assign(p,program);invalid=false;save();reset();materialList();}
     catch(e){invalid=true;save();$('saved').textContent='積木草稿已保留。'+e.message;reset();}
     $('play').disabled=$('expand').disabled=$('restart').disabled=invalid;
+    if($('shake'))$('shake').disabled=invalid;
   },{preview,poses:poseChoices,pose:paintPose,posePreview,open:roleDialog,scene:paintScene,setCategory(id,value){
     const role=p.roles.find(r=>r.id===id);
     if(role&&roleCategory(role)!==value){role.category=value;save();reset();materialList();queueMicrotask(()=>editor.updateArt());}

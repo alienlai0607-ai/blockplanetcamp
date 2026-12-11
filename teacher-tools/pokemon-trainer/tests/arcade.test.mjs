@@ -174,3 +174,43 @@ test('a named original pose runs on touch and is restored from an exported game'
   g.release();assert.equal(g.player.pose,'balloon');assert.deepEqual(loaded.poses,p.poses);
   delete loaded.poses;assert.throws(()=>validate(loaded));
 });
+
+test('MakeCode universal blocks (variables, bounce, follow, shoot, random pos, countdown, shake, effects, sfx) work end-to-end',async()=>{
+  const {encodeCartridge}=await import('../arcade/cartridge.js');
+  const p=example('blank');
+  p.variables=['能量','連擊'];
+  p.roles=[{id:'player',name:'主角',art:'duck'},{id:'ball',name:'彈珠',art:'coin'},{id:'shot',name:'星光彈',art:'shot',category:'Projectile'}];
+  p.rules=[
+    {on:'start',when:'always',ms:1000,steps:[
+      {op:'lifeSet',value:5},
+      {op:'countdown',value:1},
+      {op:'variable',name:'連擊',value:2},
+      {op:'createActor',role:'ball',x:155,y:60},
+      {op:'actorSet',role:'ball',prop:'vx',value:120},
+      {op:'actorBounce',role:'ball',value:1},
+      {op:'actorSay',role:'player',name:'GO!'},
+      {op:'effect',role:'player',kind:'star'},
+      {op:'playSfx',kind:'score'}
+    ]},
+    {on:'shake',when:'always',ms:1000,steps:[
+      {op:'actorShoot',role:'player',kind:'shot',art:'shot',vx:0,vy:-120},
+      {op:'actorFollow',role:'ball',value:40},
+      {op:'condition',when:'varEq',name:'連擊',threshold:2,steps:[{op:'score',value:10}]}
+    ]},
+    {on:'timeUp',when:'always',ms:1000,steps:[{op:'win'}]}
+  ];
+  const g=new Game(validate(p),()=>0.5);
+  assert.equal(g.life,5);
+  assert.equal(g.player.say,'GO!');
+  assert(g.particles.length>=10);
+  assert(g.takeSfx().includes('score'));
+  ticks(g,10);
+  assert(g.entities[0].vx<0,'bounced off right wall');
+  g.shake();
+  assert.equal(g.score,10);
+  assert(g.entities.some(e=>e.role==='shot'),'shot fired on shake');
+  ticks(g,125);
+  assert.equal(g.state,'won','timeUp triggered win');
+  const cart=encodeCartridge(p,[]);
+  assert.equal(String.fromCharCode(...cart.slice(0,4)),'BPG1');
+});

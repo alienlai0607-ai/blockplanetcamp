@@ -37,8 +37,8 @@
     "binaries": [
       {
         "file": "TamaPoke.ino.bin",
-        "bytes": 2954992,
-        "sha256": "2761a9792146bbf000e6ba5a5ff93af22c5e12fc694b7ec7ab32881b6f67e440"
+        "bytes": 2956432,
+        "sha256": "c4f1bf66a989f15112c5645f90695d49d7ea9a3f8bfcbce0c8b990db73768948"
       },
       {
         "file": "TamaPoke.ino.bootloader.bin",
@@ -55,7 +55,7 @@
   "source_files_verified": 106,
   "source_sha256": {
     "LICENSE": "c92bedde60ca87f27221971af47d517c017cc31a62cc952e6f83ea664dc31ac5",
-    "TamaPoke.ino": "97284f6e9966c6e5a8da0032089b2f7e6fea7d22ef76f2e84dd05412e242e583",
+    "TamaPoke.ino": "7111440b136c1ba4da17c49e162d808c8ed6ccf16f3661fabc4a3b71c68f4326",
     "activity_steps.h": "294c7f0ad6deae54203e52b980ded421a1077581e69091239dd9eb233e7bd4af",
     "adventure_art.h": "11bcf1da1a1830afcecd2a94463959914fde374e065596cf4c280b4959bbd6db",
     "approved_art.cpp": "91a54f05120a8db8519577c4c865d6f56b9921fce3f034591c56496a5c3ae461",
@@ -63,9 +63,9 @@
     "approved_theme.h": "a4befde95bf5fa2ca24d88df4a5d03d86766ff8c52f5145d642f76cd07c05358",
     "approved_widgets.h": "7cda1e590d7466cc5b55a7b2cb14f61580abb56073d3f8147b9a8f735fe626bf",
     "arcade_cart.h": "fd2af41ecf69dbae6b1dea5dcfadf14b3fa37e0fbe651660446995a71888c299",
-    "arcade_device.cpp": "5ef343bc0c742ba5db4c162021511b5e61367c1ad92064165c3190cd0830630b",
-    "arcade_device.h": "d82e9f616ec20c35a2eefc612bffbbae7f9c2a5f27f7c6453f9075eac7892b5e",
-    "arcade_game.h": "88cd34f93989a1930e581b43dd336a07276a6d7aa50d7b5a0bf0fe8a69764dc9",
+    "arcade_device.cpp": "1b8554dbe88d0f11e863e31ef9f433ddd868f913b44c77616205f6acce05e38a",
+    "arcade_device.h": "0ec6e5694eb14997c2d805d44fdf55898d7513d6cf01678886140c1fdefd95b2",
+    "arcade_game.h": "b0b292717eef938aae9a49566beb154e7577658fe755d4e64a57f59faf4bcff9",
     "asset_data.cpp": "5cf2e7cb0d8e09406ca0df257fbc4278050cc3923402fe4b65c3a550b55f0604",
     "asset_data.h": "4a5dcbc3a40365e8762dc93db4755a5545ed0d24cecf08f5b46e428db94451a8",
     "audio.cpp": "643dee0e6d10da5c37cb63cff7406f85dd430984e163c9ffe441aa4e94664e61",

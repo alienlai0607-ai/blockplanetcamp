@@ -1,4 +1,4 @@
-// Portable little-endian game cartridge, consumed by the Waveshare runtime.
+// Portable little-endian game cartridge, consumed by the BlockPokki 1.75G runtime.
 import {validate} from './validate.js';
 import {roleCategory,prepareRoles} from './roles.js';
 import {prepareTouch} from './touch.js';
@@ -26,7 +26,7 @@ export function encodeCartridge(project,images){
   u(p.levels.length);
   for(const level of p.levels){
     const grid=level.join('');
-    if((grid.match(/[Bofwb*G!]/g)||[]).length>320)throw Error('微雪每一關最多可放 320 個物件，請將關卡拆成兩關。');
+    if((grid.match(/[Bofwb*G!]/g)||[]).length>320)throw Error('BlockPokki 1.75G 每一關最多可放 320 個物件，請將關卡拆成兩關。');
     u(level[0].length);u(level.length);raw(utf.encode(grid));
   }
   const rules=[],steps=[];
@@ -38,7 +38,7 @@ export function encodeCartridge(project,images){
   for(const r of [...p.rules,...p.functions])rules.push({...r,start:flatten(r.steps),end:steps.length});
   u(p.rules.length);u(p.functions.length);
   for(const r of rules){for(const k of ['on','when','first','second','name'])u(id(r[k]));f(r.threshold);u(r.ms||0);u(r.start);u(r.end);}
-  if(steps.length>2000)throw Error('微雪每款遊戲最多支援 2,000 個動作積木。');
+  if(steps.length>2000)throw Error('BlockPokki 1.75G 每款遊戲最多支援 2,000 個動作積木。');
   u(steps.length);
   for(const {a,end} of steps){
     for(const k of ['op','role','kind','art','origin','prop','name','axes','when'])u(id(a[k]));
@@ -58,7 +58,7 @@ export function encodeCartridge(project,images){
       }
       u(runs.length/2);
       for(let i=0;i<runs.length;i+=2){u(runs[i]);u(runs[i+1]);}
-      if(bytes.length>MAX_CART-12)throw Error('作品超過微雪單一遊戲 384 KiB 的容量，請減少動畫格或縮小圖像。');
+      if(bytes.length>MAX_CART-12)throw Error('作品超過 BlockPokki 1.75G 單一遊戲 384 KiB 的容量，請減少動畫格或縮小圖像。');
     }
   }
   const body=Uint8Array.from(bytes),out=new Uint8Array(12+body.length),v=new DataView(out.buffer);

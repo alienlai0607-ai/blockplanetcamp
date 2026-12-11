@@ -68,12 +68,12 @@
     {
       "file": "game.bin",
       "offset": 65536,
-      "bytes": 2954992,
-      "sha256": "2761a9792146bbf000e6ba5a5ff93af22c5e12fc694b7ec7ab32881b6f67e440"
+      "bytes": 2956432,
+      "sha256": "c4f1bf66a989f15112c5645f90695d49d7ea9a3f8bfcbce0c8b990db73768948"
     }
   ],
   "source": {
     "file": "source.zip",
-    "sha256": "50f93fb85c5b1a4b3a1500a4049f5953e1c991baceb9bd0ec4f968e11d030ee2"
+    "sha256": "8d44ed0b4ffa3be209beaeda4703fa814355929b15de7f06c44ec5130424129f"
   }
 }

@@ -2,9 +2,9 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e5f7ff"><meta name="description" content="一格一格畫出想像，創造你的原創寶可夢。寶可夢訓練家計劃的像素繪圖工具，讓孩子自由畫、存作品、分享圖片。">
-  <title>我的寶可夢研究所 · 布拉克星球</title><link rel="icon" type="image/png" sizes="64x64" href="./assets/tab-planet.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=orbit1"><link rel="stylesheet" href="./style.css?v=20261116-custom-food1">
-<link rel="stylesheet" href="./studio.css?v=20261119-round">
+  <meta name="theme-color" content="#e5f7ff"><meta name="description" content="一格一格畫出想像，打造你的專屬 BlockPokki 1.75G 寶可夢夥伴、世界、點心與原創小遊戲！">
+  <title>我的寶可夢研究所 · BlockPokki 1.75G · 布拉克星球</title><link rel="icon" type="image/png" sizes="64x64" href="./assets/tab-planet.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=orbit1"><link rel="stylesheet" href="./style.css?v=20261116-custom-food1">
+<link rel="stylesheet" href="./studio.css?v=20261211-pokki2">
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -34,7 +34,7 @@
 </defs></svg>
 <header class="studio-header">
  <div class="studio-heading">
-  <a class="studio-brand" href="./" aria-label="BlockPoke 首頁"><span class="pixel-ball" aria-hidden="true"></span><span>BlockPoke</span></a>
+  <a class="studio-brand" href="./" aria-label="BlockPokki 1.75G 首頁"><span class="pixel-ball" aria-hidden="true"></span><span>BlockPokki</span><small class="brand-chip">1.75G</small></a>
   <h1>我的寶可夢<span>研究所</span></h1>
  </div>
  <div class="studio-commands">
@@ -45,15 +45,15 @@
  <div class="studio-meta"><span id="saveStatus" class="save-status" role="status">正在準備畫布</span><a class="back-link" href="/camp2027/">老師系統</a></div>
 </header>
 <main class="page">
- <section class="machine" aria-label="像素夥伴製造機">
+ <section class="machine" aria-label="BlockPokki 1.75G 像素創作研究所">
   <span class="shell-screw screw-tl" aria-hidden="true"></span><span class="shell-screw screw-tr" aria-hidden="true"></span>
   <div class="screen-bezel">
-   <div class="bezel-label" aria-hidden="true"><span></span>DOT MATRIX · PIXEL CREATION SYSTEM<span></span></div>
+   <div class="bezel-label" aria-hidden="true"><span></span>BLOCKPOKKI 1.75G · POCKET RESEARCH LAB<span></span></div>
    <section class="workspace" aria-label="角色動畫與背景編輯器">
-      <div class="drawing-modes" role="group" aria-label="選擇創作內容"><button data-mode="trainer" aria-pressed="false"><img class="mode-art" src="./assets/modes/trainer.png" width="24" height="24" alt=""><span>畫自己</span></button><button data-mode="character" class="active" aria-pressed="true"><img class="mode-art" src="./assets/modes/partner.png" width="24" height="24" alt=""><span>畫夥伴</span></button><button data-mode="background" aria-pressed="false"><img class="mode-art" src="./assets/modes/world.png" width="24" height="24" alt=""><span>畫世界</span></button><button data-mode="food" aria-pressed="false"><img class="mode-art" src="./assets/modes/food.png" width="24" height="24" alt=""><span>畫點心</span></button><button data-mode="arcade" aria-pressed="false"><img class="mode-art" src="./assets/modes/arcade.png" width="24" height="24" alt=""><span>遊戲程式設計</span></button></div>
+      <div class="drawing-modes" role="group" aria-label="選擇創作內容"><button data-mode="trainer" aria-pressed="false"><img class="mode-art" src="./assets/modes/trainer.png" width="24" height="24" alt=""><span>畫自己</span></button><button data-mode="character" class="active" aria-pressed="true"><img class="mode-art" src="./assets/modes/partner.png" width="24" height="24" alt=""><span>畫夥伴</span></button><button data-mode="background" aria-pressed="false"><img class="mode-art" src="./assets/modes/world.png" width="24" height="24" alt=""><span>畫世界</span></button><button data-mode="food" aria-pressed="false"><img class="mode-art" src="./assets/modes/food.png" width="24" height="24" alt=""><span>畫點心</span></button><button data-mode="arcade" class="mode-arcade" aria-pressed="false"><img class="mode-art" src="./assets/modes/arcade.png" width="24" height="24" alt=""><span>程式遊戲</span></button></div>
 
 <div class="mobile-view-tabs" role="group" aria-label="工作區切換"><button data-view="edit" aria-pressed="true">✎ 畫畫</button><button data-view="preview" aria-pressed="false">◉ 看看效果</button></div>
-    <div class="project-strip"><div class="project-name"><span class="number-tag">NO.<span id="projectNumber">001</span></span><label for="nameInput" class="sr-only">寶可夢名字</label><input id="nameInput" maxlength="24" placeholder="為夥伴取個名字" autocomplete="off"><svg class="name-pencil"><use href="#i-pencil"/></svg></div><div class="size-control"><label for="canvasSize" id="canvasSizeLabel">角色畫布</label><select id="canvasSize"><option value="16">16 × 16</option><option value="32" selected>32 × 32</option><option value="64">64 × 64</option></select></div></div>
+    <div class="project-strip"><div class="project-name"><span class="number-tag">NO.<span id="projectNumber">001</span></span><label for="nameInput" class="sr-only">寶可夢名字</label><input id="nameInput" maxlength="24" placeholder="為夥伴取個名字" autocomplete="off"><svg class="name-pencil" id="namePencil"><use href="#i-pencil"/></svg></div><div class="size-control"><label for="canvasSize" id="canvasSizeLabel">角色畫布</label><select id="canvasSize"><option value="16">16 × 16</option><option value="32" selected>32 × 32</option><option value="64">64 × 64</option></select><span id="canvasSizeBadge" class="size-pill" hidden>32 × 32</span></div></div>
     <section id="arcadeShelf" class="arcade-only" aria-label="五款範例遊戲"><h2>範例遊戲</h2><div id="arcade-shelf" role="group" aria-label="選擇範例遊戲"></div></section>
     <div class="editor-layout">
      <iframe id="arcadePanel" title="遊戲程式設計編輯器" hidden></iframe>
@@ -64,119 +64,153 @@
       <button class="tool" data-tool="picker" aria-pressed="false" title="吸色 (I)"><svg><use href="#i-dropper"/></svg><span>吸色</span><kbd>I</kbd></button>
       <div class="tool-divider"></div><span class="tool-heading">筆尖</span><div class="brush-sizes" aria-label="筆尖大小"><button data-brush="1" class="active" aria-pressed="true" aria-label="1 格筆尖"><i style="--dot:4px"></i></button><button data-brush="2" aria-pressed="false" aria-label="2 格筆尖"><i style="--dot:8px"></i></button><button data-brush="4" aria-pressed="false" aria-label="4 格筆尖"><i style="--dot:12px"></i></button></div>
      </aside>
-      <div class="palette-panel"><div class="palette-heading"><span><strong>靈感調色盤</strong></span><span class="selected-color"><i id="selectedSwatch"></i><code id="selectedHex">#214D40</code></span></div><div class="palette-row"><div id="palette" class="palette" aria-label="選擇顏色"></div><label class="custom-color" title="選擇更多顏色"><svg><use href="#i-plus"/></svg><input type="color" id="customColor" value="#214d40" aria-label="自訂顏色"></label></div><div class="palette-bottom"><button class="text-button" id="transparentColor"><span class="transparent-chip"></span>透明</button><span>點一下，換個顏色！</span></div></div><div class="dock-tip"><span aria-hidden="true">✦</span><p>選個顏色，點點畫布。<br>每一格都是你的想像！</p></div></aside>     <div class="drawing-column">
-      <p class="drawing-mode-hint" id="drawingModeHint">正在畫角色 · 透明的地方會透出背景。</p>
+      <div class="palette-panel"><div class="palette-heading"><span><strong>靈感調色盤</strong></span><span class="selected-color"><i id="selectedSwatch"></i><code id="selectedHex">#214D40</code></span></div><div class="palette-row"><div id="palette" class="palette" aria-label="選擇顏色"></div><label class="custom-color" title="選擇更多顏色"><svg><use href="#i-plus"/></svg><input type="color" id="customColor" value="#214d40" aria-label="自訂顏色"></label></div><div class="palette-bottom"><button class="text-button" id="transparentColor"><span class="transparent-chip"></span>透明</button><span>點一下，換個顏色！</span></div></div><div class="dock-tip"><span aria-hidden="true">✦</span><p>畫出你的夥伴與世界，就能傳進 <strong>BlockPokki 1.75G</strong> 一起冒險！</p></div></aside>     <div class="drawing-column">
+      <p class="drawing-mode-hint" id="drawingModeHint">正在畫夥伴 · 透明的地方會透出背景。</p>
+      <section id="partnerElementPanel" class="element-panel" aria-label="夥伴屬性原型">
+       <div class="element-head"><strong>夥伴屬性原型</strong><span id="elementPreviewMeta" class="element-meta">⭐ 一般 · 星願小屋草地 · 衝撞 · 電光一閃</span></div>
+       <div id="partnerElementBar" class="element-bar" role="group" aria-label="選擇屬性原型"></div>
+      </section>
       <section id="trainerPanel" class="trainer-panel" aria-label="我的訓練家身分卡" hidden>
-       <strong>先畫自己，再和夥伴一起冒險。</strong><p>上方填入名字（最多 8 字），畫一張自己的樣子，就能和夥伴一起生活、玩耍、洗澡與冒險！</p>
+       <strong>先畫自己，再和夥伴在木屋裡並肩冒險！</strong><p>上方填入名字（最多 8 字），畫一張自己的樣子，就能和夥伴一起生活、玩耍、洗澡與冒險！</p>
        <div class="together-controls"><label for="trainerScene">看看我們一起…</label><select id="trainerScene"><option value="idle">一起生活</option><option value="play">一起玩耍</option><option value="bath">一起洗澡</option><option value="walk">一起冒險</option><option value="feed">一起吃點心</option><option value="intro">丟球出場</option></select><p>按右側播放鍵，試試自己的造型動起來。</p></div>
        <button id="trainerExample" class="button secondary">載入正面範例</button><p>範例用大色塊畫出正面造型，帽子、眼睛和衣服都可以自己改。</p>
        <div class="trainer-actions" hidden><button class="button secondary" id="saveTrainer">保存訓練家檔</button><button class="button secondary" id="openTrainer">開啟訓練家檔</button></div><input id="trainerFile" type="file" accept=".json,application/json" hidden>
-       <p>一個訓練家搭配所有夥伴；切換作品不會改變你的身分。連線雙方都需要更新遊戲系統。</p>
+       <p>一個訓練家搭配所有夥伴；切換作品不會改變你的身分。</p>
       </section>
       <section id="foodPanel" class="trainer-panel" aria-label="自繪食物" hidden>
        <strong>今天想餵夥伴吃什麼？</strong><p>把莓果畫成果汁、便當，或把糖果畫成小點心。外型由你決定，效果依食物種類。</p>
-       <label for="foodKind">選擇要畫的食物</label><select id="foodKind"><option value="0">紅莓</option><option value="1">藍莓</option><option value="2">綠莓</option><option value="3">糖果</option></select>
-       <button id="resetFood" class="button secondary">載入這格範例</button><p>四張食物會和夥伴一起保存、一起傳進遊戲機。每張至少要有一格顏色。</p>
+       <label for="foodKind">選擇要畫的點心</label><select id="foodKind"><option value="0">紅莓（飽足＋）</option><option value="1">藍莓（心情＋）</option><option value="2">綠莓（體力＋）</option><option value="3">糖果（超開心！）</option></select>
+       <button id="resetFood" class="button secondary">載入這格範例</button><p>四張點心會和夥伴一起傳進 BlockPokki 1.75G，點右邊「試餵夥伴」可搶先看吃飯動畫！</p>
       </section>
       <section id="backgroundPanel" class="background-panel" aria-label="早中晚背景編輯" hidden>
-       <div class="time-cards" role="group" aria-label="選擇要畫的背景">
-        <button data-time="morning" aria-pressed="false"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>早晨</strong><small>曙光與晨霧</small></button>
-        <button data-time="day" class="active" aria-pressed="true"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>白天</strong><small>陽光下冒險</small></button>
-        <button data-time="night" aria-pressed="false"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>夜晚</strong><small>星空與燈光</small></button>
+       <div class="world-top-row">
+        <div class="time-cards" role="group" aria-label="選擇要畫的背景">
+         <button data-time="morning" aria-pressed="false"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>早晨</strong><small>曙光與晨霧</small></button>
+         <button data-time="day" class="active" aria-pressed="true"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>白天</strong><small>陽光下冒險</small></button>
+         <button data-time="night" aria-pressed="false"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>夜晚</strong><small>星空與燈光</small></button>
+        </div>
+        <div class="world-mode-toggle" id="worldBgModeButtons" role="group" aria-label="掌機家裡顯示模式">
+         <button type="button" data-bgmode="window" class="active" aria-pressed="true">🪟 木屋窗景</button>
+         <button type="button" data-bgmode="full" aria-pressed="false">🌄 全螢幕基地</button>
+        </div>
        </div>
-       <div class="background-copy"><label for="copyBackgroundFrom">從</label><select id="copyBackgroundFrom"><option value="morning">早晨</option><option value="day">白天</option><option value="night">夜晚</option></select><button id="copyBackground" class="button compact"><svg><use href="#i-copy"/></svg><span id="copyBackgroundLabel">複製到白天</span></button><button id="resetBackground" class="text-button">載入範例</button></div>
-       <p class="background-help">直接改畫範例，或按垃圾桶從空白開始。深色四角會被圓形螢幕裁掉，黃色區會有介面，紅框是角色位置。</p><label class="guide-toggle"><input type="checkbox" id="guideToggle" checked>顯示實機構圖輔助</label>
+       <div class="background-copy">
+        <label for="copyBackgroundFrom">從</label><select id="copyBackgroundFrom"><option value="morning">早晨</option><option value="day">白天</option><option value="night">夜晚</option></select><button id="copyBackground" class="button compact"><svg><use href="#i-copy"/></svg><span id="copyBackgroundLabel">複製到白天</span></button>
+        <select id="worldPresetPicker" aria-label="世界觀起手範本"><option value="default">預設時段風景</option><option value="coral">🐠 珊瑚海底</option><option value="volcano">🌋 火山熔岩</option><option value="starcastle">✨ 星空城堡</option><option value="candy">🍬 糖果樂園</option></select>
+        <button id="resetBackground" class="button compact">套用範本</button>
+       </div>
+       <p class="background-help">深色四角會被圓形螢幕裁掉；青色虛線框為木屋窗景可視區，黃色區為上下按鈕區。</p><label class="guide-toggle"><input type="checkbox" id="guideToggle" checked>顯示實機木屋窗景＆構圖輔助線</label>
       </section>
       <div class="canvas-toolbar"><div class="history-buttons"><button class="icon-button" id="undo" title="復原 (⌘/Ctrl Z)" aria-label="復原" disabled><svg><use href="#i-undo"/></svg></button><button class="icon-button" id="redo" title="重做 (⌘/Ctrl Shift Z)" aria-label="重做" disabled><svg><use href="#i-redo"/></svg></button><button class="toggle-button active" id="gridToggle" aria-pressed="true"><svg><use href="#i-grid"/></svg>格線</button></div><div class="canvas-options"><button id="mascotExample" class="toggle-button mascot-example" title="新增一份小布範例"><img src="assets/xiaobu-pixel.svg?v=3" width="22" height="22" alt="">小布範例</button><button class="toggle-button" id="mirrorToggle" aria-pressed="false"><svg><use href="#i-mirror"/></svg>對稱</button><button class="icon-button danger" id="clear" title="清空目前畫格" aria-label="清空目前畫格"><svg><use href="#i-trash"/></svg></button></div></div>
-      <div class="canvas-well"><span class="frame-badge" id="frameBadge">FRAME 01</span><div class="canvas-frame"><svg id="deviceGuides" class="device-guides" viewBox="0 0 466 466" aria-hidden="true" hidden><path fill="#182334" fill-opacity=".48" fill-rule="evenodd" d="M0 0H466V466H0Z M233 0 A233 233 0 1 0 233 466 A233 233 0 1 0 233 0Z"/><g id="guideRegions" fill="#f6b94d" fill-opacity=".28" stroke="#9d581c" stroke-width="2" stroke-dasharray="6 5"></g><rect id="guideCharacter" fill="none" stroke="#9d3651" stroke-width="3" stroke-dasharray="7 5"/></svg><canvas id="drawingCanvas" width="512" height="512" tabindex="0" aria-label="像素畫布，滑鼠或手指繪圖；也可用方向鍵移動、空白鍵上色"></canvas></div></div>
+      <div class="canvas-well"><span class="frame-badge" id="frameBadge">FRAME 01</span><div class="canvas-frame"><svg id="deviceGuides" class="device-guides" viewBox="0 0 466 466" aria-hidden="true" hidden><path fill="#182334" fill-opacity=".48" fill-rule="evenodd" d="M0 0H466V466H0Z M233 0 A233 233 0 1 0 233 466 A233 233 0 1 0 233 0Z"/><g id="guideRegions" fill="#f6b94d" fill-opacity=".22" stroke="#9d581c" stroke-width="2" stroke-dasharray="6 5"></g><rect id="guideWindow" x="114" y="104" width="238" height="112" rx="8" fill="#54d2ff" fill-opacity=".14" stroke="#0d88b8" stroke-width="3" stroke-dasharray="8 5" hidden/><rect id="guideCharacter" fill="none" stroke="#c83757" stroke-width="3" stroke-dasharray="7 5"/></svg><canvas id="drawingCanvas" width="512" height="512" tabindex="0" aria-label="像素畫布，滑鼠或手指繪圖；也可用方向鍵移動、空白鍵上色"></canvas></div></div>
       <div class="canvas-info"><span id="toolHint">畫筆 · 按住拖曳就能畫</span><span id="coordinate">32 × 32 像素</span></div>
       <section id="animationPanel" class="animation-panel" aria-labelledby="animationTitle"><div class="panel-heading"><h2 id="animationTitle"><span class="pixel-mark" aria-hidden="true">▤</span>動畫畫格 <small id="frameCount">1 / 4</small></h2><button class="toggle-button active" id="onionToggle" aria-pressed="true" title="顯示前一格的淡淡輪廓"><svg><use href="#i-ghost"/></svg>前一格淡影</button></div><div id="frameList" class="frame-list" aria-label="選擇要編輯的畫格"></div><div class="frame-actions"><button class="button compact" id="duplicateFrame"><svg><use href="#i-copy"/></svg>複製此格</button><button class="button compact" id="addFrame"><svg><use href="#i-plus"/></svg>空白格</button><div class="frame-order"><button class="icon-button" id="moveFrameLeft" aria-label="畫格往前移" title="畫格往前移"><svg><use href="#i-left"/></svg></button><button class="icon-button" id="moveFrameRight" aria-label="畫格往後移" title="畫格往後移"><svg><use href="#i-right"/></svg></button><button class="icon-button danger" id="deleteFrame" aria-label="刪除目前畫格" title="刪除目前畫格"><svg><use href="#i-trash"/></svg></button></div></div></section>
 
      </div>
      <aside class="preview-column" aria-label="作品與動畫預覽">
-      <div class="preview-header"><h2>冒險小視窗</h2><span class="live-tag"><i></i> 即時預覽</span></div><div class="pokeball-console"><div class="console-topline"><span>POCKET WORLD</span><span class="console-lights" aria-hidden="true">● ● ●</span></div>
+      <div class="preview-header"><h2>BlockPokki 1.75G 預覽</h2><span class="live-tag"><i></i> 即時模擬</span></div><div class="pokeball-console"><div class="console-topline"><span>BLOCKPOKKI 1.75G</span><span class="console-lights" aria-hidden="true">● ● ●</span></div>
 
       <div class="preview-stage custom-scene device-mode" id="previewStage"><div id="arcade-screen" class="arcade-only" tabindex="0" role="application" aria-label="遊戲圓形觸控螢幕"><canvas id="arcade-game" width="200" height="200"></canvas></div><canvas id="previewBackground" width="64" height="64" aria-label="白天自繪背景"></canvas><canvas id="previewCanvas" width="32" height="32" aria-label="寶可夢動畫預覽"></canvas><canvas id="deviceCanvas" width="466" height="466" aria-label="466 × 466 圓形螢幕模擬"></canvas><svg id="deviceUI" class="device-ui" viewBox="0 0 466 466" aria-hidden="true">
-       <g id="explorationOverlay"><g fill="#f1f0db"><rect x="175" y="56" width="116" height="24" rx="10"/><rect x="95" y="84" width="276" height="48" rx="12"/><rect x="0" y="330" width="466" height="136"/></g><g fill="#214d40" text-anchor="middle"><text id="deviceTimeLabel" x="233" y="74" font-size="20">白天</text><text x="233" y="118" font-size="30">探索中</text><text x="233" y="349" font-size="18">今日步數　123 步</text><text x="233" y="370" font-size="16">走走看看，會遇見誰呢？</text></g><rect x="104" y="378" width="124" height="48" rx="12" fill="#f2cf67"/><rect x="238" y="378" width="124" height="48" rx="12" fill="#bdd584"/><g fill="#214d40" text-anchor="middle" font-size="27"><text x="166" y="412">暫停</text><text x="300" y="412">返回</text></g></g>
-       <g id="homeOverlay" hidden><g fill="#f1f0db"><rect x="95" y="68" width="276" height="34" rx="10"/><rect x="122" y="104" width="222" height="28" rx="10"/></g><g fill="#214d40" text-anchor="middle"><text x="233" y="92" font-size="27">夥伴名稱 Lv.5</text><text x="233" y="123" font-size="18">今天也很有精神！</text></g><g fill="#f2cf67"><rect x="90" y="264" width="92" height="46" rx="10"/><rect x="188" y="264" width="92" height="46" rx="10"/><rect x="286" y="264" width="92" height="46" rx="10"/></g><rect x="0" y="312" width="466" height="154" fill="#f1f0db"/><g fill="#214d40" font-size="22" text-anchor="middle"><text x="136" y="294">探索</text><text x="234" y="294">夥伴</text><text x="332" y="294">連線</text><text x="233" y="339">飽足 ▰▰▰　心情 ▰▰▰</text><text x="233" y="367">體力 ▰▰▰　清潔 ▰▰▰</text><text x="233" y="412">餵食　遊戲　燈光　洗澡</text></g></g>
+       <g id="explorationOverlay"><circle cx="233" cy="233" r="218" fill="none" stroke="#ffd85b" stroke-width="8" stroke-dasharray="1020 350" stroke-linecap="round" opacity=".9"/><rect x="116" y="58" width="234" height="42" rx="21" fill="#173854" fill-opacity=".86"/><text id="deviceTimeLabel" x="233" y="85" fill="#fff8d6" font-size="21" font-weight="800" text-anchor="middle">白天 · 計步尋寶中</text><rect x="92" y="346" width="282" height="26" rx="13" fill="#fffdf2" fill-opacity=".92"/><text x="233" y="365" fill="#1f425e" font-size="16" font-weight="800" text-anchor="middle">今日步數 1,280 步 · 體感計步探索</text><rect x="108" y="378" width="118" height="44" rx="22" fill="#ffd65a" stroke="#8a5f14" stroke-width="2"/><rect x="240" y="378" width="118" height="44" rx="22" fill="#5bc2ee" stroke="#1b5c80" stroke-width="2"/><text x="167" y="407" fill="#3a2608" font-size="22" font-weight="800" text-anchor="middle">暫停</text><text x="299" y="407" fill="#ffffff" font-size="22" font-weight="800" text-anchor="middle">返回</text></g>
+       <g id="homeOverlay" hidden></g>
       </svg></div><div class="console-bottomline"><span class="console-grille" aria-hidden="true"></span><button id="ballPreview" class="ball-key" aria-label="播放或暫停夥伴動畫"><span></span></button><span class="console-grille" aria-hidden="true"></span></div></div>
       <section id="arcadeTools" class="arcade-only" aria-label="試玩與角色素材">
-       <div id="arcadeTransport"><button class="button primary" id="arcade-play" disabled>▶ 執行</button><button class="button secondary" id="arcade-expand" disabled>放大試玩</button><button class="button secondary" id="arcade-restart" disabled>重新開始</button></div>
+       <div id="arcadeTransport"><button class="button primary" id="arcade-play" disabled>▶ 執行</button><button class="button secondary" id="arcade-shake" title="模擬搖晃 BlockPokki 1.75G 觸發體感事件" disabled>📳 搖一搖</button><button class="button secondary" id="arcade-expand" disabled>放大</button><button class="button secondary" id="arcade-restart" disabled>重來</button></div>
        <p id="arcade-status" role="status">載入遊戲中</p><p id="arcade-hint"></p>
        <label class="arcade-hero">遊戲主角 <span id="arcade-heroMenu"></span></label><small id="arcade-heroHint"></small>
-       <section id="arcadeMaterials" aria-label="角色與物件素材"><h3>素材 <small>角色／物件</small></h3>
-       <div class="asset-actions"><button class="button compact" id="arcade-addRole">＋ 畫角色</button><button class="button compact" id="arcade-paintScene">畫場景</button><button class="button compact" id="arcade-settingsBtn">設定</button></div><div id="arcade-assets" tabindex="0" aria-label="素材清單，可上下捲動"></div></section>
+       <section id="arcadeMaterials" aria-label="角色與物件素材"><div class="mat-bar"><h3>素材 <small>點圖改畫</small></h3><div class="asset-actions"><button class="button compact" id="arcade-addRole">＋ 角色</button><button class="button compact" id="arcade-paintScene">畫場景</button><button class="button compact" id="arcade-settingsBtn">設定</button></div></div><div id="arcade-assets" tabindex="0" aria-label="素材清單，可左右捲動"></div></section>
       </section>
-      <dialog id="arcadeTheater" aria-labelledby="theaterTitle"><header><h2 id="theaterTitle">放大試玩</h2><button class="button compact" id="closeTheater">返回編輯</button></header></dialog>
+      <dialog id="arcadeTheater" aria-labelledby="theaterTitle"><header><h2 id="theaterTitle">放大試玩 · BlockPokki 1.75G</h2><button class="button compact" id="closeTheater">返回編輯</button></header></dialog>
       <p class="playback-status" id="playbackStatus">白天 · 預覽第 1 格</p>
-      <p class="device-connection" id="deviceConnection">○ 實機未連接 · 目前為作品預覽</p><div class="preview-name"><span class="mini-ball" aria-hidden="true"></span><div><h3 id="previewName">小布（範例）</h3><p id="previewStats">32 × 32 · 1 格動畫</p></div></div>
-      <div class="playback-panel"><button class="button play-button full" id="playAnimation" aria-pressed="false"><svg><use id="playIcon" href="#i-play"/></svg><span id="playLabel">播放動畫</span></button><p id="animationHint" class="playback-hint" role="status"></p><div class="speed-heading"><label for="fpsInput">動畫速度</label><output id="fpsValue" for="fpsInput">4 格 / 秒</output></div><input id="fpsInput" type="range" min="1" max="12" value="4" step="1"><div class="speed-labels"><span>慢慢動</span><span>活力滿滿</span></div></div>
-      <details class="preview-options"><summary>預覽設定 · 時段與實機畫面</summary><div class="device-controls"><label for="previewMode">預覽方式</label><select id="previewMode"><option value="device">466 × 466 圓形實機</option><option value="art">完整畫布</option></select><label for="deviceScene">使用畫面</label><select id="deviceScene"><option value="exploration">探索畫面</option><option value="home">主畫面</option></select><label class="device-ui-toggle"><input id="deviceUIToggle" type="checkbox" checked>顯示介面遮擋</label></div><div class="background-row time-preview"><span>預覽時段</span><div class="time-buttons" role="group" aria-label="切換預覽背景"><button data-time="morning" aria-pressed="false">早晨</button><button data-time="day" class="active" aria-pressed="true">白天</button><button data-time="night" aria-pressed="false">夜晚</button></div><div class="device-clock"><label for="previewHour">試試一天的變化</label><input id="previewHour" type="range" min="0" max="23" value="12"><output id="previewHourLabel" for="previewHour">白天 10:00–17:59</output></div></div></details>
+      <p class="device-connection" id="deviceConnection">○ 尚未連接 BlockPokki 1.75G</p><div class="preview-name"><span class="mini-ball" aria-hidden="true"></span><div><h3 id="previewName">小布（範例）</h3><p id="previewStats">32 × 32 · 1 格動畫</p></div></div>
+      <div class="playback-panel"><button class="button play-button full" id="playAnimation" aria-pressed="false"><svg><use id="playIcon" href="#i-play"/></svg><span id="playLabel">播放動畫</span></button><p id="animationHint" class="playback-hint" role="status"></p><div id="speedControls"><div class="speed-heading"><label for="fpsInput">動畫速度</label><output id="fpsValue" for="fpsInput">4 格 / 秒</output></div><input id="fpsInput" type="range" min="1" max="12" value="4" step="1"><div class="speed-labels"><span>慢慢動</span><span>活力滿滿</span></div></div></div>
+      <details class="preview-options"><summary>預覽設定 · 畫面與時段</summary><div class="device-controls"><label for="previewMode">預覽方式</label><select id="previewMode"><option value="device">BlockPokki 圓形實機</option><option value="art">完整畫布</option></select><label for="deviceScene">實機畫面</label><select id="deviceScene"><option value="home" selected>木屋首頁</option><option value="exploration">計步探索</option></select><label class="device-ui-toggle"><input id="deviceUIToggle" type="checkbox" checked>顯示介面配置</label></div><div class="background-row time-preview"><span>預覽時段</span><div class="time-buttons" role="group" aria-label="切換預覽背景"><button data-time="morning" aria-pressed="false">早晨</button><button data-time="day" class="active" aria-pressed="true">白天</button><button data-time="night" aria-pressed="false">夜晚</button></div><div class="device-clock"><label for="previewHour">試試一天的變化</label><input id="previewHour" type="range" min="0" max="23" value="12"><output id="previewHourLabel" for="previewHour">白天 10:00–17:59</output></div></div></details>
      </aside>
     </div>
     <div id="arcadeDialogs"></div>
-    <div class="game-message" hidden><span aria-hidden="true">▶</span><p><strong>我的訓練家</strong> 畫自己 → <strong>角色動畫</strong> 畫夥伴 → <strong>背景製造</strong> 畫世界 → <strong>食物製造</strong> 畫點心 → 傳送到遊戲機！</p></div>
+    <div class="game-message" hidden><span aria-hidden="true">▶</span><p><strong>畫自己</strong> → <strong>畫夥伴</strong> → <strong>畫世界</strong> → <strong>畫點心</strong> → 一鍵傳進 <strong>BlockPokki 1.75G</strong>！</p></div>
    </section>
   </div>
   <footer class="console-controls" hidden>
    <div class="dpad-group"><div class="dpad" id="dpad" aria-label="切換動畫畫格"><button class="dpad-up" data-frame-step="-1" aria-label="上一個畫格">▲</button><button class="dpad-left" data-frame-step="-1" aria-label="上一個畫格">◀</button><span class="dpad-center" aria-hidden="true"></span><button class="dpad-right" data-frame-step="1" aria-label="下一個畫格">▶</button><button class="dpad-down" data-frame-step="1" aria-label="下一個畫格">▼</button></div><span class="hardware-caption" id="dpadCaption">切換畫格</span></div>
-   <div class="console-middle"><div class="console-brand">BLOCK PLANET<span>POCKET CREATOR / 01</span></div><div class="system-keys"><button id="consoleSelect"><i aria-hidden="true"></i><span>SELECT<small>我的作品</small></span></button><button id="consoleStart"><i aria-hidden="true"></i><span>START<small>新夥伴</small></span></button></div></div>
+   <div class="console-middle"><div class="console-brand">BLOCKPOKKI 1.75G<span>POCKET CREATOR</span></div><div class="system-keys"><button id="consoleSelect"><i aria-hidden="true"></i><span>SELECT<small>我的作品</small></span></button><button id="consoleStart"><i aria-hidden="true"></i><span>START<small>新夥伴</small></span></button></div></div>
    <div class="ab-group"><div class="ab-buttons"><div><button id="consoleB" class="round-key key-b" aria-label="B：復原" disabled>B</button><span>復原</span></div><div><button id="consoleA" class="round-key key-a" aria-label="A：播放動畫" aria-pressed="false">A</button><span>播放 / 暫停</span></div></div><div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
   </footer>
   <span class="shell-screw screw-bl" aria-hidden="true"></span><span class="shell-screw screw-br" aria-hidden="true"></span>
  </section>
- <footer class="page-footer"><p><span aria-hidden="true">✦</span> 每個偉大的冒險，都從一個小小的點子開始。</p><span>作品自動存在此瀏覽器 · 換裝置前請先保存作品</span></footer>
+ <footer class="page-footer"><p><span aria-hidden="true">✦</span> BlockPokki 1.75G · 每個偉大的冒險，都從一個小小的點子開始。</p><span>作品自動存在此瀏覽器 · 換裝置前請先保存作品</span></footer>
 </main>
-<dialog id="transferDialog" class="transfer-dialog" aria-labelledby="transferTitle"><div class="dialog-top"><div><span class="eyebrow">READY FOR YOUR ADVENTURE?</span><h2 id="transferTitle">把創作帶去冒險！</h2></div><button class="icon-button" data-close="transferDialog" aria-label="關閉保存與傳送"><svg><use href="#i-close"/></svg></button></div><p class="dialog-description">先保存作品，再把夥伴送進你的遊戲機。</p>    <div class="workbench-footer" aria-label="保存與傳送作品">
-      <section class="export-panel" aria-labelledby="saveTitle"><header class="station-heading"><span class="station-number">02</span><div><span class="eyebrow">SAVE YOUR WORLD</span><h2 id="saveTitle">保存我的作品</h2></div></header><p class="station-intro">把今天的創作收好，下次繼續冒險。</p><div class="download-size"><label for="exportScale">PNG 尺寸</label><select id="exportScale"><option value="8">放大 8 倍</option><option value="1">原始像素尺寸</option></select></div><button class="button primary full" id="downloadProject"><svg><use href="#i-save"/></svg>保存夥伴與背景</button><p class="export-note">角色動畫、食物與背景一起保存；畫自己時可保存訓練家檔。</p><div class="export-images"><button class="button secondary full" id="downloadPng"><svg><use href="#i-download"/></svg><span id="downloadPngLabel">此格 PNG</span></button><button class="button secondary full" id="downloadSheet"><svg><use href="#i-film"/></svg>逐格圖集</button></div><p class="export-note">圖集將全部畫格排成一張靜態 PNG</p><details class="advanced-export"><summary>素材檔與上機檢查</summary><div class="device-export"><button class="button secondary full" id="downloadDevice"><svg><use href="#i-download"/></svg>下載實機素材包</button><p id="deviceBudget" class="export-note" role="status"></p><details><summary>上機前檢查</summary><ul id="deviceWarnings"></ul><p>預覽的時間與 85% 電量是示意值；實機會讀取自己的時鐘與電池。主畫面點時間可調整時鐘。這是版面與色彩模擬，還不代表已在實機測試。64 KiB 是單件素材上限。素材可透過下方 USB 連線傳到新版遊戲。新版可使用自繪夥伴、訓練家、四種食物與早中晚背景。傳送後，在遊戲機按「夥伴 → 自畫上場」。</p></details></div></details><button class="text-button import-button" id="importProject"><svg><use href="#i-upload"/></svg>開啟作品檔</button><input type="file" id="importFile" accept=".json,.tpsprite,application/json" hidden></section>
-      <section class="usb-panel" aria-labelledby="usbTitle">
-       <header class="station-heading"><span class="station-number">03</span><div><span class="eyebrow">PLAY IN YOUR WORLD</span><h2 id="usbTitle">放進我的遊戲機</h2></div></header>
-       <p class="usb-intro">畫好夥伴和食物 → 插上 USB → 傳送 → 在遊戲機選「自畫上場」</p>
-       <label class="field-label" for="companionBase">夥伴的能力原型</label><select class="field-input" id="companionBase"><option value="1">妙蛙種子 · 草／毒</option><option value="4">小火龍 · 火</option><option value="7">傑尼龜 · 水</option><option value="25">皮卡丘 · 電</option><option value="133" selected>伊布 · 一般</option><option value="147">迷你龍 · 龍</option></select>
-       <p class="export-note">使用原型的屬性與招式，自繪夥伴從 Lv.1 開始養成。每台保存 1 隻；再次傳送會更新名字與造型，保留等級、親密度與原型。機上名字取前 8 字。</p>
-       <label class="field-label" for="homeBgMode">家裡自繪背景模式</label><select class="field-input" id="homeBgMode"><option value="window" selected>窗景融合（木屋客廳＋窗外自繪風景）</option><option value="full">全螢幕基地（滿版自繪場景）</option></select>
-       <p class="export-note">傳送後會自動套用此模式，在遊戲機點窗戶或小鎮也能隨時一鍵切換。</p>
-       <p id="usbStatus" class="usb-status" role="status" aria-live="polite">支援 StopWatch 與微雪 1.75G。接上 USB 後按下方連接。</p>
-       <progress id="usbProgress" max="1" value="0" aria-label="作品傳輸進度" hidden></progress>
-       <button id="usbConnect" class="button secondary full">連接遊戲機</button>
-       <button id="usbSend" class="button primary full" disabled>傳送我的作品</button>
-       <div class="usb-small-actions"><button id="usbCancel" class="text-button" hidden>取消傳送</button><button id="usbDisconnect" class="text-button" hidden>中斷連接</button></div>
-       <details class="advanced-export"><summary>Wi-Fi 真實對時 ＆ 無線 OTA 更新設定（微雪 1.75G）</summary><div class="device-export"><button id="usbSyncTime" class="button secondary full" disabled>立即對時（寫入台灣真實時間）</button><label class="field-label" for="wifiSsid">2.4GHz Wi-Fi 名稱 (SSID)</label><input class="field-input" id="wifiSsid" maxlength="32" placeholder="輸入家中或教室 Wi-Fi 名稱" autocomplete="off"><label class="field-label" for="wifiPass">Wi-Fi 密碼</label><input class="field-input" id="wifiPass" type="password" maxlength="64" placeholder="輸入 Wi-Fi 密碼" autocomplete="off"><label class="field-label" for="wifiOtaUrl">雲端更新網址（預設官網最新版 ota.json）</label><input class="field-input" id="wifiOtaUrl" maxlength="128" value="https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/ota.json" placeholder="https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/ota.json" autocomplete="off"><button id="usbSaveWifi" class="button secondary full" disabled>寫入 Wi-Fi 與 OTA 設定</button><p class="export-note">連接 USB 時會自動把電腦的台灣真實時間寫入遊戲機硬體時鐘（PCF85063）。寫入 Wi-Fi 後，之後在遊戲機點「秘密基地 → 好友作客 → Wi-Fi 更新」即可免插線一鍵升級，或開啟本機 <code>/ota</code> 網頁（熱點 <code>BlockPoke-OTA</code>）拖拉 <a href="./firmware/waveshare-175g/game.bin" download="BlockPoke-WSdev21-game.bin">game.bin</a> 直傳更新。</p></div></details>
-       <p class="export-note">一起傳送訓練家、自繪夥伴、四種食物與早中晚背景。請先更新遊戲系統，傳送後到「夥伴 → 自畫上場」。</p>
-       <button id="openFirmware" class="button secondary full">安裝／更新遊戲系統</button>
-       <p class="export-note">USB 寫入測試版 · 請先由老師驗證實機<br>Windows／Mac 電腦 + Chrome／Edge + 資料傳輸線</p>
-      </section>
+<dialog id="transferDialog" class="transfer-dialog" aria-labelledby="transferTitle">
+ <div class="dialog-top sticky-top"><div><span class="eyebrow">BLOCKPOKKI 1.75G HUB</span><h2 id="transferTitle">收藏作品 ＆ 傳進 BlockPokki 1.75G</h2></div><button class="icon-button" data-close="transferDialog" aria-label="關閉保存與傳送"><svg><use href="#i-close"/></svg></button></div>
+ <div class="dialog-scroll">
+  <p class="dialog-description">先收藏作品或下載訓練家海報卡，再把夥伴、世界和點心一鍵送進你的 BlockPokki 1.75G！</p>
+  <div class="workbench-footer" aria-label="保存與傳送作品">
+   <section class="export-panel" aria-labelledby="saveTitle">
+    <header class="station-heading"><span class="station-number">01</span><div><span class="eyebrow">SAVE &amp; SHARE</span><h2 id="saveTitle">收藏作品與海報卡</h2></div></header>
+    <p class="station-intro">存成作品檔下次繼續畫，也能下載精美紀念海報卡！</p>
+    <button class="button primary full" id="downloadProject"><svg><use href="#i-save"/></svg>保存完整作品檔</button>
+    <button class="button secondary full poster-btn" id="downloadPoster"><svg><use href="#i-spark"/></svg>下載訓練家紀念海報卡 PNG</button>
+    <div class="download-size"><label for="exportScale">單張 PNG 尺寸</label><select id="exportScale"><option value="8">放大 8 倍</option><option value="1">原始像素尺寸</option></select></div>
+    <div class="export-images"><button class="button secondary full" id="downloadPng"><svg><use href="#i-download"/></svg><span id="downloadPngLabel">此格 PNG</span></button><button class="button secondary full" id="downloadSheet"><svg><use href="#i-film"/></svg>逐格圖集</button></div>
+    <button class="text-button import-button" id="importProject"><svg><use href="#i-upload"/></svg>開啟舊作品檔</button><input type="file" id="importFile" accept=".json,.tpsprite,application/json" hidden>
+    <details class="advanced-export"><summary>實機素材檢查</summary><div class="device-export"><button class="button secondary full" id="downloadDevice"><svg><use href="#i-download"/></svg>下載實機素材包</button><p id="deviceBudget" class="export-note" role="status"></p><ul id="deviceWarnings"></ul></div></details>
+    <div class="system-upgrade-box">
+     <p class="export-note"><strong>需要升級掌機？</strong>第一次開箱或想升級最新玩法時使用：</p>
+     <button id="openFirmware" class="button secondary full">安裝／更新 BlockPokki 1.75G 系統</button>
     </div>
+   </section>
+   <section class="usb-panel" aria-labelledby="usbTitle">
+    <header class="station-heading"><span class="station-number">02</span><div><span class="eyebrow">SYNC TO BLOCKPOKKI 1.75G</span><h2 id="usbTitle">傳進 BlockPokki 1.75G</h2></div></header>
+    <p class="usb-intro">插上 USB 資料線 → 連接 → 一鍵傳送（同時自動校準台灣真實時間）</p>
+    <label class="field-label" for="companionBase">夥伴的能力原型</label><select class="field-input" id="companionBase"><option value="1">🌱 妙蛙種子 · 草／毒</option><option value="4">🔥 小火龍 · 火</option><option value="7">💧 傑尼龜 · 水</option><option value="25">⚡ 皮卡丘 · 電</option><option value="133" selected>⭐ 伊布 · 一般</option><option value="147">🐉 迷你龍 · 龍</option></select>
+    <label class="field-label" for="homeBgMode">家裡自繪背景模式</label><select class="field-input" id="homeBgMode"><option value="window" selected>🪟 窗景融合（木屋客廳＋窗外自繪風景）</option><option value="full">🌄 全螢幕基地（滿版自繪場景）</option></select>
+    <p id="usbStatus" class="usb-status" role="status" aria-live="polite">接上 BlockPokki 1.75G 的 USB 線後，按下方「連接 BlockPokki 1.75G」。</p>
+    <progress id="usbProgress" max="1" value="0" aria-label="作品傳輸進度" hidden></progress>
+    <button id="usbConnect" class="button secondary full">連接 BlockPokki 1.75G</button>
+    <button id="usbSend" class="button primary full" disabled>傳送我的作品</button>
+    <div class="usb-small-actions"><button id="usbCancel" class="text-button" hidden>取消傳送</button><button id="usbDisconnect" class="text-button" hidden>中斷連接</button></div>
+    <details class="advanced-export"><summary>Wi-Fi 真實對時 ＆ 無線 OTA 更新設定</summary><div class="device-export"><button id="usbSyncTime" class="button secondary full" disabled>立即對時（寫入台灣真實時間）</button><label class="field-label" for="wifiSsid">2.4GHz Wi-Fi 名稱 (SSID)</label><input class="field-input" id="wifiSsid" maxlength="32" placeholder="輸入家中或教室 Wi-Fi 名稱" autocomplete="off"><label class="field-label" for="wifiPass">Wi-Fi 密碼</label><input class="field-input" id="wifiPass" type="password" maxlength="64" placeholder="輸入 Wi-Fi 密碼" autocomplete="off"><label class="field-label" for="wifiOtaUrl">雲端更新網址（選填，留空即使用官方最新版）</label><input class="field-input" id="wifiOtaUrl" maxlength="128" value="" placeholder="留空即自動使用 BlockPokki 1.75G 官方最新雲端更新" autocomplete="off"><button id="usbSaveWifi" class="button secondary full" disabled>寫入 Wi-Fi 與無線更新設定</button><p class="export-note">設定後可在掌機點「秘密基地 → 好友作客 → Wi-Fi 更新」免插線升級，或連熱點 <code>BlockPoke-OTA</code> 上傳 <a href="./firmware/waveshare-175g/game.bin" download="BlockPokki-1.75G-firmware.bin">韌體檔</a>。</p></div></details>
+    <p class="export-note">傳送會一起帶入訓練家、自繪夥伴、四種點心與早中晚背景；傳送完成後到掌機「夥伴 → 自畫上場」就能出動！</p>
+   </section>
+  </div>
+ </div>
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<dialog id="galleryDialog" class="gallery-dialog" aria-labelledby="galleryTitle"><div class="dialog-top"><div><span class="eyebrow">MY CREATIONS</span><h2 id="galleryTitle">我的夥伴作品</h2></div><button class="icon-button" data-close="galleryDialog" aria-label="關閉我的作品"><svg><use href="#i-close"/></svg></button></div><p class="dialog-description">每個點子，都值得好好收藏。點選作品繼續畫。</p><div id="galleryGrid" class="gallery-grid"></div><div class="dialog-footer"><span>保存在此瀏覽器，下載作品檔可帶到其他裝置。</span><button class="button primary" id="galleryNew"><svg><use href="#i-plus"/></svg>新增夥伴</button></div></dialog>
+<dialog id="galleryDialog" class="gallery-dialog" aria-labelledby="galleryTitle"><div class="dialog-top sticky-top"><div><span class="eyebrow">MY CREATIONS</span><h2 id="galleryTitle">我的夥伴作品</h2></div><button class="icon-button" data-close="galleryDialog" aria-label="關閉我的作品"><svg><use href="#i-close"/></svg></button></div><p class="dialog-description">每個點子，都值得好好收藏。點選作品繼續畫。</p><div id="galleryGrid" class="gallery-grid"></div><div class="dialog-footer"><span>保存在此瀏覽器，下載作品檔可帶到其他裝置。</span><button class="button primary" id="galleryNew"><svg><use href="#i-plus"/></svg>新增夥伴</button></div></dialog>
 <dialog id="newDialog" aria-labelledby="newTitle"><div class="dialog-top"><div><span class="eyebrow">A NEW FRIEND</span><h2 id="newTitle">新夥伴，準備誕生！</h2></div><button class="icon-button" data-close="newDialog" aria-label="取消新增"><svg><use href="#i-close"/></svg></button></div><form id="newForm"><label class="field-label" for="newName">先幫牠取個名字</label><input class="field-input" id="newName" maxlength="24" placeholder="例如：棉花小龍" autocomplete="off"><label class="field-label" for="newSize">選擇畫布</label><select class="field-input" id="newSize"><option value="16">16 × 16 · 小小練習</option><option value="32" selected>32 × 32 · 角色創作</option><option value="64">64 × 64 · 更多細節</option></select><fieldset class="start-options"><legend>從哪裡開始？</legend><label><input type="radio" name="start" value="blank"><span>空白畫布<small>自由畫出你的想像</small></span></label><label class="mascot-start"><input type="radio" name="start" value="xiaobu" checked><img src="assets/xiaobu-pixel.svg?v=3" width="54" height="54" alt="紅色雙馬尾、圓滾滾的小布"><span>小布範例<small>32 × 32 · 大色塊練習</small></span></label></fieldset><div class="form-actions"><button type="submit" class="button primary full"><svg><use href="#i-pencil"/></svg>開始創作</button></div></form></dialog>
 <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmTitle"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="confirm-actions"><button class="button secondary" id="confirmCancel">取消</button><button class="button primary" id="confirmOk">確定</button></div></dialog>
 <dialog id="firmwareDialog" class="firmware-dialog" aria-labelledby="firmwareTitle">
- <div class="dialog-top"><div><span class="eyebrow">GAME SYSTEM</span><h2 id="firmwareTitle">安裝／更新遊戲系統</h2></div><button id="firmwareClose" class="icon-button" aria-label="關閉系統更新">✕</button></div>
- <p class="dialog-description">由網站準備好遊戲，電腦不需要安裝開發套件。只有新增功能或第一次使用時才需要更新系統。</p>
- <p id="firmwareVersion" class="usb-intro">StopWatch／微雪 1.75G 連線友誼賽測試版，尚待雙機驗證</p>
- <label class="field-label" for="firmwareBoard">你的遊戲機是哪一款？</label>
- <select id="firmwareBoard" class="field-input"><option value="stopwatch-c152">M5Stack StopWatch C152</option><option value="waveshare-175g">微雪 Waveshare 1.75G（圓屏最新版・WSdev21・已去 GPS）</option></select>
- <p class="export-note">兩款韌體不同，請核對板上或包裝的完整型號。1.75C 不適用。</p>
- <div id="waveshareHighlights" class="export-note" style="background:#f3fbff;border:1px solid #b6dff4;border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.55" hidden><strong>微雪 1.75G 最新版（1.18-WSdev21-arcade-round）亮點：</strong><br>• <strong>75 招獨立像素特效＋真實戰鬥物理</strong>（前衝、正面朝下泰山壓頂、搖頭晃腦）<br>• <strong>六大獨門玩法</strong>：體感魔導球、雙機合作巨型 BOSS＋5 大合體技、NFC 魔卡＆神秘蛋、5000 步足跡地圖、4 大性格回憶日記、20 分鐘護眼提醒<br>• <strong>探險商店＆技能書</strong>（每日 10 格／最多 3 本、00:00 換貨）＋真實等級 4 招對戰＋自製小遊戲卡匣<br>• <strong>真實時間（USB＋Wi-Fi NTP）＆ 雙模式 Wi-Fi 無線 OTA</strong>（雲端一鍵／本機 <code>/ota</code> 直傳，雙 3MB 分區防變磚）</div>
- <p class="export-note">附近連線對戰／雙機合作：兩台都更新後，在遊戲主畫面按「連線」進行真實等級 4 招 PK，或在「秘密基地 → 好友作客」雙機合作挑戰巨型世界 BOSS 與好友來作客！</p>
- <label class="field-label" for="firmwareMode">這次要做什麼？</label>
- <select id="firmwareMode" class="field-input"><option value="update">更新現有 TamaPoke 遊戲（保留進度與作品）</option><option value="install">第一次安裝（替換原系統並清除資料）</option></select>
- <label class="usb-check"><input type="checkbox" id="confirmStopWatch"><span id="boardConfirmation">我確認手上的設備是 M5Stack StopWatch C152。</span></label>
- <div id="firstInstallNotice" class="usb-warning" hidden><p>第一次安裝會清除設備原有系統與資料。若已有本遊戲的進度，請改選「更新現有遊戲」。寫入前會先備份整台設備。</p><label class="usb-check"><input type="checkbox" id="confirmErase">我要第一次安裝，了解原系統與資料會被清除。</label></div>
- <ol class="firmware-steps"><li>接上 USB 資料線。若無法連接，依下方說明進入下載模式。</li><li>按「連接並備份」，在瀏覽器選擇遊戲機（USB JTAG/serial debug unit）。</li><li>下載 16 MB 還原備份，保存後開始寫入。</li></ol>
- <button id="firmwareConnect" class="button secondary full" disabled>連接並備份設備</button>
- <p id="firmwareStatus" class="usb-status" role="status" aria-live="polite">系統會先辨識晶片、容量，再備份與校驗；這一步尚不寫入韌體。</p>
- <progress id="firmwareProgress" max="1" value="0" aria-label="系統更新進度" hidden></progress>
- <button id="firmwareBackup" class="button secondary full" disabled>下載這次還原備份</button>
- <label class="usb-check"><input type="checkbox" id="confirmBackup" disabled>我已確認還原備份檔下載完成並妥善保存。</label>
- <button id="firmwareInstall" class="button primary full" disabled>開始寫入遊戲系統</button>
- <button id="firmwareDownloadLog" class="text-button" disabled>下載 USB 診斷記錄</button>
- <details class="firmware-help"><summary>找不到設備、黑畫面或更新中斷？</summary><p>請關閉 Arduino 序列監控或其他占用 USB 的程式。<span id="boardDownloadHelp">用可傳資料的 USB 線連接 StopWatch，長按電源／重置鍵約 2 秒，直到綠燈亮起後放開。</span>再按「連接並備份」，選擇「USB JTAG/serial debug unit」（Mac 名稱通常含 cu.usbmodem）。若更新中斷，保留下載的備份，重新進入下載模式再試；不要改選第一次安裝來處理既有進度。</p><p>完成「讀回校驗」表示檔案已寫入；還需要重新開機、回到創作頁按「連接遊戲機」，才能確認遊戲正常回應。</p><button id="firmwarePreviousBackup" class="text-button">下載此瀏覽器最近一次備份</button><p><a id="firmwareOtaBin" href="./firmware/waveshare-175g/game.bin" download="BlockPoke-WSdev21-game.bin">下載 Wi-Fi OTA 用 .bin 檔</a> · <a id="firmwareSource" href="./firmware/stopwatch/source.zip">本版韌體原始碼</a> · <a id="firmwareCredits" href="./firmware/stopwatch/TamaPoke-CREDITS.md">程式與素材致謝</a> · <a href="./vendor/NOTICE.md">瀏覽器工具來源</a></p></details>
- <details class="firmware-help"><summary>USB 連線詳細記錄</summary><pre id="firmwareLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">尚未連接。</pre></details>
+ <div class="dialog-top sticky-top"><div><span class="eyebrow">BLOCKPOKKI 1.75G SYSTEM</span><h2 id="firmwareTitle">安裝／更新 BlockPokki 1.75G</h2></div><button id="firmwareClose" class="icon-button" aria-label="關閉系統更新">✕</button></div>
+ <div class="dialog-scroll">
+  <p class="dialog-description">由瀏覽器直接完成更新，不需要在電腦安裝任何程式。更新會完整保留夥伴存檔與自繪作品。</p>
+  <p id="firmwareVersion" class="usb-intro">BlockPokki 1.75G 最新旗艦版（75 招特效・六大玩法・Wi-Fi 無線更新）</p>
+  <select id="firmwareBoard" class="field-input" hidden><option value="waveshare-175g" selected>BlockPokki 1.75G</option></select>
+  <details id="waveshareHighlights" class="fw-highlights" open>
+   <summary>查看最新版更新亮點</summary>
+   <ul>
+    <li><strong>75 招獨立像素特效＋真實戰鬥物理</strong>：前衝撞擊、正面朝下泰山壓頂、受擊搖頭晃腦。</li>
+    <li><strong>六大獨門玩法</strong>：體感魔導球、雙機合作巨型 BOSS＋5 大合體技、NFC 魔卡＆神秘蛋、5,000 步環島足跡地圖、4 大性格回憶日記、20 分鐘護眼提醒。</li>
+    <li><strong>探險商店＆自製小遊戲</strong>：每日 10 格商品（最多 3 本技能書）、真實等級 4 招對戰、MakeCode 風格自製卡匣（含搖一搖體感）。</li>
+    <li><strong>真實時間＆雙模式 Wi-Fi 無線更新</strong>：USB／網路自動對時，雙 3MB 分區防變磚自動回滾。</li>
+   </ul>
+  </details>
+  <label class="field-label" for="firmwareMode">這次要做什麼？</label>
+  <select id="firmwareMode" class="field-input"><option value="update">更新現有 BlockPokki 1.75G 系統（保留存檔與作品）</option><option value="install">第一次開箱安裝（替換原廠系統並初始化）</option></select>
+  <label class="usb-check"><input type="checkbox" id="confirmStopWatch"><span id="boardConfirmation">我確認手上的設備是 BlockPokki 1.75G。</span></label>
+  <div id="firstInstallNotice" class="usb-warning" hidden><p>第一次安裝會清除原廠系統與內部資料。若已有遊戲進度，請改選「更新現有系統」。寫入前系統會先備份整台設備。</p><label class="usb-check"><input type="checkbox" id="confirmErase">我要第一次開箱安裝，了解原資料會被清除。</label></div>
+  <ol class="firmware-steps"><li>接上 USB 資料線，勾選上方確認後按「連接並備份」。</li><li>下載 16 MB 還原備份檔並妥善保存。</li><li>勾選確認並按「開始寫入遊戲系統」，完成後自動重開機。</li></ol>
+  <button id="firmwareConnect" class="button secondary full" disabled>連接並備份 BlockPokki 1.75G</button>
+  <p id="firmwareStatus" class="usb-status" role="status" aria-live="polite">系統會先檢查晶片與容量並讀取備份，這一步尚未寫入。</p>
+  <progress id="firmwareProgress" max="1" value="0" aria-label="系統更新進度" hidden></progress>
+  <button id="firmwareBackup" class="button secondary full" disabled>下載這次還原備份</button>
+  <label class="usb-check"><input type="checkbox" id="confirmBackup" disabled>我已確認還原備份檔下載完成並妥善保存。</label>
+  <button id="firmwareInstall" class="button primary full" disabled>開始寫入遊戲系統</button>
+  <button id="firmwareDownloadLog" class="text-button" disabled>下載 USB 診斷記錄</button>
+  <details class="firmware-help"><summary>找不到設備、黑畫面或想用 Wi-Fi 更新？</summary><p><span id="boardDownloadHelp">BlockPokki 1.75G：先拔下 USB，按住機身側邊 BOOT 鍵再接上 USB，約 1 秒後放開 BOOT；若裝有電池，先關機再按住 BOOT 開機。</span></p><button id="firmwarePreviousBackup" class="text-button">下載此瀏覽器最近一次備份</button><p><a id="firmwareOtaBin" href="./firmware/waveshare-175g/game.bin" download="BlockPokki-1.75G-firmware.bin">下載 Wi-Fi 無線更新用 .bin 檔</a> · <a id="firmwareSource" href="./firmware/waveshare-175g/source.zip">本版原始碼</a> · <a id="firmwareCredits" href="./firmware/waveshare-175g/TamaPoke-CREDITS.md">程式與素材致謝</a> · <a href="./vendor/NOTICE.md">工具授權</a></p></details>
+  <details class="firmware-help"><summary>USB 連線詳細記錄</summary><pre id="firmwareLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">尚未連接。</pre></details>
+ </div>
 </dialog>
 <noscript><div class="noscript">請開啟瀏覽器的 JavaScript，才能使用像素繪圖工具。</div></noscript>
-<script type="module" src="./app.js?v=20261211-ws21"></script>
-<script type="module" src="./studio.js?v=20261118-console"></script>
+<script type="module" src="./app.js?v=20261211-pokki2"></script>
+<script type="module" src="./studio.js?v=20261211-pokki2"></script>
 </body></html>

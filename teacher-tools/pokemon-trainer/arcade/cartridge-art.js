@@ -1,6 +1,6 @@
 import {heroAppearance} from './companion.js';
-import {images,sceneSample,pixelArt} from './view.js?v=round';
-import {encodeCartridge} from './cartridge.js';
+import {images,sceneSample,pixelArt} from './view.js?v=20261211-mc2';
+import {encodeCartridge} from './cartridge.js?v=20261211-mc2';
 const transparent=65536;
 function pixels(canvas,w,h){
   const c=document.createElement('canvas');c.width=w;c.height=h;

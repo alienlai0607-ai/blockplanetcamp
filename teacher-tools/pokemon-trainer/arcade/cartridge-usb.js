@@ -1,6 +1,6 @@
 export async function sendCartridge(link,info,bytes,status=()=>{}){
   if(info.board!=='waveshare-175g'||!info.capabilities?.split(',').includes('arcade-v1'))
-    throw Error('這台設備尚未支援小遊戲，請先在 Mac 執行 Update-Arcade.command，安裝微雪 WSdev21 遊戲韌體。');
+    throw Error('這台 BlockPokki 1.75G 尚未支援自製小遊戲，請先回到研究所「保存 / 傳送 → 安裝／更新遊戲系統」升級最新版。');
   const crc=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(8,true).toString(16).padStart(8,'0');
   const receipt=bytes.length+' '+crc;
   let committing=false;
