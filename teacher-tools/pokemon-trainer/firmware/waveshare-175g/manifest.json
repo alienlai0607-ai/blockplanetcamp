@@ -3,7 +3,7 @@
   "board": "waveshare-175g",
   "chip": "ESP32-S3",
   "flashBytes": 16777216,
-  "version": "1.18-WSdev21-arcade-round",
+  "version": "1.18-WSdev22-arcade-round",
   "url": "https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/game.bin",
   "hardwareTested": false,
   "features": [
@@ -68,12 +68,12 @@
     {
       "file": "game.bin",
       "offset": 65536,
-      "bytes": 2956432,
-      "sha256": "c4f1bf66a989f15112c5645f90695d49d7ea9a3f8bfcbce0c8b990db73768948"
+      "bytes": 2956192,
+      "sha256": "e4f0768ebe27c9931e66f0987434f2fcdef2adbdd84fd03878d550dbdc32ccaf"
     }
   ],
   "source": {
     "file": "source.zip",
-    "sha256": "8d44ed0b4ffa3be209beaeda4703fa814355929b15de7f06c44ec5130424129f"
+    "sha256": "84cbac43662d954356549e8a313d49626fb061e3bf2402161245bb0523f1972e"
   }
 }

@@ -15,9 +15,9 @@ export const COMPANION_PROTOTYPES=[
   {id:147,name:'迷你龍',type:'龍',emoji:'🐉',color:'#6d55c7',bg:'#f3efff',world:'極光星隕秘境',moves:'龍之怒 · 龍捲風'}
 ];
 export const SCENES={
-  exploration:{name:'IMU 計步探索',ground:306,limit:168,regions:[[142,18,182,34],[116,58,234,42],[92,354,282,76]]},
-  home:{name:'木屋首頁（全螢幕）',ground:260,limit:132,regions:[[138,16,190,34],[94,54,278,36],[86,338,294,82]]},
-  homeWindow:{name:'木屋首頁（窗景融合）',ground:260,limit:132,window:[114,104,238,112],regions:[[138,16,190,34],[94,54,278,36],[86,338,294,82]]}
+  exploration:{name:'IMU 計步探索',ground:306,limit:168,regions:[[142,16,182,30],[108,82,250,34],[98,364,270,54]]},
+  home:{name:'木屋首頁（全螢幕）',ground:298,limit:134,regions:[[142,16,182,28],[88,42,290,60],[90,334,286,94]]},
+  homeWindow:{name:'木屋首頁（窗景融合）',ground:298,limit:134,window:[144,96,177,154],regions:[[142,16,182,28],[88,42,290,60],[90,334,286,94]]}
 };
 export function timeAtHour(hour){return hour>=5&&hour<10?'morning':hour>=10&&hour<18?'day':'night';}
 export function rgb565(color){const n=parseInt(color.slice(1),16);return ((n>>>19)<<11)|(((n>>>10)&63)<<5)|((n>>>3)&31);}
@@ -129,6 +129,66 @@ function drawRoundedRect(c,x,y,w,h,r){
   c.beginPath();c.roundRect(x,y,w,h,r);
 }
 
+function drawStatusGem(c,cx,cy,kind,pct){
+  const accents=['#ff9238','#f4567e','#f8c024','#40bcf8'];
+  const rad=22;
+  c.fillStyle='rgba(40,26,16,0.34)';c.beginPath();c.arc(cx,cy+3,rad,0,Math.PI*2);c.fill();
+  c.fillStyle='#fffbf2';c.beginPath();c.arc(cx,cy,rad,0,Math.PI*2);c.fill();
+  c.strokeStyle='#ffffff';c.lineWidth=1.5;c.stroke();
+  c.strokeStyle='#e0d6c6';c.lineWidth=4;c.beginPath();c.arc(cx,cy,rad-3,0,Math.PI*2);c.stroke();
+  c.strokeStyle=accents[kind];c.lineWidth=4;c.lineCap='round';
+  c.beginPath();c.arc(cx,cy,rad-3,-Math.PI/2,-Math.PI/2+Math.PI*2*pct);c.stroke();
+  c.lineCap='butt';
+  if(kind===0){
+    // Onigiri
+    c.fillStyle='#ffffff';c.strokeStyle='#443024';c.lineWidth=1.5;
+    c.beginPath();c.moveTo(cx,cy-10);c.lineTo(cx-10,cy+8);c.lineTo(cx+10,cy+8);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#2c343a';drawRoundedRect(c,cx-5,cy+1,10,8,2);c.fill();
+    c.fillStyle='#f27660';c.beginPath();c.arc(cx,cy-1,2,0,Math.PI*2);c.fill();
+  }else if(kind===1){
+    // Heart
+    c.fillStyle='#f45678';
+    c.beginPath();c.arc(cx-4,cy-2,5,0,Math.PI*2);c.arc(cx+4,cy-2,5,0,Math.PI*2);c.fill();
+    c.beginPath();c.moveTo(cx-9,cy-1);c.lineTo(cx+9,cy-1);c.lineTo(cx,cy+9);c.closePath();c.fill();
+  }else if(kind===2){
+    // Lightning bolt
+    c.fillStyle='#ffc424';c.strokeStyle='#92560c';c.lineWidth=1.2;
+    c.beginPath();c.moveTo(cx+2,cy-10);c.lineTo(cx-7,cy+1);c.lineTo(cx-1,cy+1);c.lineTo(cx-3,cy+10);c.lineTo(cx+7,cy-1);c.lineTo(cx+1,cy-1);c.closePath();c.fill();c.stroke();
+  }else{
+    // Clean bubble + sparkle
+    c.fillStyle='#78daff';c.strokeStyle='#3492d4';c.lineWidth=1.2;
+    c.beginPath();c.arc(cx-3,cy+1,6,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle='#ffffff';c.beginPath();c.arc(cx-5,cy-1,2,0,Math.PI*2);c.fill();
+    c.fillStyle='#b0ecff';c.beginPath();c.arc(cx+5,cy+6,4,0,Math.PI*2);c.fill();
+    c.fillStyle='#ffd440';c.fillRect(cx+5,cy-10,2,8);c.fillRect(cx+2,cy-7,8,2);
+  }
+}
+
+function drawCandyButton(c,cx,cy,r,topCol,botCol,label,iconKind){
+  c.fillStyle='rgba(42,24,14,0.4)';c.beginPath();c.arc(cx,cy+6,r,0,Math.PI*2);c.fill();
+  c.fillStyle=botCol;c.beginPath();c.arc(cx,cy+4,r,0,Math.PI*2);c.fill();
+  c.fillStyle=topCol;c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fill();
+  c.strokeStyle='#ffffff';c.lineWidth=2;c.stroke();
+  c.fillStyle='rgba(255,255,255,0.32)';
+  c.beginPath();c.ellipse(cx,cy-r/2,r-10,r/3,0,0,Math.PI*2);c.fill();
+  const iy=cy-9;
+  c.fillStyle='#ffffff';
+  if(iconKind===0){
+    c.beginPath();c.arc(cx-5,iy-1,6,0,Math.PI*2);c.arc(cx+5,iy-1,6,0,Math.PI*2);c.fill();
+    c.beginPath();c.moveTo(cx-10,iy);c.lineTo(cx+10,iy);c.lineTo(cx,iy+10);c.closePath();c.fill();
+  }else if(iconKind===1){
+    c.beginPath();c.ellipse(cx,iy+5,9,7,0,0,Math.PI*2);c.fill();
+    [[-11,-5],[-4,-10],[4,-10],[11,-5]].forEach(([ox,oy])=>{c.beginPath();c.arc(cx+ox,iy+oy,4,0,Math.PI*2);c.fill();});
+  }else{
+    c.beginPath();c.moveTo(cx-14,iy);c.lineTo(cx+14,iy);c.lineTo(cx+11,iy-10);c.lineTo(cx-11,iy-10);c.closePath();c.fill();
+    drawRoundedRect(c,cx-11,iy+1,22,12,3);c.fill();
+    c.fillStyle=botCol;c.fillRect(cx-4,iy+5,8,8);
+  }
+  c.font=`bold ${r>=40?16:14}px "PingFang TC",sans-serif`;c.textAlign='center';
+  c.fillStyle='#382216';c.fillText(label,cx+1,cy+22);
+  c.fillStyle='#ffffff';c.fillText(label,cx,cy+21);
+}
+
 export function drawCozyHome(canvas,project,trainer,time,frame,bgMode='window',hour=12){
   if(canvas.width!==466||canvas.height!==466){canvas.width=466;canvas.height=466;}
   const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
@@ -137,64 +197,99 @@ export function drawCozyHome(canvas,project,trainer,time,frame,bgMode='window',h
 
   if(bgMode==='full'){
     drawPixelsScaled(c,bgPixels,64,64,0,0,466,466);
-    c.fillStyle=night?'rgba(14,22,44,0.22)':'rgba(255,250,235,0.12)';
-    c.fillRect(0,0,466,466);
+    c.fillStyle='rgba(20,16,24,0.25)';c.fillRect(0,0,466,94);
+    c.fillStyle='rgba(20,16,24,0.30)';c.fillRect(0,324,466,142);
   }else{
-    // Authentic BlockPokki 1.75G Cozy Wooden Cabin with live custom window view!
-    c.fillStyle=night?'#4a362a':'#d9b384';c.fillRect(0,0,466,260);
-    c.fillStyle=night?'#3d2c22':'#cba272';
-    for(let y=0;y<260;y+=28)c.fillRect(0,y,466,3);
-    // Floor + cozy rainbow rug
-    c.fillStyle=night?'#593d2b':'#b8824d';c.fillRect(0,256,466,210);
-    c.fillStyle=night?'#493021':'#a3703f';
-    for(let y=268;y<466;y+=24)c.fillRect(0,y,466,2);
-    c.fillStyle='#e85c60';drawRoundedRect(c,104,284,258,42,18);c.fill();
-    c.fillStyle='#ffd866';drawRoundedRect(c,124,292,218,26,12);c.fill();
-    // Cabin Window showing child's custom Morning / Day / Night landscape!
-    c.fillStyle='#6c4427';drawRoundedRect(c,104,96,258,128,14);c.fill();
-    c.save();drawRoundedRect(c,114,104,238,112,8);c.clip();
-    drawPixelsScaled(c,bgPixels,64,64,114,104,238,112);
-    // Window crossbars + curtains
-    c.fillStyle='#7d5131';c.fillRect(230,104,6,112);c.fillRect(114,158,238,5);
-    c.fillStyle=night?'#54406e':'#f47b7b';c.fillRect(114,104,20,70);c.fillRect(332,104,20,70);
+    // Exact 1:1 BlockPokki 1.75G Pure-Pillow Cozy Wooden Cabin (matches SCENE_HOME_DAY / HOME_EVENING!)
+    c.fillStyle=night?'#4e3424':'#7c4e2e';c.fillRect(0,0,466,58);
+    // Cream / Dusk Wallpaper
+    c.fillStyle=night?'#9a8378':'#ebd9be';c.fillRect(0,58,466,174);
+    // Vertical cabin posts + ceiling rafters
+    c.fillStyle=night?'#6c4a34':'#9c6438';
+    [98,186,276,368].forEach(x=>c.fillRect(x,0,14,58));
+    c.fillRect(72,58,20,174);c.fillRect(374,58,20,174);
+    // Left bookshelf + colorful books & plant
+    c.fillStyle='#6c4427';c.fillRect(14,158,64,10);
+    c.fillStyle='#d9463e';c.fillRect(20,122,12,36);
+    c.fillStyle='#3e84d9';c.fillRect(34,128,11,30);
+    c.fillStyle='#f2bd38';c.fillRect(47,124,11,34);
+    c.fillStyle='#4aa348';c.beginPath();c.arc(68,132,12,0,Math.PI*2);c.fill();
+    // Right framed Pokeball wall painting
+    c.fillStyle='#6c4427';c.fillRect(392,122,52,46);
+    c.fillStyle='#96d2ff';c.fillRect(398,128,40,34);
+    c.fillStyle='#e84a48';c.beginPath();c.arc(418,145,13,0,Math.PI*2);c.fill();
+    // Wood wainscoting & warm hardwood floor
+    c.fillStyle=night?'#68452e':'#9a6338';c.fillRect(0,232,466,76);
+    c.fillStyle=night?'#4a301e':'#5e3b20';c.fillRect(0,230,466,4);
+    for(let x=20;x<466;x+=36)c.fillRect(x,234,3,74);
+    c.fillStyle=night?'#593824':'#8a542d';c.fillRect(0,308,466,158);
+    c.fillStyle=night?'#3f2617':'#5c351a';
+    for(let y=308;y<466;y+=24)c.fillRect(0,y,466,3);
+    // Oval pastel woven rug matching SCENE_HOME_DAY
+    [['#734c31',158,62],['#e8d8b0',138,52],['#8ebf96',118,43],['#f2d89f',94,34],['#e69676',62,22]].forEach(([col,rx,ry])=>{
+      c.fillStyle=col;c.beginPath();c.ellipse(233,392,rx,ry,0,0,Math.PI*2);c.fill();
+    });
+    // Exact Arched Wooden Window (x=144..321, y=96..250) with child's custom Morning/Day/Night landscape!
+    const x0=144,y0=96,x1=321,y1=250,ww=x1-x0,wh=y1-y0,cx=232.5,archR=ww/2,archCY=y0+archR;
+    const archPath=()=>{c.beginPath();c.moveTo(x0,y1);c.lineTo(x0,archCY);c.arc(cx,archCY,archR,Math.PI,0,false);c.lineTo(x1,y1);c.closePath();};
+    // Outer wooden arch frame
+    c.save();c.lineWidth=14;c.strokeStyle='#5a361e';archPath();c.stroke();c.restore();
+    // Clip & project child's 64x64 web scene strictly inside arched glass
+    c.save();archPath();c.clip();
+    drawPixelsScaled(c,bgPixels,64,64,x0,y0,ww,wh);
+    // Subtle sunlit glass reflection
+    c.fillStyle='rgba(255,255,255,0.16)';
+    c.beginPath();c.moveTo(x0+24,y0);c.lineTo(x0+42,y0);c.lineTo(x0,y0+42);c.lineTo(x0,y0+24);c.closePath();c.fill();
+    // Wooden window mullions aligned to firmware (cx=232, hBar1=158, hBar2=210)
+    c.fillStyle='#4a2c16';c.fillRect(228,y0,9,wh);c.fillRect(x0,154,ww,9);c.fillRect(x0,206,ww,9);
+    c.fillStyle='#9b6438';c.fillRect(230,y0,5,wh);c.fillRect(x0,156,ww,5);c.fillRect(x0,208,ww,5);
     c.restore();
-    // Window sill
-    c.fillStyle='#8c5c38';drawRoundedRect(c,98,216,270,12,6);c.fill();
+    // Green pixel-art ivy garland draped along upper arch (matches SCENE_HOME_DAY!)
+    for(let i=0;i<=12;i++){
+      const a=Math.PI+(i/12)*Math.PI;
+      const lx=cx+Math.cos(a)*(archR+6),ly=archCY+Math.sin(a)*(archR+6);
+      c.fillStyle='#245c2a';c.beginPath();c.arc(lx,ly,10,0,Math.PI*2);c.fill();
+      c.fillStyle='#4aa844';c.beginPath();c.arc(lx-1,ly-1,7,0,Math.PI*2);c.fill();
+    }
+    // Wooden windowsill ledge
+    c.fillStyle='#4a2c16';c.fillRect(x0-10,y1-1,ww+20,10);
+    c.fillStyle='#b87c44';c.fillRect(x0-8,y1+1,ww+16,6);
   }
 
-  // Top Partner Name + Graphical 4-Stat Icons (Riceball / Heart / Bolt / Bubble)
-  c.fillStyle='rgba(255,252,240,0.92)';drawRoundedRect(c,92,52,282,38,19);c.fill();
-  c.strokeStyle='#355878';c.lineWidth=2;c.stroke();
-  c.fillStyle='#1f3c5c';c.font='bold 16px "PingFang TC",sans-serif';c.textAlign='left';
-  const displayName=(project.name||'小布').replace(/（範例）/,'').slice(0,8);
-  c.fillText(`${displayName} Lv.5`,108,77,118);
-  // Graphical 4 mini stat pills
-  const stats=[['#ff8b42',0.85],['#f25c84',0.9],['#f5c527',0.8],['#3db8e8',1.0]];
-  stats.forEach(([col,pct],i)=>{
-    const sx=234+i*32;
-    c.fillStyle='#d8e7f2';drawRoundedRect(c,sx,64,26,14,7);c.fill();
-    c.fillStyle=col;drawRoundedRect(c,sx+2,66,Math.max(4,Math.round(22*pct)),10,5);c.fill();
-  });
+  // Rainbow Daily Step Ring around circular bezel (matches WorldUI::drawRainbowStepRing!)
+  const ringCols=['#4cd97b','#8ae460','#f6d43e','#ffa040','#ff6c84','#bc7cff','#52c6ff'];
+  c.lineWidth=5;
+  for(let i=0;i<21;i++){
+    const a0=-Math.PI/2+(i/28)*Math.PI*2,a1=-Math.PI/2+((i+1.06)/28)*Math.PI*2;
+    c.strokeStyle=ringCols[Math.floor((i*6)/27)];
+    c.beginPath();c.arc(233,233,230,a0,a1);c.stroke();
+  }
 
-  // Side-by-side Trainer & Partner standing cleanly in the cozy cabin!
+  // Top-arc 4 Graphical Status Gems (EXACT firmware coords: (112,78), (188,64), (278,64), (354,78)!)
+  [[112,78,0,0.88],[188,64,1,0.92],[278,64,2,0.84],[354,78,3,0.96]].forEach(([gx,gy,k,v])=>drawStatusGem(c,gx,gy,k,v));
+
+  // Side-by-side Trainer (cx=148) & Partner (cx=302) with soft contact shadows!
   const sprite=project.frames[frame]||project.frames[0];
   if(trainer?.pixels?.some(Boolean)){
-    drawPixelsScaled(c,trainer.pixels,32,32,108,192,108,108);
+    c.fillStyle='rgba(24,18,16,0.34)';c.beginPath();c.ellipse(148,296,42,10,0,0,Math.PI*2);c.fill();
+    drawPixelsScaled(c,trainer.pixels,32,32,90,180,116,116);
   }
   if(sprite?.some(Boolean)){
-    drawPixelsScaled(c,sprite,project.width,project.height,228,184,116,116);
+    c.fillStyle='rgba(24,18,16,0.34)';c.beginPath();c.ellipse(302,298,46,11,0,0,Math.PI*2);c.fill();
+    drawPixelsScaled(c,sprite,project.width,project.height,238,170,128,128);
   }
 
-  // Bottom Round-Arc BlockPokki Dock ("冒險小鎮" + "照顧互動") safely inside 466px circular bezel!
-  c.fillStyle='rgba(255,252,242,0.95)';drawRoundedRect(c,82,332,302,76,34);c.fill();
-  c.strokeStyle='#2c4c6b';c.lineWidth=3;c.stroke();
-  c.fillStyle='#ffd65a';drawRoundedRect(c,94,342,134,56,24);c.fill();
-  c.strokeStyle='#8f6214';c.lineWidth=2;c.stroke();
-  c.fillStyle='#3d2908';c.font='bold 20px "PingFang TC",sans-serif';c.textAlign='center';
-  c.fillText('冒險小鎮',161,377);
-  c.fillStyle='#59c2f0';drawRoundedRect(c,238,342,134,56,24);c.fill();
-  c.strokeStyle='#1d5d82';c.lineWidth=2;c.stroke();
-  c.fillStyle='#ffffff';c.fillText('照顧互動',305,377);
+  // Compact neat name pill on sunlit rug (EXACT firmware coords: x=138..328, y=302..327!)
+  c.fillStyle='#fffcf4';drawRoundedRect(c,138,302,190,25,12);c.fill();
+  c.strokeStyle='#e0a860';c.lineWidth=2;c.stroke();
+  c.fillStyle='#4a3020';c.font='bold 13px "PingFang TC",sans-serif';c.textAlign='center';
+  const displayName=(project.name||'小布').replace(/（範例）/,'').slice(0,7);
+  c.fillText(`${displayName} Lv.5 ★玩丟球`,233,319,178);
+
+  // Scheme A: 3 Glossy Smiley-Arc Candy Circle Buttons (EXACT firmware coords!)
+  drawCandyButton(c,128,372,36,'#ff9244','#d65e22','照顧',0);
+  drawCandyButton(c,233,384,42,'#48ca72','#24944a','冒險',1);
+  drawCandyButton(c,338,372,36,'#f6b82e','#c48212','小鎮',2);
 }
 
 export function drawFeedPreview(canvas,project,foodKind,progress=0){

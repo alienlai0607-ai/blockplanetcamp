@@ -30,7 +30,7 @@ test('device parser rejects damaged checksums, unsupported boards, broken runs a
 });
 test('stable union anchoring keeps a moving character within the usable home and exploration area',()=>{
  const p=makeProject('',32);p.pixels[10*32+4]='#ffffff';addFrame(p,false);p.pixels[27*32+25]='#ffffff';
- for(const scene of ['home','exploration']){const a=spritePlacement(p,scene);p.activeFrame=0;assert.deepEqual(spritePlacement(p,scene),a);assert(a.y+a.top*a.scale>=108);assert.equal(a.y+(a.bottom+1)*a.scale,scene==='home'?260:306);assert(a.width<=176);}
+ for(const scene of ['home','exploration']){const a=spritePlacement(p,scene);p.activeFrame=0;assert.deepEqual(spritePlacement(p,scene),a);assert(a.y+a.top*a.scale>=108);assert.equal(a.y+(a.bottom+1)*a.scale,scene==='home'?298:306);assert(a.width<=176);}
  assert.equal(spritePlacement(makeProject('',16)),null);
  assert.deepEqual([0,4,5,9,10,17,18,23].map(timeAtHour),['night','night','morning','morning','day','day','night','night']);
 });
