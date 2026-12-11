@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#edf7ff"><title>遊戲程式設計 · BlockPokki 1.75G</title><link rel="icon" type="image/png" sizes="64x64" href="../assets/tab-planet.png"><link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=orbit1"><link rel="stylesheet" href="lab.css?v=20261211-mc2">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#edf7ff"><title>遊戲程式設計 · BlockPokki 1.75G</title><link rel="icon" type="image/png" sizes="64x64" href="../assets/tab-planet.png"><link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=orbit1"><link rel="stylesheet" href="lab.css?v=20261211-craftA1">
 <script>if(window===window.parent)location.replace('../?mode=arcade');</script>
 <script defer src="./vendor/blockly/blockly_compressed.js"></script><script defer src="./vendor/blockly/zh-hant.js"></script></head>
 <body aria-busy="true">
@@ -13,7 +13,7 @@
 </defs></svg>
 
 <main>
-<section class="editor panel"><div class="editor-head"><h2 class="tool-title"><svg><use href="#tools"/></svg>積木工具箱</h2><div class="workspace-bar"><h2><svg><use href="#puzzle"/></svg>MakeCode 風格積木區</h2><label>專案 <select id="library"></select></label>
+<section class="editor panel"><div class="editor-head"><h2 class="tool-title"><svg><use href="#tools"/></svg>Scratch 積木</h2><div class="workspace-bar"><h2><svg><use href="#puzzle"/></svg>Scratch 風格積木區</h2><label>專案 <select id="library"></select></label>
 <div class="edit-actions"><span class="pill"><button id="undo" title="復原" aria-label="復原">↶</button><button id="redo" title="重做" aria-label="重做">↷</button></span><span class="pill"><button id="zoomOut" aria-label="縮小">−</button><output id="zoomLabel">100%</output><button id="zoomIn" aria-label="放大">＋</button></span></div></div></div>
 <div id="blocks" aria-label="拖曳與拼接程式積木"></div><p id="saved" role="status"></p></section>
 </main>
@@ -29,4 +29,4 @@
 <dialog id="gallery"><div class="dialog-head"><h2>我的作品</h2><button data-close aria-label="關閉">×</button></div><div class="dialog-actions"><button id="new" class="yellow">＋ 空白作品</button><button id="copy">複製目前作品</button><label class="button">匯入作品<input id="import" type="file" accept=".json,application/json" hidden></label></div><h3>已儲存作品</h3><div id="myWorks"></div></dialog>
 <dialog id="fileBox"><div class="dialog-head"><h2>保存 ／ 傳送到 BlockPokki 1.75G</h2><button data-close aria-label="關閉">×</button></div><p>將程式、自繪角色素材和關卡存成作品檔，就能在另一台電腦匯入繼續編輯。</p><button id="saveFile" class="yellow">下載遊戲作品檔</button><hr><h3>傳進 BlockPokki 1.75G 掌機</h3><p>接上 USB 即可把目前的小遊戲存進 BlockPokki 1.75G 卡匣槽，同時自動校準台灣真實時間！</p><button type="button" id="sendGame" class="yellow">傳送目前遊戲到 BlockPokki 1.75G</button><p id="gameTransferStatus" role="status"></p></dialog>
 <dialog id="config"><div class="dialog-head"><h2>遊戲設定</h2><button data-close aria-label="關閉">×</button></div><div class="dialog-actions"><button data-tab="scene" aria-pressed="true">角色與場景</button><button data-tab="map" aria-pressed="false">關卡地圖</button></div><div id="scene"><div id="settings"></div></div><div id="map" hidden><button id="addLevel">＋ 加入關卡</button><div id="mapTools"></div></div></dialog>
-<script type="module" src="lab.js?v=20261211-mc2"></script></body></html>
+<script type="module" src="lab.js?v=20261211-craftA1"></script></body></html>

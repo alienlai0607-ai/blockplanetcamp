@@ -2,7 +2,7 @@ import {categories as spriteCategories,roleCategory,legacyPairs,prepareRoles} fr
 import {actions, action, effectKinds, events, guards, kinds, origins, props, sayBadges, sfxKinds, skins} from './projects.js';
 
 const B=window.Blockly;
-const colors={actor:'#9458df',input:'#fa841e',game:'#8652cb',scene:'#367ee8',info:'#ed5596',fx:'#e06c1f',loop:'#42af59',logic:'#19abb8',variable:'#ed4f61',event:'#12a75c'};
+const colors={actor:'#4C97FF',input:'#FFAB19',game:'#FFBF00',scene:'#3373CC',info:'#CF63CF',fx:'#9966FF',loop:'#FFAB19',logic:'#59C059',variable:'#FF8C1A',event:'#FFBF00'};
 const categories=[
   ['actor','角色','●',['createActor','spawn','actorShoot','actorSet','actorAdd','actorBounce','actorFollow','actorRandomPos','actorSay','skin','jump','actorRemove']],
   ['input','控制','✥',['@down','@drag','dragActor','@up','@leftSide','@rightSide','walkActor','@jump','@shake','touchX','touchY']],
@@ -250,8 +250,23 @@ export function createEditor(host,changed,art){
   toolbox.contents[0].contents.unshift({kind:'button',text:'＋ 畫新角色',callbackKey:'DRAW_ROLE'},{kind:'button',text:'＋ 畫動作造型',callbackKey:'DRAW_POSE'});
   toolbox.contents.find(c=>c.name==='場景').contents.unshift({kind:'button',text:'畫場景',callbackKey:'DRAW_SCENE'});
   toolbox.contents.find(c=>c.name==='變數').contents.unshift({kind:'button',text:'＋ 建立新變數',callbackKey:'NEW_VAR'});
-  const ws=B.inject(host,{renderer:'zelos',toolbox,toolboxPosition:'start',media:'./vendor/blockly/media/',sounds:false,trashcan:true,comments:false,disable:false,
-    grid:{spacing:20,length:2,colour:'#d4d9e4',snap:false},move:{scrollbars:true,drag:true,wheel:true},zoom:{controls:false,wheel:false,startScale:0.96,maxScale:1.6,minScale:.48,scaleSpeed:1.15}});
+  const scratchTheme=B.Theme.defineTheme('blockpokki_scratch',{
+    base:B.Themes.Zelos,
+    startHats:true,
+    componentStyles:{
+      workspaceBackgroundColour:'#fffdf9',
+      toolboxBackgroundColour:'#fcf7ec',
+      toolboxForegroundColour:'#3a2b1f',
+      flyoutBackgroundColour:'#f8f2e4',
+      flyoutForegroundColour:'#3a2b1f',
+      flyoutOpacity:0.98,
+      scrollbarColour:'#d4c1a1',
+      insertionMarkerColour:'#3a2b1f',
+      insertionMarkerOpacity:0.25
+    }
+  });
+  const ws=B.inject(host,{renderer:'zelos',theme:scratchTheme,toolbox,toolboxPosition:'start',media:'./vendor/blockly/media/',sounds:false,trashcan:true,comments:false,disable:false,
+    grid:{spacing:20,length:2,colour:'#dfd1b7',snap:false},move:{scrollbars:true,drag:true,wheel:true},zoom:{controls:false,wheel:false,startScale:0.96,maxScale:1.6,minScale:.48,scaleSpeed:1.15}});
   ws.registerButtonCallback('DRAW_ROLE',()=>art.open(null));
   ws.registerButtonCallback('DRAW_POSE',()=>art.pose(null));
   ws.registerButtonCallback('DRAW_SCENE',()=>art.scene());

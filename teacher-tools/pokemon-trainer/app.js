@@ -4,6 +4,7 @@ import {drawTogether,TOGETHER_SCENES} from './trainer-motion.js?v=2';
 import {drawStatusPreview} from './status-preview.js?v=20261211-pokki3';
 import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261211-pokki2';
 import {DEVICE,SCENES,COMPANION_PROTOTYPES,encodeDevice,decodeDevice,drawDevice,drawCozyHome,drawFeedPreview,drawPosterCard,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=20261211-pokki3';
+import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261211-craftA1';
 import {AnimationPlayer} from './playback.js?v=4';
 import {mountDevicePanel} from './usb-ui.js?v=20261211-pokki2';
 
@@ -455,6 +456,148 @@ $('downloadPoster')?.addEventListener('click',()=>{
   card.toBlob(blob=>{
     if(blob){download(blob,filename()+'-BlockPokki海報卡.png');toast('訓練家紀念海報卡 PNG 已下載！');}
     else toast('海報卡產生失敗，請再試一次。');
+  },'image/png');
+});
+
+// ---- ✨ 1. 魔法動畫師 (1-click 4-frame auto-animation with full Undo support!) ----
+const MAGIC_NAMES={bounce:'彈跳開心',wiggle:'左右搖搖',float:'飄浮發光',sparkle:'閃耀登場'};
+for(const btn of all('#magicAnimBar [data-magic]')){
+  btn.addEventListener('click',()=>{
+    if(mode!=='character')return;
+    finishStroke();stopPlayback();
+    const generated=magicAnimateFrames(project.frames[0],project.width,project.height,btn.dataset.magic);
+    if(!generated){toast('先在第 1 格畫上你的夥伴，再點魔法動畫師喔！');return;}
+    action(()=>{
+      project.frames=generated;
+      project.activeFrame=0;
+      if(project.fps<6)project.fps=6;
+    });
+    toast(`✨ 已施展「${MAGIC_NAMES[btn.dataset.magic]||'魔法'}」生成 4 格流暢動畫！按復原可還原。`);
+    if(!player.running)togglePlayback();
+  });
+}
+
+// ---- 🎵 2. 8-Bit 專屬出場神曲作曲機 ----
+let jingleState=loadJingle(project.id),jingleTimer=null,jingleStep=-1;
+function stopJingle(){
+  clearInterval(jingleTimer);jingleTimer=null;jingleStep=-1;
+  if($('jinglePlayBtn'))$('jinglePlayBtn').textContent='▶ 播放神曲';
+  all('#jingleGrid .jingle-cell').forEach(c=>c.classList.remove('playing-col'));
+}
+function renderJingleUI(){
+  const grid=$('jingleGrid');if(!grid)return;
+  jingleState=loadJingle(project.id);
+  if($('jingleBpm'))$('jingleBpm').value=String(jingleState.bpm||160);
+  const presets=$('jinglePresets');
+  if(presets&&!presets.children.length){
+    for(const [k,pr] of Object.entries(JINGLE_PRESETS)){
+      const b=document.createElement('button');b.type='button';b.className='button compact';b.textContent=pr.name;
+      b.addEventListener('click',()=>{
+        jingleState={bpm:pr.bpm,steps:pr.steps.slice()};
+        saveJingle(project.id,jingleState);renderJingleUI();startJinglePlay();
+      });
+      presets.append(b);
+    }
+  }
+  grid.replaceChildren();
+  JINGLE_NOTES.forEach((note,row)=>{
+    const lbl=document.createElement('span');lbl.className='jingle-note-label';lbl.textContent=note.name;grid.append(lbl);
+    for(let col=0;col<8;col++){
+      const cell=document.createElement('button');cell.type='button';cell.className='jingle-cell';
+      cell.dataset.row=row;cell.dataset.col=col;cell.setAttribute('aria-label',`第 ${col+1} 拍 ${note.name}`);
+      const active=jingleState.steps[col]===row;
+      if(active){cell.classList.add('on');cell.style.background=note.color;}
+      cell.addEventListener('click',()=>{
+        jingleState.steps[col]=jingleState.steps[col]===row?-1:row;
+        saveJingle(project.id,jingleState);
+        if(jingleState.steps[col]===row)playChiptuneNote(row,0.16);
+        renderJingleUI();
+      });
+      grid.append(cell);
+    }
+  });
+}
+function startJinglePlay(){
+  stopJingle();
+  if($('jinglePlayBtn'))$('jinglePlayBtn').textContent='⏹ 停止播放';
+  const stepMs=Math.max(90,Math.round(60000/(jingleState.bpm||160)/2));
+  const tick=()=>{
+    jingleStep=(jingleStep+1)%8;
+    all('#jingleGrid .jingle-cell').forEach(c=>c.classList.toggle('playing-col',Number(c.dataset.col)===jingleStep));
+    const r=jingleState.steps[jingleStep];
+    if(r>=0)playChiptuneNote(r,stepMs/1000*0.92);
+  };
+  tick();
+  jingleTimer=setInterval(tick,stepMs);
+}
+$('openJingle')?.addEventListener('click',()=>{stopPlayback();renderJingleUI();$('jingleDialog')?.showModal();});
+$('jingleDialog')?.addEventListener('close',stopJingle);
+$('jinglePlayBtn')?.addEventListener('click',()=>{if(jingleTimer)stopJingle();else startJinglePlay();});
+$('jingleBpm')?.addEventListener('change',e=>{jingleState.bpm=Number(e.target.value)||160;saveJingle(project.id,jingleState);if(jingleTimer)startJinglePlay();});
+$('jingleClearBtn')?.addEventListener('click',()=>{stopJingle();jingleState.steps=Array(8).fill(-1);saveJingle(project.id,jingleState);renderJingleUI();toast('已清空音符，點格子重新編曲吧！');});
+
+// ---- 🏷️ 3. 原創遊戲卡匣封面貼紙機 ----
+$('arcade-cover')?.addEventListener('click',()=>{
+  const shelfActive=document.querySelector('#arcade-shelf button[aria-pressed="true"]')?.textContent?.trim();
+  const title=shelfActive||`${nameOf(project.name)}大冒險`;
+  const cover=drawCartridgeCover({
+    title,
+    gameCanvas:$('arcade-game'),
+    heroPixels:project.frames[0],
+    heroSize:project.width,
+    trainer
+  });
+  cover.toBlob(blob=>{
+    if(blob){download(blob,`${title.replace(/[<>:"/\\|?*]/g,'_')}-BlockPokki卡匣封面.png`);toast('🏷️ 原創遊戲卡匣封面貼紙 PNG 已下載！');}
+    else toast('封面貼紙產生失敗，請再試一次。');
+  },'image/png');
+});
+
+// ---- 🏫 4. 營隊全班圖鑑大合照產生器 ----
+let extraClassEntries=[];
+const classXiaobuImg=typeof Image!=='undefined'?Object.assign(new Image(),{src:'./assets/xiaobu-front.png'}):null;
+function classPosterEntries(){
+  const local=collection.projects.map(p=>({name:p.name,width:p.width,frames:p.frames,companionBase:p.companionBase??133,author:trainer.name}));
+  return extraClassEntries.length?[...extraClassEntries]:local;
+}
+function renderClassPoster(){
+  const canvasOut=$('classPosterCanvas');if(!canvasOut)return;
+  const list=classPosterEntries();
+  const title=$('classPosterName')?.value?.trim()||'布拉克星球 2026・小小訓練家全班圖鑑';
+  const rendered=drawClassPokedexPoster(list,{title,xiaobuImg:classXiaobuImg});
+  canvasOut.width=rendered.width;canvasOut.height=rendered.height;
+  canvasOut.getContext('2d').drawImage(rendered,0,0);
+  if($('classPosterStatus'))$('classPosterStatus').textContent=extraClassEntries.length
+    ?`已匯入 ${list.length} 份學生作品檔，共 ${list.length} 隻原創夥伴！`
+    :`目前使用本機「我的作品」共 ${list.length} 隻夥伴（也可按左方匯入全班 .json 作品檔）`;
+}
+$('openClassPoster')?.addEventListener('click',()=>{
+  $('galleryDialog')?.close();
+  renderClassPoster();
+  $('classPosterDialog')?.showModal();
+});
+$('classPosterName')?.addEventListener('input',renderClassPoster);
+$('classImportFiles')?.addEventListener('click',()=>$('classFileInput')?.click());
+$('classResetLocal')?.addEventListener('click',()=>{extraClassEntries=[];renderClassPoster();toast('已切回使用本機作品');});
+$('classFileInput')?.addEventListener('change',async e=>{
+  const files=[...(e.target.files||[])];if(!files.length)return;
+  let added=0;
+  for(const f of files){
+    try{
+      const parsed=importSprite(await f.text());
+      extraClassEntries.push({name:parsed.name,width:parsed.width,frames:parsed.frames,companionBase:parsed.companionBase??133,author:f.name.replace(/\.(tpsprite\.json|json)$/i,'').slice(0,12)});
+      added++;
+    }catch{}
+  }
+  e.target.value='';
+  if(added){renderClassPoster();toast(`🏫 成功匯入 ${added} 份學生作品！`);}
+  else toast('沒有讀到有效的 .tpsprite.json 作品檔。');
+});
+$('classDownloadBtn')?.addEventListener('click',()=>{
+  const canvasOut=$('classPosterCanvas');if(!canvasOut)return;
+  canvasOut.toBlob(blob=>{
+    if(blob){download(blob,'布拉克星球-全班寶可夢圖鑑大合照.png');toast('🏫 全班寶可夢圖鑑大合照 PNG 已下載！');}
+    else toast('大合照產生失敗，請再試一次。');
   },'image/png');
 });
 $('nameInput').value=mode==='trainer'?trainer.name:project.name;selectColor(color);syncElementUI();render();

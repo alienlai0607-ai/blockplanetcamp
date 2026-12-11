@@ -54,3 +54,24 @@ main>.editor{flex:1;min-height:0;width:100%;height:auto;border:0;border-radius:0
 #artGallery{min-height:160px;max-height:48vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px;align-content:start}
 #artGallery button{display:grid;font-size:13px;min-width:0;overflow-wrap:anywhere}
 #artGallery canvas{width:54px;height:54px}
+
+/* Style A Warm Craft + Scratch 3.0 Category Rail Theme Overrides */
+:root{--ink:#3a2b1f;--line:#eadec9;--gold:#ffcf4d;color:#3a2b1f;background:#fffdf8}
+.panel{background:#fffdf8;border-color:#e2d4bc}
+.editor-head,.tool-title{background:#fffaf0!important;border-color:#eadec9!important;color:#3a2b1f}
+.pill,button,.button,select{border:2px solid #d4c1a1;border-radius:10px;background:#fffdf8;color:#3a2b1f;box-shadow:0 2px 0 #d4c1a1}
+.yellow{background:#ffcf4d!important;border-color:#d4961a!important;color:#4a2e06!important;box-shadow:0 2px 0 #d4961a!important}
+.blocklyToolbox{background:#fcf7ec!important;border-right:2px solid #eadec9!important;padding:6px 4px!important}
+.blocklyToolboxCategory,.blocklyTreeRow{min-height:44px;margin:2px 4px;border-radius:12px!important;border-bottom:0!important;border-left-width:0!important;padding:4px 8px!important}
+.blocklyTreeRow:hover{background:#f3ead8!important}
+.blocklyTreeSelected{background:#ffeec2!important;box-shadow:inset 0 0 0 2px #e4a934}
+.blocklyToolboxCategoryLabel,.blocklyTreeLabel{font:800 13px "PingFang TC",sans-serif!important;color:#3a2b1f!important}
+.blocklyToolboxCategoryIcon,.bp-icon{width:20px!important;height:20px!important;min-width:20px!important;border-radius:50%!important;margin:0 8px 0 2px!important;border:2px solid rgba(58,43,31,.22)!important;background:none!important}
+.bp-icon:before{display:none!important}
+.bp-actor{background:#4C97FF!important}.bp-input{background:#FFAB19!important}.bp-game{background:#FFBF00!important}
+.bp-scene{background:#3373CC!important}.bp-info{background:#CF63CF!important}.bp-fx{background:#9966FF!important}
+.bp-loop{background:#FFAB19!important}.bp-logic{background:#59C059!important}.bp-variable{background:#FF8C1A!important}
+.blocklyFlyoutBackground{fill:#f8f2e4!important;fill-opacity:.98!important}
+.blocklySvg{background:#fffdf9!important}
+#saved{background:#fffaf0;border-top:2px solid #eadec9;color:#7c6652;font-weight:700}
+dialog{border:2.5px solid #3a2b1f;border-radius:20px;background:#fffdf8;color:#3a2b1f}

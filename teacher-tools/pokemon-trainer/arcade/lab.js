@@ -5,7 +5,7 @@ import {heroSource,heroAppearance,portableGame} from './companion.js';
 import {prepareTouch} from './touch.js';
 import {painter,sampleDrawing} from './painter.js?v=round';
 import {prepareRoles,roleCategory,categories} from './roles.js';
-import {createEditor} from './blocks.js?v=20261211-mc2';
+import {createEditor} from './blocks.js?v=20261211-craftA1';
 import {Game} from './engine.js?v=20261211-mc2';
 import {action,actions,controls,events,example,featuredGames,guards,hints,kinds,names,origins,props,skins,symbols,themes} from './projects.js?v=20261211-mc2';
 import {draw,loadArt,pixelArt,playWebSfx,point,images,sceneSample} from './view.js?v=20261211-mc2';
