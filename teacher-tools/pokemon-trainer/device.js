@@ -3,7 +3,7 @@ import {trainerName,nameBitmap,PROFILE_BYTES,encodeProfile,decodeProfile} from '
 import {validateSprite,serialize,TIMES} from './model.js?v=4';
 
 // The same integer geometry and RGB565 conversion are used by device/trainer_assets.h.
-export const DEVICE={id:1,name:'BlockPokki 1.75G',width:466,height:466,maxBytes:65536,maxFps:8,backgroundSize:64};
+export const DEVICE={id:1,name:'BlockPoke 1.75G',width:466,height:466,maxBytes:65536,maxFps:8,backgroundSize:64};
 export const HEADER_BYTES=144;
 export const FALLBACK={morning:'#f3c3a4',day:'#83b5df',night:'#263449'};
 export const COMPANION_PROTOTYPES=[
@@ -200,7 +200,7 @@ export function drawCozyHome(canvas,project,trainer,time,frame,bgMode='window',h
     c.fillStyle='rgba(20,16,24,0.25)';c.fillRect(0,0,466,94);
     c.fillStyle='rgba(20,16,24,0.30)';c.fillRect(0,324,466,142);
   }else{
-    // Exact 1:1 BlockPokki 1.75G Pure-Pillow Cozy Wooden Cabin (matches SCENE_HOME_DAY / HOME_EVENING!)
+    // Exact 1:1 BlockPoke 1.75G Pure-Pillow Cozy Wooden Cabin (matches SCENE_HOME_DAY / HOME_EVENING!)
     c.fillStyle=night?'#4e3424':'#7c4e2e';c.fillRect(0,0,466,58);
     // Cream / Dusk Wallpaper
     c.fillStyle=night?'#9a8378':'#ebd9be';c.fillRect(0,58,466,174);
@@ -340,7 +340,7 @@ export function drawPosterCard(project,trainer,companionBase=133,bgMode='window'
   c.restore();
   // Pokeball emblem + title
   c.fillStyle='#ffffff';c.font='900 40px "PingFang TC",sans-serif';c.textAlign='left';
-  c.fillText('BLOCKPOKKI 1.75G',84,108);
+  c.fillText('BLOCKPOKE 1.75G',84,108);
   c.fillStyle='#ffe88a';c.font='bold 24px "PingFang TC",sans-serif';
   c.fillText('布拉克星球・訓練家創作認證海報卡',84,148);
   // Element badge
@@ -349,7 +349,7 @@ export function drawPosterCard(project,trainer,companionBase=133,bgMode='window'
   c.fillStyle=proto.color;c.font='bold 26px "PingFang TC",sans-serif';c.textAlign='center';
   c.fillText(`${proto.emoji} ${proto.type}`,722,118);
 
-  // Round BlockPokki 1.75G screen preview in center!
+  // Round BlockPoke 1.75G screen preview in center!
   const screen=document.createElement('canvas');screen.width=466;screen.height=466;
   drawCozyHome(screen,project,trainer,'day',0,bgMode,12);
   c.fillStyle='#1d3b5c';c.beginPath();c.arc(450,494,254,0,Math.PI*2);c.fill();

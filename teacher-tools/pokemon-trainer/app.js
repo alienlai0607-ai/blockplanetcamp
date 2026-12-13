@@ -1,12 +1,12 @@
 import {FOOD_NAMES,foodLayer,makeFoods} from './food.js?v=1';
-import {simplifyXiaobuExample} from './mascot.js?v=xiaobu3';
+import {simplifyXiaobuExample} from './mascot.js?v=xiaobu4';
 import {drawTogether,TOGETHER_SCENES} from './trainer-motion.js?v=2';
 import {drawStatusPreview} from './status-preview.js?v=20261211-pokki3';
-import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261211-pokki2';
-import {DEVICE,SCENES,COMPANION_PROTOTYPES,encodeDevice,decodeDevice,drawDevice,drawCozyHome,drawFeedPreview,drawPosterCard,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=20261211-pokki3';
-import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261211-craftA1';
+import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261211-xiaobu4';
+import {DEVICE,SCENES,COMPANION_PROTOTYPES,encodeDevice,decodeDevice,drawDevice,drawCozyHome,drawFeedPreview,drawPosterCard,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=20261211-blockpoke1';
+import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261211-blockpoke1';
 import {AnimationPlayer} from './playback.js?v=4';
-import {mountDevicePanel} from './usb-ui.js?v=20261211-pokki2';
+import {mountDevicePanel} from './usb-ui.js?v=20261211-blockpoke1';
 
 import {TRAINER_KEY,makeTrainer,upgradeTrainerExample,readTrainer,serializeTrainer,trainerName,drawTrainerIntro} from './trainer.js?v=2';
 
@@ -181,7 +181,7 @@ function renderBackgroundUI(updateAll=true) {
   $('downloadProject').lastChild.textContent=editingTrainer?'保存訓練家檔':'保存完整作品';$('importProject').lastChild.textContent=editingTrainer?'開啟訓練家檔':'開啟作品檔';$('fpsInput').disabled=editingTrainer||editingFood;$('deviceScene').disabled=editingTrainer||editingFood;
   if(editingTrainer){$('frameBadge').textContent='TRAINER · 32 × 32';all('[data-frame-step]').forEach(b=>b.disabled=true);}
   $('animationPanel').hidden=mode!=='character';$('backgroundPanel').hidden=!editingBackground;
-  $('drawingModeHint').textContent=editingFood?'正在畫'+FOOD_NAMES[foodKind]+' · 16 × 16；會出現在餵食選單和吃飯動畫。':editingTrainer?'正在畫自己 · 一張造型，自動帶入陪伴動作。':editingBackground?`正在畫${TIME_NAMES[time]}背景 · 64 × 64 像素，在「BlockPokki 1.75G 預覽」查看木屋窗景與全螢幕效果。`:'正在畫夥伴 · 透明的地方會透出背景。';
+  $('drawingModeHint').textContent=editingFood?'正在畫'+FOOD_NAMES[foodKind]+' · 16 × 16；會出現在餵食選單和吃飯動畫。':editingTrainer?'正在畫自己 · 一張造型，自動帶入陪伴動作。':editingBackground?`正在畫${TIME_NAMES[time]}背景 · 64 × 64 像素，在「BlockPoke 1.75G 預覽」查看木屋窗景與全螢幕效果。`:'正在畫夥伴 · 透明的地方會透出背景。';
   $('coordinate').textContent=`${drawing().width} × ${drawing().height} 像素`;
   $('dpadCaption').textContent=editingBackground?'切換時段':'切換畫格';
   $('dpad').setAttribute('aria-label',editingBackground?'切換背景時段':'切換動畫畫格');
@@ -219,7 +219,7 @@ function selectMode(next) {
   if(arcadeOpen){
     finishStroke();stopPlayback();persist();
     all('[data-mode]').forEach(b=>{const on=b.dataset.mode==='arcade';b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
-    if(!frame.hasAttribute('src'))frame.src='./arcade/';
+    if(!frame.hasAttribute('src'))frame.src='./arcade/index.html?v=20261211-blockpoke1';
     else requestAnimationFrame(()=>frame.contentWindow.arcadeCommand?.('show'));
     return;
   }
@@ -286,7 +286,7 @@ function syncPlayButtons() {
   $('consoleA').setAttribute('aria-label',player.running?'A：暫停動畫':'A：播放動畫');
   $('playAnimation').disabled=$('consoleA').disabled=false;
   const identical=project.frames.length>1&&project.frames.every(frame=>frame.every((pixel,i)=>pixel===project.frames[0][i]));
-  const hint=project.frames.length<2?(mode==='background'?'角色目前只有 1 格。切回「畫夥伴」，複製此格並改一點動作，就能搭配背景播放。':'目前只有 1 格。按「複製此格」，改一點動作後就能播放。'):identical?'每格圖案目前相同，播放時會像靜止；修改其中一格就能看見動作。':'動畫會在上方「BlockPokki 1.75G 預覽」中播放。';
+  const hint=project.frames.length<2?(mode==='background'?'角色目前只有 1 格。切回「畫夥伴」，複製此格並改一點動作，就能搭配背景播放。':'目前只有 1 格。按「複製此格」，改一點動作後就能播放。'):identical?'每格圖案目前相同，播放時會像靜止；修改其中一格就能看見動作。':'動畫會在上方「BlockPoke 1.75G 預覽」中播放。';
   if($('animationHint').textContent!==hint)$('animationHint').textContent=hint;
 }
 function stopPlayback() {if(introTimer){clearInterval(introTimer);introTimer=null;}if(feedTimer){clearInterval(feedTimer);feedTimer=null;}player.stop();syncPlayButtons();renderPreview();}
@@ -454,7 +454,7 @@ $('downloadPoster')?.addEventListener('click',()=>{
   finishStroke();
   const card=drawPosterCard(project,trainer,project.companionBase??133,homeBgMode);
   card.toBlob(blob=>{
-    if(blob){download(blob,filename()+'-BlockPokki海報卡.png');toast('訓練家紀念海報卡 PNG 已下載！');}
+    if(blob){download(blob,filename()+'-BlockPoke海報卡.png');toast('訓練家紀念海報卡 PNG 已下載！');}
     else toast('海報卡產生失敗，請再試一次。');
   },'image/png');
 });
@@ -548,7 +548,7 @@ $('arcade-cover')?.addEventListener('click',()=>{
     trainer
   });
   cover.toBlob(blob=>{
-    if(blob){download(blob,`${title.replace(/[<>:"/\\|?*]/g,'_')}-BlockPokki卡匣封面.png`);toast('🏷️ 原創遊戲卡匣封面貼紙 PNG 已下載！');}
+    if(blob){download(blob,`${title.replace(/[<>:"/\\|?*]/g,'_')}-BlockPoke卡匣封面.png`);toast('🏷️ 原創遊戲卡匣封面貼紙 PNG 已下載！');}
     else toast('封面貼紙產生失敗，請再試一次。');
   },'image/png');
 });

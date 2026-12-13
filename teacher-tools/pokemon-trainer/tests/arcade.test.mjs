@@ -214,3 +214,36 @@ test('MakeCode universal blocks (variables, bounce, follow, shoot, random pos, c
   const cart=encodeCartridge(p,[]);
   assert.equal(String.fromCharCode(...cart.slice(0,4)),'BPG1');
 });
+
+test('super-power blocks (magnet, shield, dash, clearDanger), combo/fever popups, and Star Rush game work end-to-end',async()=>{
+  const {encodeCartridge}=await import('../arcade/cartridge.js');
+  const g=make('star');
+  assert.equal(g.state,'playing');
+  assert.ok(g.shieldTimer>=3,'starts with shield');
+  assert.ok(g.countdown>=29,'starts with 30s countdown');
+  // Shield absorbs an enemy hit without losing life!
+  const beforeLife=g.life;
+  g.emit('enemy',{kind:'enemy',x:80,y:80,dead:false});
+  assert.equal(g.life,beforeLife,'shield absorbed damage');
+  assert.equal(g.shieldTimer,0,'shield consumed');
+  // Collecting flower activates magnet & pulls distant coin toward player!
+  g.emit('flower',{kind:'flower',x:80,y:80,dead:false});
+  assert.ok(g.magnetTimer>=4,'magnet active');
+  const farCoin={kind:'coin',role:'coin',art:'coin',x:130,y:86,w:12,h:12,vx:0,vy:0,homeY:86};
+  g.entities.push(farCoin);
+  ticks(g,15);
+  assert.ok(farCoin.x<125,'magnet pulled coin toward player');
+  // 3 consecutive scores trigger combo & fever!
+  for(let i=0;i<3;i++)g.emit('coin',{kind:'coin',x:80,y:80,dead:false});
+  assert.ok(g.combo>=3&&g.fever,'fever mode active after 3-combo');
+  assert.ok(g.popups.length>0,'floating popups generated');
+  // Shake triggers clearDanger shockwave + dash!
+  g.entities.push({kind:'enemy',role:'enemy',art:'rock',x:90,y:60,w:12,h:12,vx:0,vy:0,homeY:60});
+  const scoreBeforeShock=g.score;
+  g.shake();
+  assert.ok(g.score>scoreBeforeShock,'clearDanger wiped enemy and awarded bonus score');
+  assert.ok(g.shockwaves.length>0,'shockwave created');
+  assert.ok(g.dashTimer>0,'dash activated');
+  const cart=encodeCartridge(example('star'),[]);
+  assert.equal(String.fromCharCode(...cart.slice(0,4)),'BPG1');
+});

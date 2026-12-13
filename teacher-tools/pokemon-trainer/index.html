@@ -2,9 +2,9 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f2e4"><meta name="description" content="一格一格畫出想像，打造你的專屬 BlockPokki 1.75G 寶可夢夥伴、世界、點心、8-Bit 神曲與 Scratch 原創小遊戲！">
-  <title>我的寶可夢創作工坊 · BlockPokki 1.75G · 布拉克星球</title><link rel="icon" type="image/png" sizes="64x64" href="./assets/tab-planet.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=orbit1"><link rel="stylesheet" href="./style.css?v=20261116-custom-food1">
-  <link rel="stylesheet" href="./studio.css?v=20261211-craftA1">
+  <meta name="theme-color" content="#f8f2e4"><meta name="description" content="一格一格畫出想像，打造你的專屬 BlockPoke 1.75G 寶可夢夥伴、世界、點心、8-Bit 神曲與 Scratch 原創小遊戲！">
+  <title>我的寶可夢創作工坊 · BlockPoke 1.75G · 布拉克星球</title><link rel="icon" type="image/png" sizes="64x64" href="./assets/tab-planet.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=orbit1"><link rel="stylesheet" href="./style.css?v=20261116-custom-food1">
+  <link rel="stylesheet" href="./studio.css?v=20261211-blockpoke1">
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -35,22 +35,22 @@
 
 <header class="studio-header">
  <div class="studio-heading">
-  <a class="studio-brand" href="./" aria-label="BlockPokki 1.75G 首頁"><span class="pixel-ball" aria-hidden="true"></span><span>BlockPokki</span><small class="brand-chip">1.75G</small></a>
+  <a class="studio-brand" href="./" aria-label="BlockPoke 1.75G 首頁"><span class="pixel-ball" aria-hidden="true"></span><span>BlockPoke</span><small class="brand-chip">1.75G</small></a>
   <h1>寶可夢<span>創作工坊</span></h1>
  </div>
  <div class="studio-commands">
   <button class="button secondary" id="openGallery"><svg><use href="#i-folder"/></svg>我的作品 <span id="projectCount" class="count">1</span></button>
   <button class="button secondary" id="newProject"><svg><use href="#i-plus"/></svg><span id="newLabel">新夥伴</span></button>
-  <button class="button primary cta-sync" id="openTransfer"><span class="cta-dot" aria-hidden="true"></span><svg><use href="#i-save"/></svg><span>傳進 BlockPokki 1.75G</span></button>
+  <button class="button primary cta-sync" id="openTransfer"><span class="cta-dot" aria-hidden="true"></span><svg><use href="#i-save"/></svg><span>傳進 BlockPoke 1.75G</span></button>
  </div>
  <div class="studio-meta"><span id="saveStatus" class="save-status" role="status">正在準備畫布</span><a class="back-link" href="/camp2027/">老師系統</a></div>
 </header>
 
 <main class="page">
- <section class="machine" aria-label="BlockPokki 1.75G 寶可夢木屋創作工坊">
+ <section class="machine" aria-label="BlockPoke 1.75G 寶可夢木屋創作工坊">
   <span class="shell-screw screw-tl" aria-hidden="true"></span><span class="shell-screw screw-tr" aria-hidden="true"></span>
   <div class="screen-bezel">
-   <div class="bezel-label" aria-hidden="true"><span></span>BLOCKPOKKI 1.75G · COZY CRAFT STUDIO<span></span></div>
+   <div class="bezel-label" aria-hidden="true"><span></span>BLOCKPOKE 1.75G · COZY CRAFT STUDIO<span></span></div>
    <section class="workspace" aria-label="角色動畫與背景編輯器">
     <div class="drawing-modes" role="group" aria-label="選擇創作內容">
      <button data-mode="trainer" aria-pressed="false"><img class="mode-art" src="./assets/modes/trainer.png" width="24" height="24" alt=""><span>畫自己</span></button>
@@ -67,7 +67,7 @@
      <div class="size-control"><label for="canvasSize" id="canvasSizeLabel">角色畫布</label><select id="canvasSize"><option value="16">16 × 16</option><option value="32" selected>32 × 32</option><option value="64">64 × 64</option></select><span id="canvasSizeBadge" class="size-pill" hidden>32 × 32</span></div>
     </div>
 
-    <section id="arcadeShelf" class="arcade-only" aria-label="五款範例遊戲"><h2>範例遊戲</h2><div id="arcade-shelf" role="group" aria-label="選擇範例遊戲"></div></section>
+    <section id="arcadeShelf" class="arcade-only" aria-label="六款範例遊戲"><h2>範例遊戲</h2><div id="arcade-shelf" role="group" aria-label="選擇範例遊戲"></div></section>
 
     <div class="editor-layout">
      <iframe id="arcadePanel" title="Scratch 風格遊戲程式設計編輯器" hidden></iframe>
@@ -116,7 +116,7 @@
       <section id="foodPanel" class="trainer-panel" aria-label="自繪食物" hidden>
        <strong>今天想餵夥伴吃什麼？</strong><p>把莓果畫成果汁、便當，或把糖果畫成小點心。外型由你決定，效果依食物種類。</p>
        <label for="foodKind">選擇要畫的點心</label><select id="foodKind"><option value="0">紅莓（飽足＋）</option><option value="1">藍莓（心情＋）</option><option value="2">綠莓（體力＋）</option><option value="3">糖果（超開心！）</option></select>
-       <button id="resetFood" class="button secondary">載入這格範例</button><p>四張點心會和夥伴一起傳進 BlockPokki 1.75G，點右邊「試餵夥伴」可搶先看吃飯動畫！</p>
+       <button id="resetFood" class="button secondary">載入這格範例</button><p>四張點心會和夥伴一起傳進 BlockPoke 1.75G，點右邊「試餵夥伴」可搶先看吃飯動畫！</p>
       </section>
 
       <section id="backgroundPanel" class="background-panel" aria-label="早中晚背景編輯" hidden>
@@ -179,9 +179,9 @@
      </div>
 
      <aside class="preview-column" aria-label="作品與動畫預覽">
-      <div class="preview-header"><h2>BlockPokki 1.75G 實機</h2><span class="live-tag"><i></i> 1:1 即時模擬</span></div>
+      <div class="preview-header"><h2>BlockPoke 1.75G 實機</h2><span class="live-tag"><i></i> 1:1 即時模擬</span></div>
       <div class="pokeball-console bezel-pokeball" id="consoleBezel">
-       <div class="console-topline"><span>BLOCKPOKKI 1.75G</span><span class="console-lights" aria-hidden="true">● ● ●</span></div>
+       <div class="console-topline"><span>BLOCKPOKE 1.75G</span><span class="console-lights" aria-hidden="true">● ● ●</span></div>
        <div class="preview-stage custom-scene device-mode" id="previewStage"><div id="arcade-screen" class="arcade-only" tabindex="0" role="application" aria-label="遊戲圓形觸控螢幕"><canvas id="arcade-game" width="200" height="200"></canvas></div><canvas id="previewBackground" width="64" height="64" aria-label="白天自繪背景"></canvas><canvas id="previewCanvas" width="32" height="32" aria-label="寶可夢動畫預覽"></canvas><canvas id="deviceCanvas" width="466" height="466" aria-label="466 × 466 圓形螢幕模擬"></canvas><svg id="deviceUI" class="device-ui" viewBox="0 0 466 466" aria-hidden="true">
         <g id="explorationOverlay"><circle cx="233" cy="233" r="218" fill="none" stroke="#ffd85b" stroke-width="8" stroke-dasharray="1020 350" stroke-linecap="round" opacity=".9"/><rect x="116" y="58" width="234" height="42" rx="21" fill="#173854" fill-opacity=".86"/><text id="deviceTimeLabel" x="233" y="85" fill="#fff8d6" font-size="21" font-weight="800" text-anchor="middle">白天 · 計步尋寶中</text><rect x="92" y="346" width="282" height="26" rx="13" fill="#fffdf2" fill-opacity=".92"/><text x="233" y="365" fill="#1f425e" font-size="16" font-weight="800" text-anchor="middle">今日步數 1,280 步 · 體感計步探索</text><rect x="108" y="378" width="118" height="44" rx="22" fill="#ffd65a" stroke="#8a5f14" stroke-width="2"/><rect x="240" y="378" width="118" height="44" rx="22" fill="#5bc2ee" stroke="#1b5c80" stroke-width="2"/><text x="167" y="407" fill="#3a2608" font-size="22" font-weight="800" text-anchor="middle">暫停</text><text x="299" y="407" fill="#ffffff" font-size="22" font-weight="800" text-anchor="middle">返回</text></g>
         <g id="homeOverlay" hidden></g>
@@ -197,17 +197,17 @@
       </div>
 
       <section id="arcadeTools" class="arcade-only" aria-label="試玩與角色素材">
-       <div id="arcadeTransport"><button class="button primary" id="arcade-play" disabled>▶ 執行</button><button class="button secondary" id="arcade-shake" title="模擬搖晃 BlockPokki 1.75G 觸發體感事件" disabled>📳 搖一搖</button><button class="button secondary" id="arcade-expand" disabled>放大</button><button class="button secondary" id="arcade-restart" disabled>重來</button></div>
+       <div id="arcadeTransport"><button class="button primary" id="arcade-play" disabled>▶ 執行</button><button class="button secondary" id="arcade-shake" title="模擬搖晃 BlockPoke 1.75G 觸發體感事件" disabled>📳 搖一搖</button><button class="button secondary" id="arcade-expand" disabled>放大</button><button class="button secondary" id="arcade-restart" disabled>重來</button></div>
        <button type="button" class="button secondary full cartridge-cover-btn" id="arcade-cover">🏷️ 下載原創遊戲卡匣封面貼紙 PNG</button>
        <p id="arcade-status" role="status">載入遊戲中</p><p id="arcade-hint"></p>
        <label class="arcade-hero">遊戲主角 <span id="arcade-heroMenu"></span></label><small id="arcade-heroHint"></small>
        <section id="arcadeMaterials" aria-label="角色與物件素材"><div class="mat-bar"><h3>素材 <small>點圖改畫</small></h3><div class="asset-actions"><button class="button compact" id="arcade-addRole">＋ 角色</button><button class="button compact" id="arcade-paintScene">畫場景</button><button class="button compact" id="arcade-settingsBtn">設定</button></div></div><div id="arcade-assets" tabindex="0" aria-label="素材清單，可左右捲動"></div></section>
       </section>
 
-      <dialog id="arcadeTheater" aria-labelledby="theaterTitle"><header><h2 id="theaterTitle">放大試玩 · BlockPokki 1.75G</h2><button class="button compact" id="closeTheater">返回編輯</button></header></dialog>
+      <dialog id="arcadeTheater" aria-labelledby="theaterTitle"><header><h2 id="theaterTitle">放大試玩 · BlockPoke 1.75G</h2><button class="button compact" id="closeTheater">返回編輯</button></header></dialog>
 
       <p class="playback-status" id="playbackStatus">白天 · 預覽第 1 格</p>
-      <p class="device-connection" id="deviceConnection">○ 尚未連接 BlockPokki 1.75G</p>
+      <p class="device-connection" id="deviceConnection">○ 尚未連接 BlockPoke 1.75G</p>
       <div class="preview-name"><span class="mini-ball" aria-hidden="true"></span><div><h3 id="previewName">小布（範例）</h3><p id="previewStats">32 × 32 · 1 格動畫</p></div></div>
 
       <div class="playback-panel">
@@ -219,21 +219,21 @@
        <div id="speedControls"><div class="speed-heading"><label for="fpsInput">動畫速度</label><output id="fpsValue" for="fpsInput">4 格 / 秒</output></div><input id="fpsInput" type="range" min="1" max="12" value="4" step="1"><div class="speed-labels"><span>慢慢動</span><span>活力滿滿</span></div></div>
       </div>
 
-      <details class="preview-options"><summary>預覽設定 · 畫面與時段</summary><div class="device-controls"><label for="previewMode">預覽方式</label><select id="previewMode"><option value="device">BlockPokki 圓形實機</option><option value="art">完整畫布</option></select><label for="deviceScene">實機畫面</label><select id="deviceScene"><option value="home" selected>木屋首頁</option><option value="exploration">計步探索</option></select><label class="device-ui-toggle"><input id="deviceUIToggle" type="checkbox" checked>顯示介面配置</label></div><div class="background-row time-preview"><span>預覽時段</span><div class="time-buttons" role="group" aria-label="切換預覽背景"><button data-time="morning" aria-pressed="false">早晨</button><button data-time="day" class="active" aria-pressed="true">白天</button><button data-time="night" aria-pressed="false">夜晚</button></div><div class="device-clock"><label for="previewHour">試試一天的變化</label><input id="previewHour" type="range" min="0" max="23" value="12"><output id="previewHourLabel" for="previewHour">白天 10:00–17:59</output></div></div></details>
+      <details class="preview-options"><summary>預覽設定 · 畫面與時段</summary><div class="device-controls"><label for="previewMode">預覽方式</label><select id="previewMode"><option value="device">BlockPoke 圓形實機</option><option value="art">完整畫布</option></select><label for="deviceScene">實機畫面</label><select id="deviceScene"><option value="home" selected>木屋首頁</option><option value="exploration">計步探索</option></select><label class="device-ui-toggle"><input id="deviceUIToggle" type="checkbox" checked>顯示介面配置</label></div><div class="background-row time-preview"><span>預覽時段</span><div class="time-buttons" role="group" aria-label="切換預覽背景"><button data-time="morning" aria-pressed="false">早晨</button><button data-time="day" class="active" aria-pressed="true">白天</button><button data-time="night" aria-pressed="false">夜晚</button></div><div class="device-clock"><label for="previewHour">試試一天的變化</label><input id="previewHour" type="range" min="0" max="23" value="12"><output id="previewHourLabel" for="previewHour">白天 10:00–17:59</output></div></div></details>
      </aside>
     </div>
     <div id="arcadeDialogs"></div>
-    <div class="game-message" hidden><span aria-hidden="true">▶</span><p><strong>畫自己</strong> → <strong>畫夥伴</strong> → <strong>畫世界</strong> → <strong>畫點心</strong> → 一鍵傳進 <strong>BlockPokki 1.75G</strong>！</p></div>
+    <div class="game-message" hidden><span aria-hidden="true">▶</span><p><strong>畫自己</strong> → <strong>畫夥伴</strong> → <strong>畫世界</strong> → <strong>畫點心</strong> → 一鍵傳進 <strong>BlockPoke 1.75G</strong>！</p></div>
    </section>
   </div>
   <footer class="console-controls" hidden>
    <div class="dpad-group"><div class="dpad" id="dpad" aria-label="切換動畫畫格"><button class="dpad-up" data-frame-step="-1" aria-label="上一個畫格">▲</button><button class="dpad-left" data-frame-step="-1" aria-label="上一個畫格">◀</button><span class="dpad-center" aria-hidden="true"></span><button class="dpad-right" data-frame-step="1" aria-label="下一個畫格">▶</button><button class="dpad-down" data-frame-step="1" aria-label="下一個畫格">▼</button></div><span class="hardware-caption" id="dpadCaption">切換畫格</span></div>
-   <div class="console-middle"><div class="console-brand">BLOCKPOKKI 1.75G<span>POCKET CREATOR</span></div><div class="system-keys"><button id="consoleSelect"><i aria-hidden="true"></i><span>SELECT<small>我的作品</small></span></button><button id="consoleStart"><i aria-hidden="true"></i><span>START<small>新夥伴</small></span></button></div></div>
+   <div class="console-middle"><div class="console-brand">BLOCKPOKE 1.75G<span>POCKET CREATOR</span></div><div class="system-keys"><button id="consoleSelect"><i aria-hidden="true"></i><span>SELECT<small>我的作品</small></span></button><button id="consoleStart"><i aria-hidden="true"></i><span>START<small>新夥伴</small></span></button></div></div>
    <div class="ab-group"><div class="ab-buttons"><div><button id="consoleB" class="round-key key-b" aria-label="B：復原" disabled>B</button><span>復原</span></div><div><button id="consoleA" class="round-key key-a" aria-label="A：播放動畫" aria-pressed="false">A</button><span>播放 / 暫停</span></div></div><div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
   </footer>
   <span class="shell-screw screw-bl" aria-hidden="true"></span><span class="shell-screw screw-br" aria-hidden="true"></span>
  </section>
- <footer class="page-footer"><p><span aria-hidden="true">✦</span> BlockPokki 1.75G 寶可夢木屋創作工坊 · 每個偉大的冒險，都從一個小小的點子開始。</p><span>作品自動存在此瀏覽器 · 換裝置前請先保存作品</span></footer>
+ <footer class="page-footer"><p><span aria-hidden="true">✦</span> BlockPoke 1.75G 寶可夢木屋創作工坊 · 每個偉大的冒險，都從一個小小的點子開始。</p><span>作品自動存在此瀏覽器 · 換裝置前請先保存作品</span></footer>
 </main>
 
 <!-- ========================================================================= -->
@@ -241,7 +241,7 @@
 <!-- ========================================================================= -->
 <dialog id="transferDialog" class="transfer-dialog" aria-labelledby="transferTitle">
  <div class="dialog-top sticky-top">
-  <div><span class="eyebrow">BLOCKPOKKI 1.75G HUB</span><h2 id="transferTitle">傳進掌機・海報卡・系統更新</h2></div>
+  <div><span class="eyebrow">BLOCKPOKE 1.75G HUB</span><h2 id="transferTitle">傳進掌機・海報卡・系統更新</h2></div>
   <button class="icon-button" data-close="transferDialog" aria-label="關閉保存與傳送"><svg><use href="#i-close"/></svg></button>
  </div>
  <div class="hub-tabbar" id="hubTabBar" role="tablist" aria-label="中控台分頁">
@@ -255,7 +255,7 @@
 
    <!-- TAB 1: ⚡ 傳送到掌機 -->
    <section class="usb-panel hub-panel" data-hubpanel="send" aria-labelledby="usbTitle">
-    <header class="station-heading"><span class="station-number">01</span><div><span class="eyebrow">SYNC TO BLOCKPOKKI 1.75G</span><h2 id="usbTitle">一鍵傳進 BlockPokki 1.75G</h2></div></header>
+    <header class="station-heading"><span class="station-number">01</span><div><span class="eyebrow">SYNC TO BLOCKPOKE 1.75G</span><h2 id="usbTitle">一鍵傳進 BlockPoke 1.75G</h2></div></header>
     <p class="usb-intro">插上 USB 資料線 → 連接 → 一鍵傳送（同時自動校準台灣真實時間）</p>
     <div class="hub-send-grid">
      <div>
@@ -267,10 +267,10 @@
       <select class="field-input" id="homeBgMode"><option value="window" selected>🪟 窗景融合（木屋客廳＋窗外自繪風景）</option><option value="full">🌄 全螢幕基地（滿版自繪場景）</option></select>
      </div>
     </div>
-    <p id="usbStatus" class="usb-status" role="status" aria-live="polite">接上 BlockPokki 1.75G 的 USB 線後，按下方「連接 BlockPokki 1.75G」。</p>
+    <p id="usbStatus" class="usb-status" role="status" aria-live="polite">接上 BlockPoke 1.75G 的 USB 線後，按下方「連接 BlockPoke 1.75G」。</p>
     <progress id="usbProgress" max="1" value="0" aria-label="作品傳輸進度" hidden></progress>
     <div class="hub-action-row">
-     <button id="usbConnect" class="button secondary full">連接 BlockPokki 1.75G</button>
+     <button id="usbConnect" class="button secondary full">連接 BlockPoke 1.75G</button>
      <button id="usbSend" class="button primary full" disabled>🚀 傳送我的作品</button>
     </div>
     <div class="usb-small-actions"><button id="usbCancel" class="text-button" hidden>取消傳送</button><button id="usbDisconnect" class="text-button" hidden>中斷連接</button></div>
@@ -295,17 +295,17 @@
    <section class="sys-panel hub-panel" data-hubpanel="sys" hidden aria-labelledby="sysTitle">
     <header class="station-heading"><span class="station-number">03</span><div><span class="eyebrow">SYSTEM &amp; WI-FI OTA</span><h2 id="sysTitle">系統更新、對時與無線設定</h2></div></header>
     <div class="system-upgrade-box">
-     <p class="export-note"><strong>安裝或升級 BlockPokki 1.75G 系統</strong>：支援最新 75 招特效、六大玩法與 Wi-Fi 無線更新，更新會完整保留存檔。</p>
-     <button id="openFirmware" class="button primary full">安裝／更新 BlockPokki 1.75G 系統</button>
+     <p class="export-note"><strong>安裝或升級 BlockPoke 1.75G 系統</strong>：支援最新 75 招特效、六大玩法與 Wi-Fi 無線更新，更新會完整保留存檔。</p>
+     <button id="openFirmware" class="button primary full">安裝／更新 BlockPoke 1.75G 系統</button>
     </div>
     <div class="wifi-card">
      <p class="export-note"><strong>Wi-Fi 真實對時 ＆ 無線 OTA 更新設定</strong>（需先在「傳送到掌機」分頁連接 USB）：</p>
      <button id="usbSyncTime" class="button secondary full" disabled>🕒 立即對時（寫入台灣真實時間）</button>
      <label class="field-label" for="wifiSsid">2.4GHz Wi-Fi 名稱 (SSID)</label><input class="field-input" id="wifiSsid" maxlength="32" placeholder="輸入家中或教室 Wi-Fi 名稱" autocomplete="off">
      <label class="field-label" for="wifiPass">Wi-Fi 密碼</label><input class="field-input" id="wifiPass" type="password" maxlength="64" placeholder="輸入 Wi-Fi 密碼" autocomplete="off">
-     <label class="field-label" for="wifiOtaUrl">雲端更新網址（選填，留空即使用官方最新版）</label><input class="field-input" id="wifiOtaUrl" maxlength="128" value="" placeholder="留空即自動使用 BlockPokki 1.75G 官方最新雲端更新" autocomplete="off">
+     <label class="field-label" for="wifiOtaUrl">雲端更新網址（選填，留空即使用官方最新版）</label><input class="field-input" id="wifiOtaUrl" maxlength="128" value="" placeholder="留空即自動使用 BlockPoke 1.75G 官方最新雲端更新" autocomplete="off">
      <button id="usbSaveWifi" class="button secondary full" disabled>寫入 Wi-Fi 與無線更新設定</button>
-     <p class="export-note">設定後可在掌機「小鎮 → 秘密基地 → 好友作客 → Wi-Fi 更新」免插線升級，或連熱點 <code>BlockPoke-OTA</code> 上傳 <a href="./firmware/waveshare-175g/game.bin" download="BlockPokki-1.75G-firmware.bin">韌體檔</a>。</p>
+     <p class="export-note">設定後可在掌機「小鎮 → 秘密基地 → 好友作客 → Wi-Fi 更新」免插線升級，或連熱點 <code>BlockPoke-OTA</code> 上傳 <a href="./firmware/waveshare-175g/game.bin" download="BlockPoke-1.75G-firmware.bin">韌體檔</a>。</p>
     </div>
    </section>
 
@@ -375,11 +375,11 @@
 <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmTitle"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="confirm-actions"><button class="button secondary" id="confirmCancel">取消</button><button class="button primary" id="confirmOk">確定</button></div></dialog>
 
 <dialog id="firmwareDialog" class="firmware-dialog" aria-labelledby="firmwareTitle">
- <div class="dialog-top sticky-top"><div><span class="eyebrow">BLOCKPOKKI 1.75G SYSTEM</span><h2 id="firmwareTitle">安裝／更新 BlockPokki 1.75G</h2></div><button id="firmwareClose" class="icon-button" aria-label="關閉系統更新">✕</button></div>
+ <div class="dialog-top sticky-top"><div><span class="eyebrow">BLOCKPOKE 1.75G SYSTEM</span><h2 id="firmwareTitle">安裝／更新 BlockPoke 1.75G</h2></div><button id="firmwareClose" class="icon-button" aria-label="關閉系統更新">✕</button></div>
  <div class="dialog-scroll">
   <p class="dialog-description">由瀏覽器直接完成更新，不需要在電腦安裝任何程式。更新會完整保留夥伴存檔與自繪作品。</p>
-  <p id="firmwareVersion" class="usb-intro">BlockPokki 1.75G 最新旗艦版（75 招特效・六大玩法・Wi-Fi 無線更新）</p>
-  <select id="firmwareBoard" class="field-input" hidden><option value="waveshare-175g" selected>BlockPokki 1.75G</option></select>
+  <p id="firmwareVersion" class="usb-intro">BlockPoke 1.75G 最新旗艦版（75 招特效・六大玩法・Wi-Fi 無線更新）</p>
+  <select id="firmwareBoard" class="field-input" hidden><option value="waveshare-175g" selected>BlockPoke 1.75G</option></select>
   <details id="waveshareHighlights" class="fw-highlights" open>
    <summary>查看最新版更新亮點</summary>
    <ul>
@@ -390,22 +390,22 @@
    </ul>
   </details>
   <label class="field-label" for="firmwareMode">這次要做什麼？</label>
-  <select id="firmwareMode" class="field-input"><option value="update">更新現有 BlockPokki 1.75G 系統（保留存檔與作品）</option><option value="install">第一次開箱安裝（替換原廠系統並初始化）</option></select>
-  <label class="usb-check"><input type="checkbox" id="confirmStopWatch"><span id="boardConfirmation">我確認手上的設備是 BlockPokki 1.75G。</span></label>
+  <select id="firmwareMode" class="field-input"><option value="update">更新現有 BlockPoke 1.75G 系統（保留存檔與作品）</option><option value="install">第一次開箱安裝（替換原廠系統並初始化）</option></select>
+  <label class="usb-check"><input type="checkbox" id="confirmStopWatch"><span id="boardConfirmation">我確認手上的設備是 BlockPoke 1.75G。</span></label>
   <div id="firstInstallNotice" class="usb-warning" hidden><p>第一次安裝會清除原廠系統與內部資料。若已有遊戲進度，請改選「更新現有系統」。寫入前系統會先備份整台設備。</p><label class="usb-check"><input type="checkbox" id="confirmErase">我要第一次開箱安裝，了解原資料會被清除。</label></div>
   <ol class="firmware-steps"><li>接上 USB 資料線，勾選上方確認後按「連接並備份」。</li><li>下載 16 MB 還原備份檔並妥善保存。</li><li>勾選確認並按「開始寫入遊戲系統」，完成後自動重開機。</li></ol>
-  <button id="firmwareConnect" class="button secondary full" disabled>連接並備份 BlockPokki 1.75G</button>
+  <button id="firmwareConnect" class="button secondary full" disabled>連接並備份 BlockPoke 1.75G</button>
   <p id="firmwareStatus" class="usb-status" role="status" aria-live="polite">系統會先檢查晶片與容量並讀取備份，這一步尚未寫入。</p>
   <progress id="firmwareProgress" max="1" value="0" aria-label="系統更新進度" hidden></progress>
   <button id="firmwareBackup" class="button secondary full" disabled>下載這次還原備份</button>
   <label class="usb-check"><input type="checkbox" id="confirmBackup" disabled>我已確認還原備份檔下載完成並妥善保存。</label>
   <button id="firmwareInstall" class="button primary full" disabled>開始寫入遊戲系統</button>
   <button id="firmwareDownloadLog" class="text-button" disabled>下載 USB 診斷記錄</button>
-  <details class="firmware-help"><summary>找不到設備、黑畫面或想用 Wi-Fi 更新？</summary><p><span id="boardDownloadHelp">BlockPokki 1.75G：先拔下 USB，按住機身側邊 BOOT 鍵再接上 USB，約 1 秒後放開 BOOT；若裝有電池，先關機再按住 BOOT 開機。</span></p><button id="firmwarePreviousBackup" class="text-button">下載此瀏覽器最近一次備份</button><p><a id="firmwareOtaBin" href="./firmware/waveshare-175g/game.bin" download="BlockPokki-1.75G-firmware.bin">下載 Wi-Fi 無線更新用 .bin 檔</a> · <a id="firmwareSource" href="./firmware/waveshare-175g/source.zip">本版原始碼</a> · <a id="firmwareCredits" href="./firmware/waveshare-175g/TamaPoke-CREDITS.md">程式與素材致謝</a> · <a href="./vendor/NOTICE.md">工具授權</a></p></details>
+  <details class="firmware-help"><summary>找不到設備、黑畫面或想用 Wi-Fi 更新？</summary><p><span id="boardDownloadHelp">BlockPoke 1.75G：先拔下 USB，按住機身側邊 BOOT 鍵再接上 USB，約 1 秒後放開 BOOT；若裝有電池，先關機再按住 BOOT 開機。</span></p><button id="firmwarePreviousBackup" class="text-button">下載此瀏覽器最近一次備份</button><p><a id="firmwareOtaBin" href="./firmware/waveshare-175g/game.bin" download="BlockPoke-1.75G-firmware.bin">下載 Wi-Fi 無線更新用 .bin 檔</a> · <a id="firmwareSource" href="./firmware/waveshare-175g/source.zip">本版原始碼</a> · <a id="firmwareCredits" href="./firmware/waveshare-175g/TamaPoke-CREDITS.md">程式與素材致謝</a> · <a href="./vendor/NOTICE.md">工具授權</a></p></details>
   <details class="firmware-help"><summary>USB 連線詳細記錄</summary><pre id="firmwareLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">尚未連接。</pre></details>
  </div>
 </dialog>
 <noscript><div class="noscript">請開啟瀏覽器的 JavaScript，才能使用像素繪圖工具。</div></noscript>
-<script type="module" src="./app.js?v=20261211-craftA1"></script>
-<script type="module" src="./studio.js?v=20261211-craftA1"></script>
+<script type="module" src="./app.js?v=20261211-blockpoke1"></script>
+<script type="module" src="./studio.js?v=20261211-blockpoke1"></script>
 </body></html>

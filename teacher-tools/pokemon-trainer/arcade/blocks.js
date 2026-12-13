@@ -9,7 +9,7 @@ const categories=[
   ['game','遊戲','✦',['@start','@collision','@timeUp','@pass','@edge','@floor','win','lose']],
   ['scene','場景','▲',['moveTo','set','add','gate','next','number']],
   ['info','資訊','ⓘ',['scoreSet','score','lifeSet','life','countdown']],
-  ['fx','特效','★',['effect','playSfx']],
+  ['fx','超能力','★',['magnet','shield','dash','clearDanger','effect','playSfx']],
   ['loop','迴圈','↻',['@timer','repeat']],
   ['logic','邏輯','⑂',['condition']],
   ['variable','變數','≡',['variable','increment','function','call']]
@@ -133,6 +133,10 @@ for(const op of Object.keys(actions)){
       case 'effect':
         roleField(l.appendField('在'),'role',{contact:true});menu(l.appendField('觸發'),'kind',effectKinds);break;
       case 'playSfx':menu(l.appendField('播放'),'kind',sfxKinds);break;
+      case 'magnet':l.appendField('🧲 開啟磁鐵吸寶物');number(l,'value',5,1,60);l.appendField('秒');break;
+      case 'shield':l.appendField('🛡️ 開啟無敵護盾');number(l,'value',5,1,60);l.appendField('秒');break;
+      case 'dash':l.appendField('⚡ 閃電衝刺 速度');number(l,'value',160,-600,600);break;
+      case 'clearDanger':l.appendField('💥 釋放全螢幕震波（清除敵人）');break;
       case 'remove':l.appendField('銷毀　碰到的物件');break;
       case 'set':case 'add':
         menu(l.appendField('將主角的'),'prop',props);number(l.appendField(op==='set'?'設為':'增加'),'value',d.value);break;
@@ -250,7 +254,7 @@ export function createEditor(host,changed,art){
   toolbox.contents[0].contents.unshift({kind:'button',text:'＋ 畫新角色',callbackKey:'DRAW_ROLE'},{kind:'button',text:'＋ 畫動作造型',callbackKey:'DRAW_POSE'});
   toolbox.contents.find(c=>c.name==='場景').contents.unshift({kind:'button',text:'畫場景',callbackKey:'DRAW_SCENE'});
   toolbox.contents.find(c=>c.name==='變數').contents.unshift({kind:'button',text:'＋ 建立新變數',callbackKey:'NEW_VAR'});
-  const scratchTheme=B.Theme.defineTheme('blockpokki_scratch',{
+  const scratchTheme=B.Theme.defineTheme('blockpoke_scratch',{
     base:B.Themes.Zelos,
     startHats:true,
     componentStyles:{

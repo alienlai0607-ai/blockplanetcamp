@@ -1,10 +1,10 @@
-// BlockPokki 1.75G Studio Extras:
+// BlockPoke 1.75G Studio Extras:
 // 1. Magic Animator (1-click 4-frame animation generator)
 // 2. 8-Bit Pocket Jingle Composer (Web Audio chiptune synthesizer + presets)
 // 3. Original Game Cartridge Cover Sticker Generator (900x1050 PNG)
 // 4. Classroom Pokédex Group Poster Generator (1600px wide PNG)
 
-import {COMPANION_PROTOTYPES} from './device.js?v=20261211-pokki3';
+import {COMPANION_PROTOTYPES} from './device.js?v=20261211-blockpoke1';
 
 function shiftGrid(src, w, h, dx = 0, dy = 0, flipX = false) {
   const out = Array(w * h).fill(null);
@@ -241,7 +241,7 @@ export function drawCartridgeCover({title = '我的原創遊戲', gameCanvas = n
   c.fillStyle = '#3a2b1f';
   c.font = '900 28px "PingFang TC",sans-serif';
   c.textAlign = 'center';
-  c.fillText('BLOCKPOKKI 1.75G', 442, 127);
+  c.fillText('BLOCKPOKE 1.75G', 442, 127);
 
   // Inner Glossy Sticker Artwork Area
   c.save();
@@ -333,7 +333,7 @@ export function drawCartridgeCover({title = '我的原創遊戲', gameCanvas = n
 // ============================================================================
 // 4. Classroom Pokédex Group Poster Generator (營隊全班圖鑑大合照產生器!)
 // ============================================================================
-export function drawClassPokedexPoster(entries, {title = '布拉克星球・小小訓練家全班圖鑑', subtitle = 'BLOCKPOKKI 1.75G CREATIVE CAMP', xiaobuImg = null} = {}) {
+export function drawClassPokedexPoster(entries, {title = '布拉克星球・小小訓練家全班圖鑑', subtitle = 'BLOCKPOKE 1.75G CREATIVE CAMP', xiaobuImg = null} = {}) {
   const list = entries.slice(0, 36);
   const cols = list.length <= 4 ? Math.max(2, list.length) : list.length <= 9 ? 3 : 4;
   const rows = Math.max(1, Math.ceil(list.length / cols));
@@ -444,7 +444,7 @@ export function drawClassPokedexPoster(entries, {title = '布拉克星球・小�
   c.fillStyle = '#8a725b';
   c.font = '800 22px "PingFang TC",sans-serif';
   c.textAlign = 'center';
-  c.fillText('✦ BlockPokki 1.75G · 布拉克星球原創寶可夢圖鑑紀念海報 ✦', width / 2, height - 34);
+  c.fillText('✦ BlockPoke 1.75G · 布拉克星球原創寶可夢圖鑑紀念海報 ✦', width / 2, height - 34);
 
   return out;
 }

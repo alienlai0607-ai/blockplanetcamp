@@ -11,7 +11,7 @@ $('openTransfer').addEventListener('click', () => $('transferDialog').showModal(
 const gameOpen = () => document.body.classList.contains('game-open');
 $('ballPreview')?.addEventListener('click', () => $(gameOpen() ? 'arcade-play' : 'playAnimation').click());
 
-// ---- 3-Tab BlockPokki 1.75G Hub Modal Switcher ----
+// ---- 3-Tab BlockPoke 1.75G Hub Modal Switcher ----
 const hubTabs = [...document.querySelectorAll('#hubTabBar [data-hubtab]')];
 const hubPanels = [...document.querySelectorAll('[data-hubpanel]')];
 const hubSteps = $('hubStepsStrip');
@@ -27,7 +27,7 @@ function selectHubTab(key) {
 for (const btn of hubTabs) btn.addEventListener('click', () => selectHubTab(btn.dataset.hubtab));
 
 // ---- Hardware Bezel Color Switcher (Pokeball / Matte Black / Warm Cream) ----
-const BEZEL_KEY = 'blockpokki.bezel.v1';
+const BEZEL_KEY = 'blockpoke.bezel.v1';
 const bezelShell = $('consoleBezel');
 const bezelBtns = [...document.querySelectorAll('#bezelPicker [data-bezel]')];
 function applyBezel(cls) {
@@ -43,7 +43,7 @@ function applyBezel(cls) {
   try { localStorage.setItem(BEZEL_KEY, valid); } catch {}
 }
 for (const b of bezelBtns) b.addEventListener('click', () => applyBezel(b.dataset.bezel));
-try { applyBezel(localStorage.getItem(BEZEL_KEY) || 'bezel-pokeball'); } catch {}
+try { applyBezel(localStorage.getItem(BEZEL_KEY) || localStorage.getItem('blockpokki.bezel.v1') || 'bezel-pokeball'); } catch {}
 
 // ---- Official Xiaobu 3-View Interactive Mascot Guide ----
 const XIAOBU_GUIDES = {
@@ -84,7 +84,7 @@ theater.addEventListener('close', () => {
 const syncDeviceState = () => {
   const connected = !$('usbSend').disabled || !$('usbDisconnect').hidden;
   $('deviceConnection').classList.toggle('connected', connected);
-  $('deviceConnection').textContent = connected ? '● BlockPokki 1.75G 已連接' : '○ 尚未連接 BlockPokki 1.75G';
+  $('deviceConnection').textContent = connected ? '● BlockPoke 1.75G 已連接' : '○ 尚未連接 BlockPoke 1.75G';
   if ($('ballPreview')) $('ballPreview').disabled = $(gameOpen() ? 'arcade-play' : 'playAnimation').disabled;
 };
 const observer = new MutationObserver(syncDeviceState);

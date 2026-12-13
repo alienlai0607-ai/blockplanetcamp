@@ -1,15 +1,15 @@
-import {gameCartridge} from './cartridge-art.js?v=20261211-mc2';
-import {sendCartridge} from './cartridge-usb.js?v=20261211-mc2';
+import {gameCartridge} from './cartridge-art.js?v=20261211-blockpoke1';
+import {sendCartridge} from './cartridge-usb.js?v=20261211-blockpoke1';
 import {ArtworkConnection} from '../usb.js?v=10';
 import {heroSource,heroAppearance,portableGame} from './companion.js';
 import {prepareTouch} from './touch.js';
 import {painter,sampleDrawing} from './painter.js?v=round';
 import {prepareRoles,roleCategory,categories} from './roles.js';
-import {createEditor} from './blocks.js?v=20261211-craftA1';
-import {Game} from './engine.js?v=20261211-mc2';
-import {action,actions,controls,events,example,featuredGames,guards,hints,kinds,names,origins,props,skins,symbols,themes} from './projects.js?v=20261211-mc2';
-import {draw,loadArt,pixelArt,playWebSfx,point,images,sceneSample} from './view.js?v=20261211-mc2';
-import {validate} from './validate.js?v=20261211-mc2';
+import {createEditor} from './blocks.js?v=20261211-blockpoke1';
+import {Game} from './engine.js?v=20261211-blockpoke1';
+import {action,actions,controls,events,example,featuredGames,guards,hints,kinds,names,origins,props,skins,symbols,themes} from './projects.js?v=20261211-blockpoke1';
+import {draw,loadArt,pixelArt,playWebSfx,point,images,sceneSample} from './view.js?v=20261211-blockpoke1';
+import {validate} from './validate.js?v=20261211-blockpoke1';
 import {readCollection,STORAGE_KEY} from '../model.js';
 const studio=window.parent.document;
 const dialogHost=studio.getElementById('arcadeDialogs');
@@ -137,6 +137,42 @@ studio.addEventListener('visibilitychange',checkVisibility);
 window.addEventListener('pagehide',()=>{studio.removeEventListener('visibilitychange',checkVisibility);window.parent.removeEventListener('blur',pause);},{once:true});
 $('play').onclick=run;$('restart').onclick=()=>{reset();run();};
 if($('shake'))$('shake').onclick=()=>{if(mode!=='playing')run();if(mode==='playing'){game.shake();for(const s of game.takeSfx())playWebSfx(s);draw(canvas,game,mode,custom);}};
+// Keyboard play support (Arrows / WASD / Space / Shift-Shake) so laptop & Chromebook kids play effortlessly!
+const heldKeys=new Set();
+function onArcadeKeyDown(e){
+  if(!studio.body.classList.contains('game-open'))return;
+  if(studio.querySelector('dialog[open]')||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName))return;
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyS','ShiftLeft','ShiftRight'].includes(e.code)){
+    e.preventDefault();
+    if(e.repeat)return;
+    heldKeys.add(e.code);
+    if(mode!=='playing')run();
+    if(mode!=='playing')return;
+    if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyS'){game.shake();return;}
+    if(e.code==='ArrowLeft'||e.code==='KeyA'){game.release();game.press(24,80);return;}
+    if(e.code==='ArrowRight'||e.code==='KeyD'){game.release();game.press(136,80);return;}
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){
+      if(p.control==='run'){
+        if(!game.held)game.press(80,96);
+        game.move(game.direction<0?24:game.direction>0?136:80,76);
+      }else{game.release();game.press(80,70);}
+    }
+  }
+}
+function onArcadeKeyUp(e){
+  if(!heldKeys.delete(e.code))return;
+  if(e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='ArrowRight'||e.code==='KeyD'){
+    if(heldKeys.has('ArrowLeft')||heldKeys.has('KeyA')){game.release();game.press(24,80);}
+    else if(heldKeys.has('ArrowRight')||heldKeys.has('KeyD')){game.release();game.press(136,80);}
+    else game.release();
+  }else if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){
+    if(p.control==='run'&&game.held){game.move(game.direction<0?24:game.direction>0?136:80,96);}
+    else if(p.control!=='run')game.release();
+  }
+}
+window.addEventListener('keydown',onArcadeKeyDown);window.addEventListener('keyup',onArcadeKeyUp);
+window.parent.addEventListener('keydown',onArcadeKeyDown);window.parent.addEventListener('keyup',onArcadeKeyUp);
+window.addEventListener('pagehide',()=>{window.parent.removeEventListener('keydown',onArcadeKeyDown);window.parent.removeEventListener('keyup',onArcadeKeyUp);},{once:true});
 function refresh(reload=true){
   prepareTouch(p);prepareRoles(p);
   $('library').replaceChildren();for(const [id,w] of Object.entries(store.works)){const opt=node('option',w.title);opt.value=id;$('library').append(opt);}
@@ -212,7 +248,7 @@ $('sendGame').onclick=async()=>{
     const info=await connection.open();
     if(info.capabilities?.split(',').includes('time-v1')){try{await connection.syncTime(new Date());}catch{}}
     await sendCartridge(connection,info,bytes,text=>transferStatus.textContent=text);
-    transferStatus.textContent='已寫入並校驗成功！請在 BlockPokki 1.75G 點「照顧 → 遊戲 → 自製卡匣」遊玩。';
+    transferStatus.textContent='已寫入並校驗成功！請在 BlockPoke 1.75G 點「照顧 → 遊戲 → 自製卡匣」遊玩。';
   }catch(e){transferStatus.textContent=e.name==='NotFoundError'?'已取消選擇裝置。':e.name==='InvalidStateError'?'USB 已被使用，請先中斷其他連線再傳送。':e.message;}
   finally{await connection?.close();button.disabled=false;}
 };

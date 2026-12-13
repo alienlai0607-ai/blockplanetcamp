@@ -1,5 +1,5 @@
 /* ============================================================================
- * BlockPokki 1.75G Studio — Style A "Cozy Poké Craft Studio" (Zero AI Blur!)
+ * BlockPoke 1.75G Studio — Style A "Cozy Poké Craft Studio" (Zero AI Blur!)
  * Crisp Nintendo / Japanese Craft Flat-Bevel UI + Warm Sunlit Cream Desk
  * ============================================================================ */
 :root {
@@ -307,7 +307,7 @@ select {
 .magic-btn { background: #fffdf8; border-color: #e5c370 !important; color: #5c3c0a; box-shadow: 0 2px 0 #e5c370 !important; }
 .magic-btn:hover { background: #fff0b8 !important; }
 
-/* ---- RIGHT REAL-FEEL BLOCKPOKKI 1.75G HARDWARE STAGE ---- */
+/* ---- RIGHT REAL-FEEL BLOCKPOKE 1.75G HARDWARE STAGE ---- */
 .workspace .preview-column {
   position: static; align-self: stretch; display: flex; flex-direction: column;
   padding: 16px; background: #fcf7ec; border-left: 2px solid var(--line); gap: 0;

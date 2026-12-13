@@ -1,9 +1,9 @@
 import {prepareTouch} from './touch.js';
 import { maps } from './maps.js';
 
-export const featuredGames = ['duck','balloon','space','cat','hero'];
+export const featuredGames = ['duck','balloon','space','cat','hero','star'];
 export const names = {
-  beach:'小布淨灘隊', duck:'飛鴨穿越', balloon:'熱氣球旅行', space:'太空防衛', cat:'小貓跳台', hero:'平台冒險', blank:'空白遊戲'
+  beach:'小布淨灘隊', duck:'飛鴨穿越', balloon:'熱氣球旅行', space:'太空防衛', cat:'小貓跳台', hero:'平台冒險', star:'星際接寶暴走', blank:'空白遊戲'
 };
 export const controls = {
   touch:'點按或長按', drag:'拖曳駕駛', run:'左右跑與上撥跳躍'
@@ -15,6 +15,7 @@ export const hints = {
   space:'按住連射，朝任意方向拖曳來閃避隕石。',
   cat:'按住左半或右半往前跑，往上撥就跳。碰到花會引來蜜蜂！',
   hero:'按住左右移動，向上撥跳躍。手指往下回到原位，再上撥可二段跳。',
+  star:'拖曳主角接住星星金幣衝高連擊！吃到花朵開磁鐵＋護盾，按「搖一搖」或 Shift 放全螢幕震波清隕石！',
   blank:'從左側積木箱挑事件與動作，自由原創你的專屬遊戲，按「執行」就能試玩！'
 };
 export const skins = {xiaobu:"小布",bottle:"寶特瓶",duck:'飛鴨',balloon:'熱氣球',lit:'點火氣球',ship:'飛船',cat:'小貓',hero:'探險家',bee:'蜜蜂',bird:'飛鳥',rock:'隕石',coin:'金幣',shot:'星光彈',flower:'花朵',fire:'火球',walker:'地行怪',flier:'飛行怪'};
@@ -63,8 +64,8 @@ export const guards = {
 export const props = {x:'X 位置',y:'Y 位置',vx:'水平速度 vx',vy:'垂直速度 vy',ax:'水平加速度 ax',ay:'垂直加速度 ay'};
 export const kinds = {bottle:'寶特瓶',bullet:'子彈',enemy:'敵人',coin:'金幣',flower:'花朵',fire:'火球'};
 export const origins = {player:'主角位置',top:'上方隨機位置',bottom:'下方隨機位置',left:'左方隨機位置',right:'右方隨機位置',random:'畫面隨機位置',near:'主角右上方'};
-export const effectKinds = {star:'星星爆散',heart:'愛心飄散',fire:'火焰爆炸',shake:'畫面震動'};
-export const sfxKinds = {score:'得分音效',jump:'跳躍音效',shoot:'發射音效',hurt:'受傷音效',win:'勝利音效',lose:'失敗音效'};
+export const effectKinds = {star:'星星爆散',heart:'愛心飄散',fire:'火焰爆炸',rainbow:'彩虹煙火',shake:'畫面震動'};
+export const sfxKinds = {score:'得分音效',jump:'跳躍音效',shoot:'發射音效',power:'超能力音效',boom:'震波爆破',hurt:'受傷音效',win:'勝利音效',lose:'失敗音效'};
 export const sayBadges = {'+1':'+1','!':'!','♥':'♥','★':'★','GO!':'GO!','MAX':'MAX'};
 export const actions = {
   dragActor:'隨手指移動',
@@ -84,6 +85,10 @@ export const actions = {
   countdown:'開始倒數計時',
   effect:'觸發特效',
   playSfx:'播放音效',
+  magnet:'磁鐵吸寶物',
+  shield:'無敵護盾',
+  dash:'閃電衝刺',
+  clearDanger:'全螢幕震波',
   condition:'如果',
   repeat:'重複',
   variable:'設定變數',
@@ -121,6 +126,10 @@ export function action(op='score'){
     countdown:{value:30},
     effect:{kind:'star',role:'player'},
     playSfx:{kind:'score'},
+    magnet:{value:5},
+    shield:{value:5},
+    dash:{value:160},
+    clearDanger:{},
     condition:{when:'held',threshold:1,name:'能量',steps:[]},
     repeat:{times:2,steps:[]},
     variable:{name:'能量',value:0},
@@ -168,6 +177,18 @@ export function example(id){
       p.rules=[R('start',set('ay',350)),...platform(-150,1),R('flower',remove,spawn({kind:'enemy',art:'bee',origin:'near',vx:0,vy:0,follow:50})),R('fire',remove,life(-2))];break;
     case 'hero': Object.assign(p,{control:'run',theme:'hill',art:'hero',life:3,speed:100,levels:structuredClone(maps.hero)});
       p.rules=[R('start',set('ay',294)),...platform(-120,2)];break;
+    case 'star': Object.assign(p,{control:'drag',theme:'space',art:'xiaobu',x:80,y:86,life:3,bounds:'clamp'});
+      p.rules=[
+        R('start',A('countdown',{value:30}),A('shield',{value:4}),A('actorSay',{role:'player',name:'GO!'}),A('effect',{role:'player',kind:'rainbow'})),
+        every(650,spawn({kind:'coin',art:'coin',origin:'top',vx:0,vy:54})),
+        every(1350,spawn({kind:'enemy',art:'rock',origin:'top',vx:0,vy:68})),
+        every(4200,spawn({kind:'flower',art:'flower',origin:'top',vx:0,vy:46})),
+        R('coin',remove,score(2)),
+        R('flower',remove,A('magnet',{value:5}),A('shield',{value:4}),A('effect',{role:'player',kind:'rainbow'})),
+        R('enemy',remove,life(-1)),
+        R('shake',A('clearDanger'),A('dash',{value:150})),
+        R('timeUp',A('win'))
+      ];break;
   }
   return prepareTouch(p);
 }

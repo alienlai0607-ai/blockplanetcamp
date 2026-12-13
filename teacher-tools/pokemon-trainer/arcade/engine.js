@@ -13,6 +13,9 @@ export class Game {
     this.player={...entity('player',project.art,project.x,project.y),ax:0,ay:0};
     this.vars=new Map();this.life=project.life;this.score=0;this.time=0;this.state='playing';
     this.countdown=-1;this.shakeTimer=0;this.particles=[];this.sfxQueue=[];
+    this.combo=0;this.comboTimer=0;this.maxCombo=0;this.fever=false;
+    this.popups=[];this.trail=[];this.trailClock=0;this.hitFlash=0;this.shockwaves=[];
+    this.magnetTimer=0;this.shieldTimer=0;this.dashTimer=0;
     this.level=0;this.held=false;this.direction=0;this.facing=1;this.grace=0;
     this.categories=new Map((project.roles||[]).map(r=>[r.id,roleCategory(r)]));
     this.collisionRules=project.rules.filter(r=>r.on==='collision');
@@ -21,12 +24,30 @@ export class Game {
   }
   takeSfx(){const out=this.sfxQueue.slice();this.sfxQueue.length=0;return out;}
   sfx(kind){if(this.sfxQueue.length<8)this.sfxQueue.push(kind);}
+  popup(text,x,y,color='#fff8b8'){
+    if(this.popups.length>=16)this.popups.shift();
+    this.popups.push({text:String(text),x,y,vy:-28,life:0.72,max:0.72,color});
+  }
   burst(kind,x,y){
     if(kind==='shake'){this.shakeTimer=0.28;return;}
-    const palette={star:['#ffe047','#fff8b8','#63c8ff'],heart:['#ff5e8e','#ff9ab8','#ffffff'],fire:['#ff5733','#ffb347','#ffe87c']}[kind]||['#ffe047','#fff'];
-    for(let i=0;i<10&&this.particles.length<80;i++){
-      const ang=(Math.PI*2*i)/10+this.random()*0.4,spd=24+this.random()*38;
-      this.particles.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-(kind==='heart'?14:0),life:0.45+this.random()*0.25,max:0.7,color:palette[i%palette.length],kind});
+    if(kind==='confetti'){
+      const colors=['#ff5e7e','#ffcf4d','#4cd97b','#4eb8ff','#bc7cff','#ffffff'];
+      for(let i=0;i<26&&this.particles.length<120;i++){
+        const ang=-Math.PI/2+(this.random()-0.5)*2.6,spd=36+this.random()*64;
+        this.particles.push({x:x+(this.random()-0.5)*24,y:y+(this.random()-0.5)*16,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-24,ay:85,life:0.95+this.random()*0.55,max:1.5,color:colors[i%colors.length],kind:'confetti'});
+      }
+      return;
+    }
+    const palette={
+      star:['#ffe047','#fff8b8','#63c8ff'],
+      heart:['#ff5e8e','#ff9ab8','#ffffff'],
+      fire:['#ff5733','#ffb347','#ffe87c'],
+      rainbow:['#ff5a7a','#ffcf4d','#4cd97b','#4eb8ff','#c17cff']
+    }[kind]||['#ffe047','#fff'];
+    const count=kind==='rainbow'?14:10;
+    for(let i=0;i<count&&this.particles.length<120;i++){
+      const ang=(Math.PI*2*i)/count+this.random()*0.4,spd=(kind==='rainbow'?30:24)+this.random()*42;
+      this.particles.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-(kind==='heart'?14:0),ay:0,life:0.45+this.random()*0.28,max:0.73,color:palette[i%palette.length],kind});
     }
   }
   loadLevel(){
@@ -118,6 +139,41 @@ export class Game {
           break;
         }
         case 'playSfx':this.sfx(a.kind||'score');break;
+        case 'magnet':{
+          this.magnetTimer=Math.max(this.magnetTimer,Math.max(1,a.value||5));
+          this.burst('star',p.x,p.y);this.popup('🧲 磁鐵!',p.x,p.y-10,'#7beeff');this.sfx('power');
+          break;
+        }
+        case 'shield':{
+          this.shieldTimer=Math.max(this.shieldTimer,Math.max(1,a.value||5));
+          this.burst('star',p.x,p.y);this.popup('🛡️ 護盾!',p.x,p.y-10,'#98ffca');this.sfx('power');
+          break;
+        }
+        case 'dash':{
+          const spd=a.value||160,dir=this.facing||1;
+          p.vx=dir*spd;if(!this.map.length&&p.vy>-40)p.vy=-45;
+          this.dashTimer=0.28;this.burst('rainbow',p.x,p.y);this.popup('⚡ 衝刺!',p.x,p.y-10,'#ffe45c');this.sfx('jump');
+          break;
+        }
+        case 'clearDanger':{
+          let cleared=0;
+          for(const o of this.entities){
+            if(o.dead||(o.kind!=='enemy'&&o.kind!=='fire'))continue;
+            if(o.x>=this.camX-16&&o.x<=this.camX+W+16&&o.y>=this.camY-16&&o.y<=this.camY+H+16){
+              o.dead=true;cleared++;this.burst('fire',o.x,o.y);
+            }
+          }
+          this.shockwaves.push({x:p.x,y:p.y,r:6,maxR:108,life:0.38,max:0.38});
+          this.shakeTimer=Math.max(this.shakeTimer,0.26);
+          if(cleared>0){
+            this.score+=cleared;this.combo+=cleared;this.comboTimer=2.6;
+            if(this.combo>this.maxCombo)this.maxCombo=this.combo;
+            this.fever=this.combo>=3;
+          }
+          this.popup(cleared?`💥 +${cleared}`:'💥 震波!',p.x,p.y-12,'#ffcf4d');
+          this.sfx('boom');
+          break;
+        }
         case 'moveTo':{
           const coordinate=v=>typeof v==='number'?v:(v==='touchX'?this.touchX:this.touchY)??0;
           p.x=clamp(coordinate(a.x),p.w/2,this.width-p.w/2);
@@ -133,19 +189,50 @@ export class Game {
           if(this.grounded||this.wall&&this.p.wallGrip||this.jumps<a.count){
             const timed=this.jumps>0&&p.vy>=-40;
             p.vy=a.value-(timed?(a.bonus??0):0);this.jumps++;this.grounded=false;this.wall=false;
+            this.burst('star',p.x,p.y+6);
+            this.trail.push({x:p.x,y:p.y,life:0.22,max:0.22,color:'#7be6ff'});
             this.sfx('jump');
           }break;
-        case 'life':this.life+=a.value;if(a.value<0)this.sfx('hurt');if(this.life<=0){this.state='lost';this.sfx('lose');}break;
-        case 'score':this.score+=a.value;if(a.value>0)this.sfx('score');break;
+        case 'life':{
+          if(a.value<0&&this.shieldTimer>0){
+            this.shieldTimer=0;this.grace=Math.max(this.grace,0.85);
+            this.burst('star',p.x,p.y);this.popup('🛡️ 抵擋!',p.x,p.y-10,'#7beeff');this.sfx('power');
+            break;
+          }
+          this.life+=a.value;
+          if(a.value<0){
+            this.combo=0;this.comboTimer=0;this.fever=false;this.hitFlash=0.22;
+            this.shakeTimer=Math.max(this.shakeTimer,0.16);
+            this.burst('heart',p.x,p.y);this.popup(`♥ ${a.value}`,p.x,p.y-10,'#ff6b8b');
+            this.sfx('hurt');
+          }else if(a.value>0){
+            this.burst('heart',p.x,p.y);this.popup(`♥ +${a.value}`,p.x,p.y-10,'#98ffca');this.sfx('power');
+          }
+          if(this.life<=0){this.state='lost';this.sfx('lose');}
+          break;
+        }
+        case 'score':{
+          this.score+=a.value;
+          if(a.value>0){
+            this.combo++;this.comboTimer=2.5;
+            if(this.combo>this.maxCombo)this.maxCombo=this.combo;
+            this.fever=this.combo>=3;
+            const px=target&&target!==p?target.x:p.x,py=target&&target!==p?target.y:p.y;
+            this.burst(this.fever?'rainbow':'star',px,py);
+            this.popup(this.combo>=3?`+${a.value} 🔥x${this.combo}`:`+${a.value}`,px,py-8,this.fever?'#ffcf4d':'#fff9c4');
+            this.sfx(this.fever?'combo':'score');
+          }
+          break;
+        }
         case 'skin':p.art=a.art;p.pose=a.art;break;
         case 'spawn':this.spawn(a);break;
         case 'gate':this.gate(a);break;
         case 'remove':if(target===p){this.state='lost';this.sfx('lose');}else if(target)target.dead=true;break;
         case 'next':
-          if(this.level+1>=this.p.levels.length){this.state='won';this.sfx('win');}
-          else {this.level++;this.loadLevel();this.grace=0.5;this.sfx('score');}break;
-        case 'win':this.state='won';this.sfx('win');break;
-        case 'lose':this.state='lost';this.sfx('lose');break;
+          if(this.level+1>=this.p.levels.length){this.state='won';this.burst('confetti',p.x,p.y);this.popup('🎉 過關!',p.x,p.y-14,'#ffe45c');this.sfx('win');}
+          else {this.level++;this.loadLevel();this.grace=0.5;this.burst('rainbow',this.player.x,this.player.y);this.popup(`STAGE ${this.level+1}!`,this.player.x,this.player.y-14,'#ffe45c');this.sfx('power');}break;
+        case 'win':this.state='won';this.burst('confetti',p.x,p.y);this.popup('🎉 過關!',p.x,p.y-14,'#ffe45c');this.sfx('win');break;
+        case 'lose':this.state='lost';this.hitFlash=0.28;this.shakeTimer=Math.max(this.shakeTimer,0.22);this.sfx('lose');break;
       }
     }
   }
@@ -216,9 +303,31 @@ export class Game {
     if(this.state!=='playing')return;
     this.time+=dt;this.grace=Math.max(0,this.grace-dt);
     if(this.shakeTimer>0)this.shakeTimer=Math.max(0,this.shakeTimer-dt);
+    if(this.hitFlash>0)this.hitFlash=Math.max(0,this.hitFlash-dt);
+    if(this.magnetTimer>0)this.magnetTimer=Math.max(0,this.magnetTimer-dt);
+    if(this.shieldTimer>0)this.shieldTimer=Math.max(0,this.shieldTimer-dt);
+    if(this.dashTimer>0)this.dashTimer=Math.max(0,this.dashTimer-dt);
+    if(this.comboTimer>0){
+      this.comboTimer=Math.max(0,this.comboTimer-dt);
+      if(this.comboTimer===0){this.combo=0;this.fever=false;}
+    }
     if(this.player.sayTimer>0)this.player.sayTimer=Math.max(0,this.player.sayTimer-dt);
-    for(const pt of this.particles){pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.life-=dt;}
+    for(const pt of this.particles){if(pt.ay)pt.vy+=pt.ay*dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.life-=dt;}
     if(this.particles.length)this.particles=this.particles.filter(pt=>pt.life>0);
+    for(const pp of this.popups){pp.y+=pp.vy*dt;pp.life-=dt;}
+    if(this.popups.length)this.popups=this.popups.filter(pp=>pp.life>0);
+    for(const tr of this.trail)tr.life-=dt;
+    if(this.trail.length)this.trail=this.trail.filter(tr=>tr.life>0);
+    for(const sw of this.shockwaves){sw.life-=dt;sw.r=sw.maxR*(1-sw.life/sw.max);}
+    if(this.shockwaves.length)this.shockwaves=this.shockwaves.filter(sw=>sw.life>0);
+    if(this.fever||this.dashTimer>0){
+      this.trailClock+=dt;
+      if(this.trailClock>=0.045){
+        this.trailClock=0;
+        const rcols=['#ff5a7a','#ffcf4d','#4cd97b','#4eb8ff','#c17cff'];
+        this.trail.push({x:this.player.x,y:this.player.y,life:0.24,max:0.24,color:rcols[Math.floor(this.time*18)%rcols.length]});
+      }
+    }
     if(this.countdown>0){
       this.countdown=Math.max(0,this.countdown-dt);
       if(this.countdown===0){this.countdown=-1;this.emit('timeUp');if(this.state!=='playing')return;}
@@ -237,6 +346,10 @@ export class Game {
         const dx=p.x-o.x,dy=p.y-o.y,dist=Math.max(1,Math.hypot(dx,dy));
         if(o.art!=='flier'||dist<70){o.vx=o.follow*dx/dist;o.vy=o.follow*dy/dist;}
         else {o.vx=0;o.vy=0;}
+      }
+      if(this.magnetTimer>0&&(o.kind==='coin'||o.kind==='bottle'||o.kind==='flower')){
+        const dx=p.x-o.x,dy=p.y-o.y,dist=Math.hypot(dx,dy);
+        if(dist>1&&dist<98){const pull=135;o.x+=(dx/dist)*pull*dt;o.y+=(dy/dist)*pull*dt;}
       }
       if(o.art==='walker'){
         const ahead=Math.floor((o.x+Math.sign(o.vx)*8)/TILE),row=Math.floor(o.y/TILE);

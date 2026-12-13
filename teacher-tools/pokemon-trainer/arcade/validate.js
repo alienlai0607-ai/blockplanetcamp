@@ -73,6 +73,8 @@ export function validate(p){
       if('count' in d)check(int(a.count,1,8));
       if(a.op==='dragActor')check(['xy','x','y'].includes(a.axes??'xy'));
       if(a.op==='countdown')check(num(a.value,0,999));
+      if(a.op==='magnet'||a.op==='shield')check(num(a.value,1,60));
+      if(a.op==='dash')check(num(a.value,-600,600));
       if(a.op==='lifeSet')check(num(a.value,1,99));
       if('role' in d)check(knownRole(a.role)||a.op!=='createActor'&&['@first','@second'].includes(a.role));
       if(a.op==='createActor')check(a.role!=='player'&&num(a.x,0,1920)&&num(a.y,0,1280));
