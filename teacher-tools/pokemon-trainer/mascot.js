@@ -91,18 +91,18 @@ function previousSymmetricXiaobu(size=32){
  return Array.from({length:size*size},(_,i)=>oldInk[grid[Math.floor(Math.floor(i/size)/scale)][Math.floor(i%size/scale)]]);
 }
 
-const ink = {'.':null, O:'#5e220a', R:'#ff3035', D:'#c41410', H:'#ffffff',
- Y:'#ffe56b', S:'#f2b632', P:'#ffaba0', M:'#df645e'};
+const ink = {'.':null, O:'#5e220a', R:'#ff3035', D:'#c81612', H:'#ffffff',
+ Y:'#ffe66d', S:'#f2b830', P:'#ffb3a8', M:'#d85b56'};
 const sprite32 = [
-'................................','................................','..OO....................OO......',
-'.OROO......OOOOOO......OORO.....','.ORHRO...OORRRRRROO...ORHRO.....','.ORHRRO.ORRHHRHHRRRO.ORHRRO.....',
-'.ORRRRROORRRRRRRRRROORRRRRO.....','.ODRRRROORRRRRRRRRROORRRRDO.....','..ODDRRORRRYOYYOYRRRORRDDO......',
-'...OOOOOOROYOYYOYOROOOOOO.......','....OYYYYOYOYYYYOYOYYYYO........','...OHYYYYYYYYYYYYYYYYYOO...O.O..',
-'...OHYYYOHOYYYYYYOHOYYYOO.OYOYO.','...OHYYYOOOYYYYYYOOOYYYYYOYYYYO.','...OHYYYOOHYYOOYYOOHYYYYYYYYYO..',
-'...OYPPPYYYYYHYYYYYYPPPYOYYYO...','...OYPPPYYYOOOOOOYYYPPPYOYYO....','...OYYYYYYOMMMMMMOYYYYYYOYO.....',
-'...OYYYYYYOPPPPPPOYYYYYOYO......','...OYYYYYYYOOOOOOYYYYYYOYO......','...OYYOYYOOYYYYYYYYYYYYYO.......',
-'...OYYOYYYOYYYYYYYYYYYYYO.......','....OYYOYYOYYYYYYYYYYYYO........','....OYYYOOYYYYYYYYYYYYO.........',
-'.....OSYYYYYYYYYYYYYSO..........','......OSSYYYYYYYYYSSO...........','.......OOSSSSSSSSSOO............',
+'................................','................................','................................',
+'..OOO..................OOO......','.ORHRO....OOOOOOOO....ORHRO.....','ORRHHRROOORRRRRRRROOORRHHRRO....',
+'ORRRRRROORRHHRHHRRROORRRRRRO....','ODRRRRRORRRRRRRRRRRRORRRRRDO....','.ODDRRRORRRRRRRRRRRRORRRDDO.....',
+'..OODDOOORRORRRRORROOODDOO......','...OOOOOYYOOOOOOOYYOOOOO........','...OYYYYYYYYYYYYYYYYYYYYO.......',
+'..OHYYYYYYYYYYYYYYYYYYYYYO..O.O.','..OHYYYYOOYYYYYYYYOOYYYYYO.OYOYO','..OHYYYOHOYYYYYYYYOHOYYYYYOYYYYO',
+'..OHYYYOOOYYYOOYYYOOOYYYYYYYYYO.','..OYPPPYYYYYSHHSYYYYYPPPYOYYYO..','..OYPPHYYYYOOOOOOYYYYHPPYOYYO...',
+'..OYPPPYYYOMMMMMMOYYYPPPYOYO....','..OYYYYYYYOMPPPPPOYYYYYYOO......','..OYYOYYYYYOOOOOOYYYYYYYO.......',
+'..OYYYOYYYYYYYYYYYYYYYYYO.......','...OYYOOYYYYYYYYYYYYYYYO........','...OSYYYYYYYYYYYYYYYYYSO........',
+'....OSSYYYYYYYYYYYYYSSO.........','.....OOSSYYYYYYYYYSSOO..........','.......OOSSSSSSSSSOO............',
 '.........OOOOOOOOO..............','................................','................................',
 '................................','................................'
 ];
@@ -124,10 +124,21 @@ export function xiaobu(size=32){
 }
 export function simplifyXiaobuExample(project){
  const size=project.width;
- if(![32,64].includes(size)||size!==project.height||project.frames.length!==1||
+ if(![32,64].includes(size)||size!==project.height||
     !['小布（練習）','小布（範例）'].includes(project.name))return false;
  const pixels=project.frames[0];
  const matches=sample=>pixels.length===sample.length&&sample.every((color,i)=>color===pixels[i]);
+ const mostlyMatches=sample=>{
+  if(pixels.length!==sample.length)return false;
+  let same=0;for(let i=0;i<sample.length;i++)if(sample[i]===pixels[i])same++;
+  return same/sample.length>=0.85;
+ };
+ // Upgrade old ugly symmetric 小布 (including 1..4-frame magic-animated copies!) cleanly to official waving 小布
+ if(size===32&&project.frames.length>=1&&project.frames.length<=4&&mostlyMatches(previousSymmetricXiaobu(32))){
+  project.width=project.height=32;project.frames=[xiaobu()];project.activeFrame=0;
+  project.name='小布（範例）';return true;
+ }
+ if(project.frames.length!==1)return false;
  if(!matches(legacyXiaobu(size))&&!matches(previousSymmetricXiaobu(size))&&!(size===64&&matches(xiaobu(64))))return false;
  project.width=project.height=32;project.frames=[xiaobu()];project.activeFrame=0;
  project.name='小布（範例）';return true;
