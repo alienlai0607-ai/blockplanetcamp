@@ -5,7 +5,7 @@
 // 4. Classroom Pokédex Group Poster Generator (1600px wide PNG)
 
 import {COMPANION_PROTOTYPES} from './device.js?v=20261214-clean2';
-import {isOfficialXiaobu64, xiaobuView} from './mascot.js?v=20261214-xiaobu64b';
+import {isKawaiiXiaobu, xiaobuPose32} from './mascot.js?v=20261214-xiaobu32k';
 
 function getBounds(src, w, h) {
   let minX = w, minY = h, maxX = -1, maxY = -1;
@@ -84,31 +84,30 @@ export function magicAnimateFrames(basePixels, w, h, style = 'bounce') {
   const topY = Math.max(2, b.minY);
   const shadowY = Math.min(h - 2, b.bottom + 1);
   const shadowR = Math.max(3, Math.round((b.maxX - b.minX) * 0.28));
-  const isOfficial = w === 64 && h === 64 && isOfficialXiaobu64(base);
+  const isXiaobu = w === 32 && h === 32 && isKawaiiXiaobu(base, 32);
 
   if (style === 'bounce') {
-    // Crisp unwarped jump arc + shrinking shadow + takeoff dust (ZERO distortion!)
+    const happy = isXiaobu ? xiaobuPose32('happy', 32) : base;
     const f0 = base.slice();
-    const f1 = shiftInt(base, w, h, 0, -u * 2);
-    const f2 = shiftInt(base, w, h, 0, -u * 4);
-    const f3 = shiftInt(base, w, h, 0, -u * 2);
+    const f1 = shiftInt(happy, w, h, 0, -u * 2);
+    const f2 = shiftInt(happy, w, h, 0, -u * 3);
+    const f3 = shiftInt(base, w, h, 0, -u);
     drawGroundShadow(f0, w, h, b.cx, shadowY, shadowR);
     drawGroundShadow(f1, w, h, b.cx, shadowY, Math.max(2, shadowR - u));
     drawGroundShadow(f2, w, h, b.cx, shadowY, Math.max(2, shadowR - u * 2));
     drawGroundShadow(f3, w, h, b.cx, shadowY, Math.max(2, shadowR - u));
     addDust(f1, w, h, Math.max(1, b.minX + u), Math.min(h - 2, b.bottom));
     addDust(f1, w, h, Math.min(w - 2, b.maxX - u), Math.min(h - 2, b.bottom));
+    if (isXiaobu) addSparkle(f2, w, h, Math.min(w - 3, b.maxX), Math.max(2, topY), '#ffe45c', false);
     return [f0, f1, f2, f3];
   }
   if (style === 'wiggle') {
-    // Official 64x64 Xiaobu gets her REAL 360-degree 3-view turnaround (Front -> Side -> Back -> Flipped Side)!
-    if (isOfficial) {
-      const side = xiaobuView('side', 64);
-      const back = xiaobuView('back', 64);
-      const sideRight = shiftInt(side, 64, 64, 0, 0, true);
+    if (isXiaobu) {
+      const side = xiaobuPose32('side', 32);
+      const back = xiaobuPose32('back', 32);
+      const sideRight = shiftInt(side, 32, 32, 0, 0, true);
       return [base.slice(), side, back, sideRight];
     }
-    // Any kid's drawing: crisp left-right turnaround & happy step (ZERO distortion!)
     const f0 = base.slice();
     const f1 = shiftInt(base, w, h, 0, -u);
     const f2 = shiftInt(base, w, h, 0, 0, true);
@@ -116,29 +115,29 @@ export function magicAnimateFrames(basePixels, w, h, style = 'bounce') {
     return [f0, f1, f2, f3];
   }
   if (style === 'float') {
-    // Crisp gentle levitation + smooth 4-position orbiting stardust!
+    const happy = isXiaobu ? xiaobuPose32('happy', 32) : base;
     const f0 = base.slice();
-    const f1 = shiftInt(base, w, h, 0, -u * 2);
+    const f1 = shiftInt(happy, w, h, 0, -u * 2);
     const f2 = shiftInt(base, w, h, 0, -u * 3);
-    const f3 = shiftInt(base, w, h, 0, -u);
-    addSparkle(f0, w, h, Math.max(3, b.minX + u), topY + u * 2, '#7be6ff', big);
-    addSparkle(f1, w, h, Math.min(w - 4, b.maxX - u), topY + u, '#ffe45c', big);
-    addSparkle(f2, w, h, Math.min(w - 4, b.maxX - u), Math.min(h - 4, b.bottom - u * 3), '#ff9ec4', big);
-    addSparkle(f3, w, h, Math.max(3, b.minX + u), Math.min(h - 4, b.bottom - u * 3), '#b694ee', big);
+    const f3 = shiftInt(happy, w, h, 0, -u);
+    addSparkle(f0, w, h, Math.max(3, b.minX + u), topY + u * 2, '#7be6ff', false);
+    addSparkle(f1, w, h, Math.min(w - 4, b.maxX - u), topY + u, '#ffe45c', false);
+    addSparkle(f2, w, h, Math.min(w - 4, b.maxX - u), Math.min(h - 4, b.bottom - u * 3), '#ff9ec4', false);
+    addSparkle(f3, w, h, Math.max(3, b.minX + u), Math.min(h - 4, b.bottom - u * 3), '#b694ee', false);
     return [f0, f1, f2, f3];
   }
-  // 'sparkle' — Crisp hero entrance: charge -> hop -> mirror pose -> star burst (ZERO distortion!)
+  const happy = isXiaobu ? xiaobuPose32('happy', 32) : base;
   const s0 = base.slice();
-  const s1 = shiftInt(base, w, h, 0, -u * 2);
-  const s2 = shiftInt(base, w, h, 0, -u, true);
+  const s1 = shiftInt(happy, w, h, 0, -u * 2);
+  const s2 = shiftInt(happy, w, h, 0, -u, true);
   const s3 = base.slice();
-  addSparkle(s0, w, h, Math.max(3, b.minX + u), Math.min(h - 4, b.bottom - u), '#ffe45c', big);
-  addSparkle(s0, w, h, Math.min(w - 4, b.maxX - u), Math.min(h - 4, b.bottom - u), '#7be6ff', big);
-  addSparkle(s1, w, h, Math.max(3, b.minX + u), topY + u, '#ffe45c', big);
-  addSparkle(s1, w, h, Math.min(w - 4, b.maxX - u), topY + u, '#ff8fb8', big);
-  addSparkle(s2, w, h, b.cx, Math.max(2, topY), '#ffe45c', big);
-  addSparkle(s3, w, h, Math.max(3, b.minX + u), topY + u * 2, '#7be6ff', big);
-  addSparkle(s3, w, h, Math.min(w - 4, b.maxX - u), topY + u * 2, '#ffe45c', big);
+  addSparkle(s0, w, h, Math.max(3, b.minX + u), Math.min(h - 4, b.bottom - u), '#ffe45c', false);
+  addSparkle(s0, w, h, Math.min(w - 4, b.maxX - u), Math.min(h - 4, b.bottom - u), '#7be6ff', false);
+  addSparkle(s1, w, h, Math.max(3, b.minX + u), topY + u, '#ffe45c', false);
+  addSparkle(s1, w, h, Math.min(w - 4, b.maxX - u), topY + u, '#ff8fb8', false);
+  addSparkle(s2, w, h, b.cx, Math.max(2, topY), '#ffe45c', big && w >= 64);
+  addSparkle(s3, w, h, Math.max(3, b.minX + u), topY + u * 2, '#7be6ff', false);
+  addSparkle(s3, w, h, Math.min(w - 4, b.maxX - u), topY + u * 2, '#ffe45c', false);
   return [s0, s1, s2, s3];
 }
 

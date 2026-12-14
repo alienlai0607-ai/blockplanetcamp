@@ -1,10 +1,10 @@
 import {FOOD_NAMES,foodLayer,makeFoods} from './food.js?v=1';
-import {simplifyXiaobuExample,upgradeXiaobuToOfficial64} from './mascot.js?v=20261214-xiaobu64b';
+import {simplifyXiaobuExample,upgradeXiaobuExample32} from './mascot.js?v=20261214-xiaobu32k';
 import {drawTogether,TOGETHER_SCENES} from './trainer-motion.js?v=2';
 import {drawStatusPreview} from './status-preview.js?v=20261211-pokki3';
-import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, STAT_KEYS, STAT_LABELS, STAT_MIN, STAT_MAX, STAT_BUDGET, DEFAULT_STATS, validateStats, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261214-xiaobu64b';
+import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, STAT_KEYS, STAT_LABELS, STAT_MIN, STAT_MAX, STAT_BUDGET, DEFAULT_STATS, validateStats, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261214-xiaobu32k';
 import {DEVICE,SCENES,COMPANION_PROTOTYPES,encodeDevice,decodeDevice,drawDevice,drawCozyHome,drawFeedPreview,drawPosterCard,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=20261214-clean2';
-import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261214-xiaobu64b';
+import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261214-xiaobu32k';
 import {AnimationPlayer} from './playback.js?v=4';
 import {mountDevicePanel} from './usb-ui.js?v=20261211-blockpoke1';
 
@@ -17,10 +17,10 @@ let collection, storageError=false, damagedStorage=false, legacyBackup=0,example
 try {
   const saved=localStorage.getItem(STORAGE_KEY);
   if(saved) { collection=readCollection(saved);legacyBackup=JSON.parse(saved).version<3?JSON.parse(saved).version:0;
-    for(const p of collection.projects)if(simplifyXiaobuExample(p)||upgradeXiaobuToOfficial64(p))exampleBackup=saved;
+    for(const p of collection.projects)if(simplifyXiaobuExample(p)||upgradeXiaobuExample32(p))exampleBackup=saved;
   }
 } catch { storageError=true;damagedStorage=true; }
-if(!collection) { const p=makeProject('小布（範例）',64,'xiaobu'); collection={version:3,activeId:p.id,projects:[p]}; }
+if(!collection) { const p=makeProject('小布（範例）',32,'xiaobu'); collection={version:3,activeId:p.id,projects:[p]}; }
 let project=collection.projects.find(p=>p.id===collection.activeId), history=new History();
 let trainer=makeTrainer(),trainerSaved=false,trainerDamaged=false,trainerLegacyBackup=null;
 try{const saved=localStorage.getItem(TRAINER_KEY);if(saved){trainer=readTrainer(saved);trainerSaved=true;if(upgradeTrainerExample(trainer))trainerLegacyBackup=saved;}}catch{trainerDamaged=true;}
@@ -416,11 +416,11 @@ $('newProject').addEventListener('click',newDialog);$('galleryNew').addEventList
 $('mascotExample').addEventListener('click',()=>{
   if(!canAdd())return;
   finishStroke();stopPlayback();persist();
-  const p=makeProject('小布（範例）',64,'xiaobu');
+  const p=makeProject('小布（範例）',32,'xiaobu');
   collection.projects.push(p);selectProject(p);
-  toast('已加入官方 64×64 小布範例！');
+  toast('已加入 32×32 可愛小布範例！');
 });
-$('newForm').addEventListener('change',e=>{if(e.target.name==='start'&&e.target.value==='xiaobu')$('newSize').value='64';});
+$('newForm').addEventListener('change',e=>{if(e.target.name==='start'&&e.target.value==='xiaobu')$('newSize').value='32';});
 $('newForm').addEventListener('submit',e=>{
   e.preventDefault();if(!canAdd())return;
   const start=new FormData(e.target).get('start');

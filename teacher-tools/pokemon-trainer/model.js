@@ -1,5 +1,5 @@
 import {makeFoods,validateFoods} from './food.js?v=1';
-import {xiaobu} from './mascot.js?v=20261214-xiaobu64b';
+import {xiaobu} from './mascot.js?v=20261214-xiaobu32k';
 export const SIZES = [16, 32, 64];
 export const STAT_KEYS = ['hp', 'atk', 'def', 'spd'];
 export const STAT_LABELS = {hp: '體力', atk: '攻擊', def: '防禦', spd: '速度'};
