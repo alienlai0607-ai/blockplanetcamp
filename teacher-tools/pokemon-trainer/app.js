@@ -1,10 +1,10 @@
 import {FOOD_NAMES,foodLayer,makeFoods} from './food.js?v=1';
-import {simplifyXiaobuExample} from './mascot.js?v=20261213-xiaobu6';
+import {simplifyXiaobuExample} from './mascot.js?v=20261214-xiaobu9';
 import {drawTogether,TOGETHER_SCENES} from './trainer-motion.js?v=2';
 import {drawStatusPreview} from './status-preview.js?v=20261211-pokki3';
-import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261213-xiaobu6';
-import {DEVICE,SCENES,COMPANION_PROTOTYPES,encodeDevice,decodeDevice,drawDevice,drawCozyHome,drawFeedPreview,drawPosterCard,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=20261211-blockpoke1';
-import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261211-blockpoke1';
+import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, STAT_KEYS, STAT_LABELS, STAT_MIN, STAT_MAX, STAT_BUDGET, DEFAULT_STATS, validateStats, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261214-clean2';
+import {DEVICE,SCENES,COMPANION_PROTOTYPES,encodeDevice,decodeDevice,drawDevice,drawCozyHome,drawFeedPreview,drawPosterCard,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=20261214-clean2';
+import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261214-clean2';
 import {AnimationPlayer} from './playback.js?v=4';
 import {mountDevicePanel} from './usb-ui.js?v=20261211-blockpoke1';
 
@@ -256,10 +256,30 @@ function syncElementUI(){
   const base=Number(project.companionBase??133);
   const proto=COMPANION_PROTOTYPES.find(x=>x.id===base)||COMPANION_PROTOTYPES[4];
   if($('companionBase'))$('companionBase').value=String(proto.id);
-  if($('elementPreviewMeta'))$('elementPreviewMeta').textContent=`${proto.emoji} ${proto.type} · ${proto.world} · ${proto.moves}`;
+  if($('elementPreviewMeta'))$('elementPreviewMeta').textContent=proto.type;
   for(const b of all('#partnerElementBar button')){
     const on=Number(b.dataset.base)===proto.id;
     b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
+  }
+  syncStatUI();
+}
+function projectStats(){
+  try{project.stats=validateStats(project.stats);}catch{project.stats={...DEFAULT_STATS};}
+  return project.stats;
+}
+function syncStatUI(){
+  const bar=$('partnerStatBar');if(!bar)return;
+  const st=projectStats();
+  const used=STAT_KEYS.reduce((sum,k)=>sum+st[k],0);
+  const rem=STAT_BUDGET-used;
+  if($('statRemaining')){$('statRemaining').textContent=`剩餘 ${rem} / ${STAT_BUDGET}`;$('statRemaining').classList.toggle('has-points',rem>0);}
+  for(const k of STAT_KEYS){
+    const valEl=bar.querySelector(`[data-stat-val="${k}"]`);
+    const decEl=bar.querySelector(`[data-stat-dec="${k}"]`);
+    const incEl=bar.querySelector(`[data-stat-inc="${k}"]`);
+    if(valEl)valEl.textContent=String(st[k]);
+    if(decEl)decEl.disabled=st[k]<=STAT_MIN;
+    if(incEl)incEl.disabled=st[k]>=STAT_MAX||rem<=0;
   }
 }
 if($('partnerElementBar')){
@@ -269,6 +289,19 @@ if($('partnerElementBar')){
     b.textContent=proto.name;
     b.addEventListener('click',()=>{project.companionBase=proto.id;changed();refreshDevice();syncElementUI();});
     $('partnerElementBar').append(b);
+  }
+}
+if($('partnerStatBar')){
+  for(const k of STAT_KEYS){
+    const pill=document.createElement('div');pill.className='stat-pill';
+    const lbl=document.createElement('span');lbl.className='stat-name';lbl.textContent=STAT_LABELS[k];
+    const dec=document.createElement('button');dec.type='button';dec.className='stat-step';dec.dataset.statDec=k;dec.textContent='−';dec.setAttribute('aria-label',`減少${STAT_LABELS[k]}`);
+    const val=document.createElement('strong');val.className='stat-num';val.dataset.statVal=k;val.textContent='3';
+    const inc=document.createElement('button');inc.type='button';inc.className='stat-step';inc.dataset.statInc=k;inc.textContent='＋';inc.setAttribute('aria-label',`增加${STAT_LABELS[k]}`);
+    dec.addEventListener('click',()=>{const st=projectStats();if(st[k]>STAT_MIN){st[k]--;changed();syncStatUI();}});
+    inc.addEventListener('click',()=>{const st=projectStats();const used=STAT_KEYS.reduce((s,key)=>s+st[key],0);if(st[k]<STAT_MAX&&used<STAT_BUDGET){st[k]++;changed();syncStatUI();}});
+    pill.append(lbl,dec,val,inc);
+    $('partnerStatBar').append(pill);
   }
 }
 function syncPlayButtons() {

@@ -4,88 +4,123 @@
 // 3. Original Game Cartridge Cover Sticker Generator (900x1050 PNG)
 // 4. Classroom Pokédex Group Poster Generator (1600px wide PNG)
 
-import {COMPANION_PROTOTYPES} from './device.js?v=20261211-blockpoke1';
+import {COMPANION_PROTOTYPES} from './device.js?v=20261214-clean2';
 
-function shiftGrid(src, w, h, dx = 0, dy = 0, flipX = false) {
-  const out = Array(w * h).fill(null);
+function getBounds(src, w, h) {
+  let minX = w, minY = h, maxX = -1, maxY = -1;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const c = src[y * w + x];
-      if (!c) continue;
-      const nx = (flipX ? (w - 1 - x) : x) + dx;
-      const ny = y + dy;
-      if (nx >= 0 && nx < w && ny >= 0 && ny < h) out[ny * w + nx] = c;
+      if (src[y * w + x]) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  return {minX, minY, maxX, maxY, cx: (minX + maxX) / 2, bottom: maxY, height: Math.max(1, maxY - minY + 1)};
+}
+
+function transformGrid(src, w, h, {sx = 1, sy = 1, dx = 0, dy = 0, shearX = 0, flipX = false} = {}) {
+  const b = getBounds(src, w, h);
+  if (!b) return Array(w * h).fill(null);
+  const out = Array(w * h).fill(null);
+  const pivotX = b.cx;
+  const pivotY = b.bottom;
+  // Auto-clamp vertical lift so stretched/jumping sprites never crop their top off the canvas!
+  const projTop = pivotY + dy - (b.bottom - b.minY) * sy;
+  if (projTop < 0) dy += Math.ceil(-projTop);
+  const projBot = pivotY + dy;
+  if (projBot > h - 1) dy -= Math.ceil(projBot - (h - 1));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const ly = (y - dy - pivotY) / sy;
+      const heightRatio = Math.max(0, Math.min(1.2, -ly / b.height));
+      const unShearedX = (x - dx - pivotX) - shearX * heightRatio;
+      const lx = unShearedX / sx;
+      const srcX = Math.round(pivotX + (flipX ? -lx : lx));
+      const srcY = Math.round(pivotY + ly);
+      if (srcX >= 0 && srcX < w && srcY >= 0 && srcY < h) {
+        const col = src[srcY * w + srcX];
+        if (col) out[y * w + x] = col;
+      }
     }
   }
   return out;
 }
 
-function squashGrid(src, w, h) {
-  // Subtle joyful squash down by 1-2 rows toward bottom bounding box
-  let bottom = 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (src[y * w + x]) bottom = Math.max(bottom, y);
-  const out = Array(w * h).fill(null);
-  const shift = Math.max(1, Math.round(h / 24));
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const c = src[y * w + x];
-      if (!c) continue;
-      const dy = y < bottom - 2 ? shift : 0;
-      const ny = Math.min(h - 1, y + dy);
-      out[ny * w + x] = c;
-    }
-  }
-  return out;
-}
-
-function addSparkle(grid, w, h, cx, cy, col = '#ffe45c') {
-  const pts = [[cx, cy], [cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
+function addSparkle(grid, w, h, cx, cy, col = '#ffe45c', big = false) {
+  const pts = big
+    ? [[cx, cy], [cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1], [cx - 2, cy], [cx + 2, cy], [cx, cy - 2], [cx, cy + 2]]
+    : [[cx, cy], [cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
   for (const [x, y] of pts) {
     if (x >= 0 && x < w && y >= 0 && y < h && !grid[y * w + x]) grid[y * w + x] = col;
   }
 }
 
+function addDust(grid, w, h, x, y, col = '#e6dec8') {
+  for (const [ox, oy] of [[0, 0], [1, 0], [0, -1]]) {
+    const nx = x + ox, ny = y + oy;
+    if (nx >= 0 && nx < w && ny >= 0 && ny < h && !grid[ny * w + nx]) grid[ny * w + nx] = col;
+  }
+}
+
 export function magicAnimateFrames(basePixels, w, h, style = 'bounce') {
   const base = basePixels.slice();
-  if (!base.some(Boolean)) return null;
-  const step = Math.max(1, Math.round(w / 16));
+  const b = getBounds(base, w, h);
+  if (!b) return null;
+  const u = Math.max(1, Math.round(w / 16));
+  const topY = Math.max(2, b.minY - u);
+  const footY = Math.min(h - 2, b.bottom);
+
   if (style === 'bounce') {
-    return [
-      base.slice(),
-      squashGrid(base, w, h),
-      shiftGrid(base, w, h, 0, -step * 2),
-      shiftGrid(base, w, h, 0, -step)
-    ];
-  }
-  if (style === 'wiggle') {
-    return [
-      base.slice(),
-      shiftGrid(base, w, h, -step, -Math.max(1, Math.floor(step / 2))),
-      base.slice(),
-      shiftGrid(base, w, h, step, -Math.max(1, Math.floor(step / 2)))
-    ];
-  }
-  if (style === 'float') {
+    // True Disney squash-and-stretch jump cycle!
     const f0 = base.slice();
-    const f1 = shiftGrid(base, w, h, 0, -step);
-    const f2 = shiftGrid(base, w, h, 0, -step * 2);
-    const f3 = shiftGrid(base, w, h, 0, -step);
-    addSparkle(f0, w, h, Math.max(2, Math.floor(w * 0.16)), Math.max(2, Math.floor(h * 0.22)), '#ffe45c');
-    addSparkle(f1, w, h, Math.min(w - 3, Math.floor(w * 0.84)), Math.max(2, Math.floor(h * 0.18)), '#7be6ff');
-    addSparkle(f2, w, h, Math.max(2, Math.floor(w * 0.2)), Math.max(2, Math.floor(h * 0.14)), '#fff49c');
-    addSparkle(f3, w, h, Math.min(w - 3, Math.floor(w * 0.82)), Math.max(2, Math.floor(h * 0.3)), '#ff9ec4');
+    const f1 = transformGrid(base, w, h, {sx: 1.16, sy: 0.82, dy: 0});
+    const f2 = transformGrid(base, w, h, {sx: 0.88, sy: 1.14, dy: -u * 2.4});
+    const f3 = transformGrid(base, w, h, {sx: 1.04, sy: 0.96, dy: -u * 1.1, shearX: u * 0.7});
+    addDust(f2, w, h, Math.max(1, b.minX), footY);
+    addDust(f2, w, h, Math.min(w - 2, b.maxX - 1), footY);
+    addSparkle(f2, w, h, Math.min(w - 3, Math.round(b.maxX + u)), topY, '#ffe45c');
     return [f0, f1, f2, f3];
   }
-  // 'sparkle' (shining entrance!)
-  const s0 = base.slice();
-  const s1 = shiftGrid(base, w, h, 0, -step);
-  const s2 = base.slice();
-  const s3 = shiftGrid(base, w, h, 0, -step);
-  addSparkle(s0, w, h, Math.floor(w * 0.15), Math.floor(h * 0.2), '#ffe45c');
-  addSparkle(s1, w, h, Math.floor(w * 0.85), Math.floor(h * 0.2), '#ffe45c');
-  addSparkle(s1, w, h, Math.floor(w * 0.18), Math.floor(h * 0.78), '#7be6ff');
-  addSparkle(s2, w, h, Math.floor(w * 0.82), Math.floor(h * 0.76), '#ff8fb8');
-  addSparkle(s3, w, h, Math.floor(w * 0.5), Math.max(2, Math.floor(h * 0.1)), '#ffe45c');
+  if (style === 'wiggle') {
+    // Expressive tilt-sway + happy mirror dance!
+    const f0 = transformGrid(base, w, h, {sx: 1.03, sy: 0.96, shearX: -u * 1.6, dy: 0});
+    const f1 = transformGrid(base, w, h, {sx: 0.95, sy: 1.07, dy: -u * 1.2});
+    const f2 = transformGrid(base, w, h, {sx: 1.03, sy: 0.96, shearX: u * 1.6, dy: 0});
+    const f3 = transformGrid(base, w, h, {sx: 0.96, sy: 1.06, dy: -u * 1.1, flipX: true});
+    addSparkle(f1, w, h, Math.max(2, b.minX - 1), topY, '#ff98b8');
+    addSparkle(f3, w, h, Math.min(w - 3, b.maxX + 1), topY, '#ffe45c');
+    return [f0, f1, f2, f3];
+  }
+  if (style === 'float') {
+    // Magical levitation + breathing stretch + orbiting stardust!
+    const f0 = transformGrid(base, w, h, {sx: 1.02, sy: 0.98, dy: -u * 0.6});
+    const f1 = transformGrid(base, w, h, {sx: 0.96, sy: 1.05, dy: -u * 2.0, shearX: -u * 0.8});
+    const f2 = transformGrid(base, w, h, {sx: 0.95, sy: 1.06, dy: -u * 2.6, shearX: u * 0.8});
+    const f3 = transformGrid(base, w, h, {sx: 1.02, sy: 0.98, dy: -u * 1.3});
+    addSparkle(f0, w, h, Math.max(2, b.minX - u), Math.round(b.minY + b.height * 0.3), '#7be6ff');
+    addSparkle(f1, w, h, Math.min(w - 3, b.maxX + u), topY, '#ffe45c', w >= 32);
+    addSparkle(f1, w, h, Math.max(2, Math.round(b.cx - b.height * 0.3)), footY, '#b694ee');
+    addSparkle(f2, w, h, Math.max(2, b.minX), topY, '#fff39c', w >= 32);
+    addSparkle(f2, w, h, Math.min(w - 3, b.maxX + u), Math.round(b.minY + b.height * 0.6), '#7be6ff');
+    addSparkle(f3, w, h, Math.round(b.cx), footY, '#ff9ec4');
+    return [f0, f1, f2, f3];
+  }
+  // 'sparkle' — Heroic Battle Entrance: charge crouch -> leaping tilt -> confident flip pose -> proud finish!
+  const s0 = transformGrid(base, w, h, {sx: 1.15, sy: 0.84, dy: 0});
+  const s1 = transformGrid(base, w, h, {sx: 0.9, sy: 1.12, dy: -u * 2.2, shearX: u * 1.5});
+  const s2 = transformGrid(base, w, h, {sx: 1.06, sy: 0.95, dy: -u * 0.8, flipX: true, shearX: -u * 0.9});
+  const s3 = transformGrid(base, w, h, {sx: 0.96, sy: 1.06, dy: -u * 0.5});
+  addSparkle(s0, w, h, Math.max(2, b.minX), footY - u, '#ffe45c');
+  addSparkle(s0, w, h, Math.min(w - 3, b.maxX), footY - u, '#7be6ff');
+  addSparkle(s1, w, h, Math.max(2, b.minX), topY, '#ffe45c', w >= 32);
+  addSparkle(s1, w, h, Math.min(w - 3, b.maxX + u), Math.round(b.minY + b.height * 0.5), '#ff8fb8');
+  addSparkle(s2, w, h, Math.min(w - 3, b.maxX), topY, '#7be6ff', w >= 32);
+  addSparkle(s2, w, h, Math.max(2, b.minX), Math.round(b.minY + b.height * 0.7), '#ffe45c');
+  addSparkle(s3, w, h, Math.round(b.cx), topY, '#ffe45c', w >= 32);
   return [s0, s1, s2, s3];
 }
 

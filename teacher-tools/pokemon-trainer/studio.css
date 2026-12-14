@@ -218,10 +218,28 @@ select {
 .element-bar { display: flex; gap: 5px; overflow-x: auto; flex: 1; padding: 1px 0; }
 .el-chip {
   flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-  border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  border-radius: 8px; padding: 3px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .el-chip:hover { color: var(--ink); border-color: var(--border-strong); }
 .el-chip.active { background: var(--el-bg); border-color: var(--el-col); color: var(--el-col); }
+
+.stat-row { display: flex; align-items: center; gap: 10px; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.stat-bar { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.stat-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 2px 5px 2px 8px; font-size: 11px;
+}
+.stat-name { font-weight: 700; color: var(--muted); margin-right: 2px; }
+.stat-step {
+  width: 20px; height: 20px; border: 1px solid var(--border); border-radius: 5px;
+  background: var(--surface-alt); color: var(--ink); font-size: 12px; font-weight: 800;
+  line-height: 1; padding: 0; display: inline-grid; place-items: center; cursor: pointer;
+}
+.stat-step:not(:disabled):hover { background: var(--border); }
+.stat-num { min-width: 14px; text-align: center; font: 800 12px/1 var(--pixel); color: var(--ink); }
+.stat-budget { font: 700 11px/1.2 var(--pixel); color: var(--muted); white-space: nowrap; }
+.stat-budget.has-points { color: var(--green-edge); }
 
 .together-controls { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--muted); }
 #foodPanel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; color: var(--muted); }

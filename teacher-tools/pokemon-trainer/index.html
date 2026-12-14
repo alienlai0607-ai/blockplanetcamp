@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f2e4"><meta name="description" content="一格一格畫出想像，打造你的專屬 BlockPoke 1.75G 寶可夢夥伴、世界、點心、8-Bit 神曲與 Scratch 原創小遊戲！">
   <title>我的寶可夢創作工坊 · BlockPoke 1.75G · 布拉克星球</title><link rel="icon" type="image/png" sizes="64x64" href="./assets/tab-planet.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=orbit1"><link rel="stylesheet" href="./style.css?v=20261116-custom-food1">
-  <link rel="stylesheet" href="./studio.css?v=20261214-clean1">
+  <link rel="stylesheet" href="./studio.css?v=20261214-clean2">
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -91,11 +91,16 @@
      <div class="drawing-column">
       <p class="drawing-mode-hint" id="drawingModeHint" hidden></p>
 
-      <section id="partnerElementPanel" class="element-panel" aria-label="屬性原型">
+      <section id="partnerElementPanel" class="element-panel" aria-label="原創屬性與基礎能力">
        <div class="element-row">
         <span class="element-label">屬性</span>
-        <div id="partnerElementBar" class="element-bar" role="group" aria-label="選擇屬性原型"></div>
+        <div id="partnerElementBar" class="element-bar" role="group" aria-label="選擇原創屬性"></div>
         <span id="elementPreviewMeta" class="element-meta" hidden></span>
+       </div>
+       <div class="stat-row">
+        <span class="element-label">能力</span>
+        <div id="partnerStatBar" class="stat-bar" role="group" aria-label="基礎能力配點（總計上限 12 點）"></div>
+        <span id="statRemaining" class="stat-budget">剩餘 0 / 12</span>
        </div>
       </section>
 
@@ -249,8 +254,8 @@
     <h3 id="usbTitle" class="panel-subhead">USB 同步至 BlockPoke 1.75G</h3>
     <div class="hub-send-grid">
      <div>
-      <label class="field-label" for="companionBase">夥伴能力原型</label>
-      <select class="field-input" id="companionBase"><option value="1">妙蛙種子 · 草／毒</option><option value="4">小火龍 · 火</option><option value="7">傑尼龜 · 水</option><option value="25">皮卡丘 · 電</option><option value="133" selected>伊布 · 一般</option><option value="147">迷你龍 · 龍</option></select>
+      <label class="field-label" for="companionBase">夥伴屬性</label>
+      <select class="field-input" id="companionBase"><option value="1">草屬性</option><option value="4">火屬性</option><option value="7">水屬性</option><option value="25">電屬性</option><option value="133" selected>一般屬性</option><option value="147">龍屬性</option></select>
      </div>
      <div>
       <label class="field-label" for="homeBgMode">首頁背景顯示</label>
@@ -378,6 +383,6 @@
  </div>
 </dialog>
 <noscript><div class="noscript">請開啟瀏覽器的 JavaScript。</div></noscript>
-<script type="module" src="./app.js?v=20261214-clean1"></script>
+<script type="module" src="./app.js?v=20261214-clean2"></script>
 <script type="module" src="./studio.js?v=20261214-clean1"></script>
 </body></html>

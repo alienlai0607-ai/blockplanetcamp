@@ -7,12 +7,12 @@ export const DEVICE={id:1,name:'BlockPoke 1.75G',width:466,height:466,maxBytes:6
 export const HEADER_BYTES=144;
 export const FALLBACK={morning:'#f3c3a4',day:'#83b5df',night:'#263449'};
 export const COMPANION_PROTOTYPES=[
-  {id:1,name:'妙蛙種子',type:'草 / 毒',emoji:'🌱',color:'#3fa362',bg:'#e6faed',world:'翠綠微風森林',moves:'藤鞭 · 飛葉快刀'},
-  {id:4,name:'小火龍',type:'火',emoji:'🔥',color:'#e85b35',bg:'#fff0ea',world:'熾熱火山熔岩',moves:'火花 · 噴射火焰'},
-  {id:7,name:'傑尼龜',type:'水',emoji:'💧',color:'#2e89d6',bg:'#eaf6ff',world:'夢幻珊瑚海底',moves:'水槍 · 泡沫光線'},
-  {id:25,name:'皮卡丘',type:'電',emoji:'⚡',color:'#d69a00',bg:'#fff9de',world:'雷光高原基地',moves:'電擊 · 十萬伏特'},
-  {id:133,name:'伊布',type:'一般',emoji:'⭐',color:'#9a6a38',bg:'#fcf4ea',world:'星願小屋草地',moves:'衝撞 · 電光一閃'},
-  {id:147,name:'迷你龍',type:'龍',emoji:'🐉',color:'#6d55c7',bg:'#f3efff',world:'極光星隕秘境',moves:'龍之怒 · 龍捲風'}
+  {id:1,name:'草',type:'草屬性',emoji:'🌱',color:'#2f9653',bg:'#e8f8ee',world:'翠綠微風森林',moves:'藤鞭 · 飛葉快刀'},
+  {id:4,name:'火',type:'火屬性',emoji:'🔥',color:'#d94f2b',bg:'#fff0eb',world:'熾熱火山熔岩',moves:'火花 · 噴射火焰'},
+  {id:7,name:'水',type:'水屬性',emoji:'💧',color:'#247bc4',bg:'#ebf5ff',world:'夢幻珊瑚海底',moves:'水槍 · 泡沫光線'},
+  {id:25,name:'電',type:'電屬性',emoji:'⚡',color:'#b88400',bg:'#fef7dc',world:'雷光高原基地',moves:'電擊 · 十萬伏特'},
+  {id:133,name:'一般',type:'一般屬性',emoji:'⭐',color:'#7c5c3e',bg:'#f7f1e8',world:'星願小屋草地',moves:'衝撞 · 電光一閃'},
+  {id:147,name:'龍',type:'龍屬性',emoji:'🐉',color:'#6449b8',bg:'#f2eeff',world:'極光星隕秘境',moves:'龍之怒 · 龍捲風'}
 ];
 export const SCENES={
   exploration:{name:'IMU 計步探索',ground:306,limit:168,regions:[[142,16,182,30],[108,82,250,34],[98,364,270,54]]},
@@ -364,9 +364,10 @@ export function drawPosterCard(project,trainer,companionBase=133,bgMode='window'
   c.fillStyle='#1d3b5c';c.font='900 44px "PingFang TC",sans-serif';c.textAlign='left';
   c.fillText(project.name||'小布',110,852,680);
   c.fillStyle='#4e6f8c';c.font='bold 24px "PingFang TC",sans-serif';
-  c.fillText(`訓練家：${trainer?.name||'小小訓練家'}　｜　屬性原型：${proto.name}（${proto.type}）`,110,900,680);
+  c.fillText(`訓練家：${trainer?.name||'小小訓練家'}　｜　原創屬性：${proto.type}`,110,900,680);
+  const st=project.stats||{hp:3,atk:3,def:3,spd:3};
   c.fillStyle=proto.color;c.font='bold 22px "PingFang TC",sans-serif';
-  c.fillText(`專屬世界：${proto.world}　｜　招牌絕招：${proto.moves}`,110,942,680);
+  c.fillText(`基礎能力（總計 ${st.hp+st.atk+st.def+st.spd}/12）：體力 ${st.hp} · 攻擊 ${st.atk} · 防禦 ${st.def} · 速度 ${st.spd}`,110,942,680);
 
   // 4 Custom Foods strip
   c.fillStyle='#1d3b5c';c.font='bold 22px "PingFang TC",sans-serif';c.textAlign='left';

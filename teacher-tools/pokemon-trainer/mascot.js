@@ -91,9 +91,9 @@ function previousSymmetricXiaobu(size=32){
  return Array.from({length:size*size},(_,i)=>oldInk[grid[Math.floor(Math.floor(i/size)/scale)][Math.floor(i%size/scale)]]);
 }
 
-const ink = {'.':null, O:'#5e220a', R:'#ff3035', D:'#c81612', H:'#ffffff',
+const prevV6Ink = {'.':null, O:'#5e220a', R:'#ff3035', D:'#c81612', H:'#ffffff',
  Y:'#ffe66d', S:'#f2b830', P:'#ffb3a8', M:'#d85b56'};
-const sprite32 = [
+const prevV6Sprite32 = [
 '................................','................................','................................',
 '..OOO..................OOO......','.ORHRO....OOOOOOOO....ORHRO.....','ORRHHRROOORRRRRRRROOORRHHRRO....',
 'ORRRRRROORRHHRHHRRROORRRRRRO....','ODRRRRRORRRRRRRRRRRRORRRRRDO....','.ODDRRRORRRRRRRRRRRRORRRDDO.....',
@@ -104,6 +104,25 @@ const sprite32 = [
 '..OYYYOYYYYYYYYYYYYYYYYYO.......','...OYYOOYYYYYYYYYYYYYYYO........','...OSYYYYYYYYYYYYYYYYYSO........',
 '....OSSYYYYYYYYYYYYYSSO.........','.....OOSSYYYYYYYYYSSOO..........','.......OOSSSSSSSSSOO............',
 '.........OOOOOOOOO..............','................................','................................',
+'................................','................................'
+];
+function previousV6Xiaobu(){
+ return Array.from({length:1024},(_,i)=>prevV6Ink[prevV6Sprite32[Math.floor(i/32)][i%32]]);
+}
+
+const ink = {'.':null, O:'#5e220a', R:'#ff3035', D:'#cc1612', H:'#ffffff',
+ Y:'#ffe86e', S:'#f3bd3a', P:'#ffaeb0', M:'#e05c58'};
+const sprite32 = [
+'................................','................................','................................',
+'..OOOO................OOOO......','.ORHRRO...OOOOOOOO...ORHRRO.....','ORRHHRRO.ORRRRRRRRO.ORRHHRRO....',
+'ORRRRRROORRHHRHHRRROORRRRRRO....','ODRRRRROORRRRRRRRRROORRRRRDO....','.ODDRRROORRRRRRRRRROORRRDDO.....',
+'..OOOOOORRRRORRORRRROOOOOO......','...OYYYYOOOOYOYYOOOOYYYYO.......','..OHYYYYYYYYYYYYYYYYYYYYYO......',
+'..OHYYYYYYYYYYYYYYYYYYYYYO..OO..','..OHYYYYOOHYYYYYYOOHYYYYYO.OYO..','..OHYYYYOOOYYYYYYOOOYYYYYYOYYO..',
+'..OHYYYYOOOYYYYYYOOOYYYYYYYYO...','..OYPPPYYYYYSHHSYYYYYPPPYOYYO...','..OYPPHYYYYOOOOOOYYYYHPPYOYO....',
+'..OYPPPYYYOMMMMMMOYYYPPPYOO.....','..OYYYYYYYYOPPPPOYYYYYYYYO......','..OYYYYYYYYYOOOOYYYYYYYYYO......',
+'..OYYYYYYYYYYYYYYYYYYYYYYO......','...OYYYYYYYYYYYYYYYYYYYYO.......','...OSYYYYYYYYYYYYYYYYYYSO.......',
+'....OSSYYYYYYYYYYYYYYSSO........','.....OOSSYYYYYYYYYYSSOO.........','.......OOSSSSSSSSSSOO...........',
+'.........OOOOOOOOOO.............','................................','................................',
 '................................','................................'
 ];
 const sprite16 = [
@@ -133,8 +152,8 @@ export function simplifyXiaobuExample(project){
   let same=0;for(let i=0;i<sample.length;i++)if(sample[i]===pixels[i])same++;
   return same/sample.length>=0.85;
  };
- // Upgrade old ugly symmetric 小布 (including 1..4-frame magic-animated copies!) cleanly to official waving 小布
- if(size===32&&project.frames.length>=1&&project.frames.length<=4&&mostlyMatches(previousSymmetricXiaobu(32))){
+ // Upgrade older cached 小布 examples (including 1..4-frame magic-animated copies) to the polished v9 sprite
+ if(size===32&&project.frames.length>=1&&project.frames.length<=4&&(mostlyMatches(previousSymmetricXiaobu(32))||mostlyMatches(previousV6Xiaobu()))){
   project.width=project.height=32;project.frames=[xiaobu()];project.activeFrame=0;
   project.name='小布（範例）';return true;
  }

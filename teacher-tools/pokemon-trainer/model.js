@@ -1,6 +1,26 @@
 import {makeFoods,validateFoods} from './food.js?v=1';
-import {xiaobu} from './mascot.js?v=20261213-xiaobu6';
+import {xiaobu} from './mascot.js?v=20261214-xiaobu9';
 export const SIZES = [16, 32, 64];
+export const STAT_KEYS = ['hp', 'atk', 'def', 'spd'];
+export const STAT_LABELS = {hp: '體力', atk: '攻擊', def: '防禦', spd: '速度'};
+export const STAT_MIN = 1;
+export const STAT_MAX = 5;
+export const STAT_BUDGET = 12;
+export const DEFAULT_STATS = Object.freeze({hp: 3, atk: 3, def: 3, spd: 3});
+export function validateStats(raw) {
+  if (raw === undefined || raw === null) return {...DEFAULT_STATS};
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw new Error('基礎能力格式不正確。');
+  const out = {};
+  let total = 0;
+  for (const k of STAT_KEYS) {
+    const v = raw[k];
+    if (!Number.isInteger(v) || v < STAT_MIN || v > STAT_MAX) throw new Error(`基礎能力每項須為 ${STAT_MIN}～${STAT_MAX}。`);
+    out[k] = v;
+    total += v;
+  }
+  if (total > STAT_BUDGET) throw new Error(`基礎能力總點數不可超過 ${STAT_BUDGET} 點。`);
+  return out;
+}
 export const PALETTE = ['#214d40','#ffffff','#fff1c9','#c7d7e5','#ff8fbc','#f24c64','#ff9a45','#ffda4b','#a9dc66','#48bd8d','#258b91','#69d9dc','#58b5f2','#6975d8','#b694ee','#a87955'];
 export const STORAGE_KEY = 'teampoke.trainer.v1';
 export const MAX_PROJECTS = 40;
@@ -55,7 +75,7 @@ export function validColor(value) { return value === null || (typeof value === '
 export function makeProject(name = '未命名夥伴', size = 32, sample = false) {
   if (!SIZES.includes(size)) throw new Error('畫布大小不支援');
   const now = new Date().toISOString();
-  return withFrames({foods:makeFoods(),companionBase:133,id: crypto.randomUUID(), name: nameOf(name), width:size, height:size, frames:[sample==='xiaobu' ? xiaobu(size) : sample ? sprout(size) : Array(size*size).fill(null)], activeFrame:0, fps:DEFAULT_FPS, backgroundSize:BACKGROUND_SIZE, backgrounds:makeBackgrounds(), createdAt:now, updatedAt:now});
+  return withFrames({foods:makeFoods(),companionBase:133,stats:{...DEFAULT_STATS},id: crypto.randomUUID(), name: nameOf(name), width:size, height:size, frames:[sample==='xiaobu' ? xiaobu(size) : sample ? sprout(size) : Array(size*size).fill(null)], activeFrame:0, fps:DEFAULT_FPS, backgroundSize:BACKGROUND_SIZE, backgrounds:makeBackgrounds(), createdAt:now, updatedAt:now});
 }
 export function validateSprite(raw) {
   if (!raw || raw.format !== 'teampoke-sprite' || ![1,2,3].includes(raw.version)) throw new Error('這不是支援的作品檔，請選擇從本工具儲存的 JSON 檔。');
@@ -70,11 +90,12 @@ export function validateSprite(raw) {
     if(raw.backgroundSize!==BACKGROUND_SIZE || !raw.backgrounds || !TIMES.every(time=>Array.isArray(raw.backgrounds[time]) && raw.backgrounds[time].length===BACKGROUND_SIZE**2 && raw.backgrounds[time].every(validColor)))throw new Error('早晨、白天或夜晚的背景資料不完整。');
     backgrounds=Object.fromEntries(TIMES.map(time=>[time,raw.backgrounds[time].map(c=>c?.toLowerCase()??null)]));
   }
-  const companionBase=raw.companionBase??133;if(!Number.isInteger(companionBase)||companionBase<1||companionBase>151)throw Error("夥伴原型不正確。");
-  return {foods:validateFoods(raw.foods),companionBase,name:nameOf(raw.name), width:raw.width, height:raw.height, frames:frames.map(px=>px.map(c=>c?.toLowerCase()??null)), activeFrame:0, fps, backgroundSize:BACKGROUND_SIZE, backgrounds};
+  const companionBase=raw.companionBase??133;if(!Number.isInteger(companionBase)||companionBase<1||companionBase>151)throw Error("夥伴屬性不正確。");
+  const stats=validateStats(raw.stats);
+  return {foods:validateFoods(raw.foods),companionBase,stats,name:nameOf(raw.name), width:raw.width, height:raw.height, frames:frames.map(px=>px.map(c=>c?.toLowerCase()??null)), activeFrame:0, fps, backgroundSize:BACKGROUND_SIZE, backgrounds};
 }
 export function serialize(project) {
-  return JSON.stringify({format:'teampoke-sprite',version:3,foods:project.foods,companionBase:project.companionBase??133,name:nameOf(project.name),width:project.width,height:project.height,frames:project.frames,fps:project.fps,backgroundSize:BACKGROUND_SIZE,backgrounds:project.backgrounds});
+  return JSON.stringify({format:'teampoke-sprite',version:3,foods:project.foods,companionBase:project.companionBase??133,stats:validateStats(project.stats),name:nameOf(project.name),width:project.width,height:project.height,frames:project.frames,fps:project.fps,backgroundSize:BACKGROUND_SIZE,backgrounds:project.backgrounds});
 }
 export function importSprite(text) {
   if (text.length > 524288) throw new Error('作品檔太大，請選擇小於 512 KB 的檔案。');

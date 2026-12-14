@@ -45,3 +45,13 @@ test('original sample scales cleanly at all supported sizes and Unicode names ar
   for(const size of [16,32,64]){const px=sprout(size);assert.equal(px.length,size*size);assert(px.some(Boolean));assert(px.some(v=>v===null));}
   assert.equal([...nameOf('龍'.repeat(100))].length,24);
 });
+test('starter stats enforce fair 12-point budget and survive save/import',()=>{
+  const p=makeProject('星光龍',32);
+  p.stats={hp:2,atk:5,def:1,spd:4};
+  const q=importSprite(serialize(p));
+  assert.deepEqual(q.stats,{hp:2,atk:5,def:1,spd:4});
+  const raw=JSON.parse(serialize(p));
+  assert.throws(()=>importSprite(JSON.stringify({...raw,stats:{hp:5,atk:5,def:5,spd:5}})));
+  assert.throws(()=>importSprite(JSON.stringify({...raw,stats:{hp:0,atk:5,def:3,spd:4}})));
+  assert.throws(()=>importSprite(JSON.stringify({...raw,stats:{hp:1,atk:6,def:2,spd:3}})));
+});
