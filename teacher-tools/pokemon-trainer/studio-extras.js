@@ -5,6 +5,7 @@
 // 4. Classroom Pokédex Group Poster Generator (1600px wide PNG)
 
 import {COMPANION_PROTOTYPES} from './device.js?v=20261214-clean2';
+import {isOfficialXiaobu64, xiaobuView} from './mascot.js?v=20261214-xiaobu64';
 
 function getBounds(src, w, h) {
   let minX = w, minY = h, maxX = -1, maxY = -1;
@@ -19,35 +20,43 @@ function getBounds(src, w, h) {
     }
   }
   if (maxX < 0) return null;
-  return {minX, minY, maxX, maxY, cx: (minX + maxX) / 2, bottom: maxY, height: Math.max(1, maxY - minY + 1)};
+  return {minX, minY, maxX, maxY, cx: Math.round((minX + maxX) / 2), bottom: maxY, height: Math.max(1, maxY - minY + 1)};
 }
 
-function transformGrid(src, w, h, {sx = 1, sy = 1, dx = 0, dy = 0, shearX = 0, flipX = false} = {}) {
+// Pure integer-pixel shift & mirror — ZERO warping, ZERO melting, 100% crisp pixel fidelity!
+function shiftInt(src, w, h, dx = 0, dy = 0, flipX = false) {
   const b = getBounds(src, w, h);
   if (!b) return Array(w * h).fill(null);
+  // Auto-clamp so the character NEVER gets cropped off any canvas edge
+  if (b.minY + dy < 0) dy = -b.minY;
+  if (b.maxY + dy >= h) dy = h - 1 - b.maxY;
+  if (!flipX) {
+    if (b.minX + dx < 0) dx = -b.minX;
+    if (b.maxX + dx >= w) dx = w - 1 - b.maxX;
+  }
   const out = Array(w * h).fill(null);
-  const pivotX = b.cx;
-  const pivotY = b.bottom;
-  // Auto-clamp vertical lift so stretched/jumping sprites never crop their top off the canvas!
-  const projTop = pivotY + dy - (b.bottom - b.minY) * sy;
-  if (projTop < 0) dy += Math.ceil(-projTop);
-  const projBot = pivotY + dy;
-  if (projBot > h - 1) dy -= Math.ceil(projBot - (h - 1));
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const ly = (y - dy - pivotY) / sy;
-      const heightRatio = Math.max(0, Math.min(1.2, -ly / b.height));
-      const unShearedX = (x - dx - pivotX) - shearX * heightRatio;
-      const lx = unShearedX / sx;
-      const srcX = Math.round(pivotX + (flipX ? -lx : lx));
-      const srcY = Math.round(pivotY + ly);
-      if (srcX >= 0 && srcX < w && srcY >= 0 && srcY < h) {
-        const col = src[srcY * w + srcX];
-        if (col) out[y * w + x] = col;
-      }
+      const c = src[y * w + x];
+      if (!c) continue;
+      const nx = (flipX ? (w - 1 - x) : x) + dx;
+      const ny = y + dy;
+      if (nx >= 0 && nx < w && ny >= 0 && ny < h) out[ny * w + nx] = c;
     }
   }
   return out;
+}
+
+function drawGroundShadow(grid, w, h, cx, y, rx, col = '#c8bfb0') {
+  if (y < 0 || y >= h) return;
+  for (let x = cx - rx; x <= cx + rx; x++) {
+    if (x >= 0 && x < w && !grid[y * w + x]) grid[y * w + x] = col;
+  }
+  if (y + 1 < h && rx >= 3) {
+    for (let x = cx - rx + 2; x <= cx + rx - 2; x++) {
+      if (x >= 0 && x < w && !grid[(y + 1) * w + x]) grid[(y + 1) * w + x] = col;
+    }
+  }
 }
 
 function addSparkle(grid, w, h, cx, cy, col = '#ffe45c', big = false) {
@@ -59,7 +68,7 @@ function addSparkle(grid, w, h, cx, cy, col = '#ffe45c', big = false) {
   }
 }
 
-function addDust(grid, w, h, x, y, col = '#e6dec8') {
+function addDust(grid, w, h, x, y, col = '#dfd6c5') {
   for (const [ox, oy] of [[0, 0], [1, 0], [0, -1]]) {
     const nx = x + ox, ny = y + oy;
     if (nx >= 0 && nx < w && ny >= 0 && ny < h && !grid[ny * w + nx]) grid[ny * w + nx] = col;
@@ -70,57 +79,66 @@ export function magicAnimateFrames(basePixels, w, h, style = 'bounce') {
   const base = basePixels.slice();
   const b = getBounds(base, w, h);
   if (!b) return null;
-  const u = Math.max(1, Math.round(w / 16));
-  const topY = Math.max(2, b.minY - u);
-  const footY = Math.min(h - 2, b.bottom);
+  const u = Math.max(1, Math.round(w / 32));
+  const big = w >= 32;
+  const topY = Math.max(2, b.minY);
+  const shadowY = Math.min(h - 2, b.bottom + 1);
+  const shadowR = Math.max(3, Math.round((b.maxX - b.minX) * 0.28));
+  const isOfficial = w === 64 && h === 64 && isOfficialXiaobu64(base);
 
   if (style === 'bounce') {
-    // True Disney squash-and-stretch jump cycle!
+    // Crisp unwarped jump arc + shrinking shadow + takeoff dust (ZERO distortion!)
     const f0 = base.slice();
-    const f1 = transformGrid(base, w, h, {sx: 1.16, sy: 0.82, dy: 0});
-    const f2 = transformGrid(base, w, h, {sx: 0.88, sy: 1.14, dy: -u * 2.4});
-    const f3 = transformGrid(base, w, h, {sx: 1.04, sy: 0.96, dy: -u * 1.1, shearX: u * 0.7});
-    addDust(f2, w, h, Math.max(1, b.minX), footY);
-    addDust(f2, w, h, Math.min(w - 2, b.maxX - 1), footY);
-    addSparkle(f2, w, h, Math.min(w - 3, Math.round(b.maxX + u)), topY, '#ffe45c');
+    const f1 = shiftInt(base, w, h, 0, -u * 2);
+    const f2 = shiftInt(base, w, h, 0, -u * 4);
+    const f3 = shiftInt(base, w, h, 0, -u * 2);
+    drawGroundShadow(f0, w, h, b.cx, shadowY, shadowR);
+    drawGroundShadow(f1, w, h, b.cx, shadowY, Math.max(2, shadowR - u));
+    drawGroundShadow(f2, w, h, b.cx, shadowY, Math.max(2, shadowR - u * 2));
+    drawGroundShadow(f3, w, h, b.cx, shadowY, Math.max(2, shadowR - u));
+    addDust(f1, w, h, Math.max(1, b.minX + u), Math.min(h - 2, b.bottom));
+    addDust(f1, w, h, Math.min(w - 2, b.maxX - u), Math.min(h - 2, b.bottom));
     return [f0, f1, f2, f3];
   }
   if (style === 'wiggle') {
-    // Expressive tilt-sway + happy mirror dance!
-    const f0 = transformGrid(base, w, h, {sx: 1.03, sy: 0.96, shearX: -u * 1.6, dy: 0});
-    const f1 = transformGrid(base, w, h, {sx: 0.95, sy: 1.07, dy: -u * 1.2});
-    const f2 = transformGrid(base, w, h, {sx: 1.03, sy: 0.96, shearX: u * 1.6, dy: 0});
-    const f3 = transformGrid(base, w, h, {sx: 0.96, sy: 1.06, dy: -u * 1.1, flipX: true});
-    addSparkle(f1, w, h, Math.max(2, b.minX - 1), topY, '#ff98b8');
-    addSparkle(f3, w, h, Math.min(w - 3, b.maxX + 1), topY, '#ffe45c');
+    // Official 64x64 Xiaobu gets her REAL 360-degree 3-view turnaround (Front -> Side -> Back -> Flipped Side)!
+    if (isOfficial) {
+      const side = xiaobuView('side', 64);
+      const back = xiaobuView('back', 64);
+      const sideRight = shiftInt(side, 64, 64, 0, 0, true);
+      return [base.slice(), side, back, sideRight];
+    }
+    // Any kid's drawing: crisp left-right turnaround & happy step (ZERO distortion!)
+    const f0 = base.slice();
+    const f1 = shiftInt(base, w, h, 0, -u);
+    const f2 = shiftInt(base, w, h, 0, 0, true);
+    const f3 = shiftInt(base, w, h, 0, -u, true);
     return [f0, f1, f2, f3];
   }
   if (style === 'float') {
-    // Magical levitation + breathing stretch + orbiting stardust!
-    const f0 = transformGrid(base, w, h, {sx: 1.02, sy: 0.98, dy: -u * 0.6});
-    const f1 = transformGrid(base, w, h, {sx: 0.96, sy: 1.05, dy: -u * 2.0, shearX: -u * 0.8});
-    const f2 = transformGrid(base, w, h, {sx: 0.95, sy: 1.06, dy: -u * 2.6, shearX: u * 0.8});
-    const f3 = transformGrid(base, w, h, {sx: 1.02, sy: 0.98, dy: -u * 1.3});
-    addSparkle(f0, w, h, Math.max(2, b.minX - u), Math.round(b.minY + b.height * 0.3), '#7be6ff');
-    addSparkle(f1, w, h, Math.min(w - 3, b.maxX + u), topY, '#ffe45c', w >= 32);
-    addSparkle(f1, w, h, Math.max(2, Math.round(b.cx - b.height * 0.3)), footY, '#b694ee');
-    addSparkle(f2, w, h, Math.max(2, b.minX), topY, '#fff39c', w >= 32);
-    addSparkle(f2, w, h, Math.min(w - 3, b.maxX + u), Math.round(b.minY + b.height * 0.6), '#7be6ff');
-    addSparkle(f3, w, h, Math.round(b.cx), footY, '#ff9ec4');
+    // Crisp gentle levitation + smooth 4-position orbiting stardust!
+    const f0 = base.slice();
+    const f1 = shiftInt(base, w, h, 0, -u * 2);
+    const f2 = shiftInt(base, w, h, 0, -u * 3);
+    const f3 = shiftInt(base, w, h, 0, -u);
+    addSparkle(f0, w, h, Math.max(3, b.minX + u), topY + u * 2, '#7be6ff', big);
+    addSparkle(f1, w, h, Math.min(w - 4, b.maxX - u), topY + u, '#ffe45c', big);
+    addSparkle(f2, w, h, Math.min(w - 4, b.maxX - u), Math.min(h - 4, b.bottom - u * 3), '#ff9ec4', big);
+    addSparkle(f3, w, h, Math.max(3, b.minX + u), Math.min(h - 4, b.bottom - u * 3), '#b694ee', big);
     return [f0, f1, f2, f3];
   }
-  // 'sparkle' — Heroic Battle Entrance: charge crouch -> leaping tilt -> confident flip pose -> proud finish!
-  const s0 = transformGrid(base, w, h, {sx: 1.15, sy: 0.84, dy: 0});
-  const s1 = transformGrid(base, w, h, {sx: 0.9, sy: 1.12, dy: -u * 2.2, shearX: u * 1.5});
-  const s2 = transformGrid(base, w, h, {sx: 1.06, sy: 0.95, dy: -u * 0.8, flipX: true, shearX: -u * 0.9});
-  const s3 = transformGrid(base, w, h, {sx: 0.96, sy: 1.06, dy: -u * 0.5});
-  addSparkle(s0, w, h, Math.max(2, b.minX), footY - u, '#ffe45c');
-  addSparkle(s0, w, h, Math.min(w - 3, b.maxX), footY - u, '#7be6ff');
-  addSparkle(s1, w, h, Math.max(2, b.minX), topY, '#ffe45c', w >= 32);
-  addSparkle(s1, w, h, Math.min(w - 3, b.maxX + u), Math.round(b.minY + b.height * 0.5), '#ff8fb8');
-  addSparkle(s2, w, h, Math.min(w - 3, b.maxX), topY, '#7be6ff', w >= 32);
-  addSparkle(s2, w, h, Math.max(2, b.minX), Math.round(b.minY + b.height * 0.7), '#ffe45c');
-  addSparkle(s3, w, h, Math.round(b.cx), topY, '#ffe45c', w >= 32);
+  // 'sparkle' — Crisp hero entrance: charge -> hop -> mirror pose -> star burst (ZERO distortion!)
+  const s0 = base.slice();
+  const s1 = shiftInt(base, w, h, 0, -u * 2);
+  const s2 = shiftInt(base, w, h, 0, -u, true);
+  const s3 = base.slice();
+  addSparkle(s0, w, h, Math.max(3, b.minX + u), Math.min(h - 4, b.bottom - u), '#ffe45c', big);
+  addSparkle(s0, w, h, Math.min(w - 4, b.maxX - u), Math.min(h - 4, b.bottom - u), '#7be6ff', big);
+  addSparkle(s1, w, h, Math.max(3, b.minX + u), topY + u, '#ffe45c', big);
+  addSparkle(s1, w, h, Math.min(w - 4, b.maxX - u), topY + u, '#ff8fb8', big);
+  addSparkle(s2, w, h, b.cx, Math.max(2, topY), '#ffe45c', big);
+  addSparkle(s3, w, h, Math.max(3, b.minX + u), topY + u * 2, '#7be6ff', big);
+  addSparkle(s3, w, h, Math.min(w - 4, b.maxX - u), topY + u * 2, '#ffe45c', big);
   return [s0, s1, s2, s3];
 }
 

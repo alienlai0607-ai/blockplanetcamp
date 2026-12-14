@@ -91,28 +91,9 @@ function previousSymmetricXiaobu(size=32){
  return Array.from({length:size*size},(_,i)=>oldInk[grid[Math.floor(Math.floor(i/size)/scale)][Math.floor(i%size/scale)]]);
 }
 
-const prevV6Ink = {'.':null, O:'#5e220a', R:'#ff3035', D:'#c81612', H:'#ffffff',
- Y:'#ffe66d', S:'#f2b830', P:'#ffb3a8', M:'#d85b56'};
-const prevV6Sprite32 = [
-'................................','................................','................................',
-'..OOO..................OOO......','.ORHRO....OOOOOOOO....ORHRO.....','ORRHHRROOORRRRRRRROOORRHHRRO....',
-'ORRRRRROORRHHRHHRRROORRRRRRO....','ODRRRRRORRRRRRRRRRRRORRRRRDO....','.ODDRRRORRRRRRRRRRRRORRRDDO.....',
-'..OODDOOORRORRRRORROOODDOO......','...OOOOOYYOOOOOOOYYOOOOO........','...OYYYYYYYYYYYYYYYYYYYYO.......',
-'..OHYYYYYYYYYYYYYYYYYYYYYO..O.O.','..OHYYYYOOYYYYYYYYOOYYYYYO.OYOYO','..OHYYYOHOYYYYYYYYOHOYYYYYOYYYYO',
-'..OHYYYOOOYYYOOYYYOOOYYYYYYYYYO.','..OYPPPYYYYYSHHSYYYYYPPPYOYYYO..','..OYPPHYYYYOOOOOOYYYYHPPYOYYO...',
-'..OYPPPYYYOMMMMMMOYYYPPPYOYO....','..OYYYYYYYOMPPPPPOYYYYYYOO......','..OYYOYYYYYOOOOOOYYYYYYYO.......',
-'..OYYYOYYYYYYYYYYYYYYYYYO.......','...OYYOOYYYYYYYYYYYYYYYO........','...OSYYYYYYYYYYYYYYYYYSO........',
-'....OSSYYYYYYYYYYYYYSSO.........','.....OOSSYYYYYYYYYSSOO..........','.......OOSSSSSSSSSOO............',
-'.........OOOOOOOOO..............','................................','................................',
-'................................','................................'
-];
-function previousV6Xiaobu(){
- return Array.from({length:1024},(_,i)=>prevV6Ink[prevV6Sprite32[Math.floor(i/32)][i%32]]);
-}
-
-const ink = {'.':null, O:'#5e220a', R:'#ff3035', D:'#cc1612', H:'#ffffff',
+const prevV9Ink = {'.':null, O:'#5e220a', R:'#ff3035', D:'#cc1612', H:'#ffffff',
  Y:'#ffe86e', S:'#f3bd3a', P:'#ffaeb0', M:'#e05c58'};
-const sprite32 = [
+const prevV9Sprite32 = [
 '................................','................................','................................',
 '..OOOO................OOOO......','.ORHRRO...OOOOOOOO...ORHRRO.....','ORRHHRRO.ORRRRRRRRO.ORRHHRRO....',
 'ORRRRRROORRHHRHHRRROORRRRRRO....','ODRRRRROORRRRRRRRRROORRRRRDO....','.ODDRRROORRRRRRRRRROORRRDDO.....',
@@ -125,40 +106,66 @@ const sprite32 = [
 '.........OOOOOOOOOO.............','................................','................................',
 '................................','................................'
 ];
-const sprite16 = [
-'................','.OO..........OO.',
-'ORHRO..OO..ORHRO','ODRRRORRRRORRRDO',
-'.OOOROYOOYOROOO.','..OHYYYYYYYYYO.O',
-'.OHYOHYYYYOHYOYO','.OYPYYYYYYYYPYO.',
-'.OYPYYOMMOYYPYO.','.OYYYYOPPOYYYYO.',
-'..OYYOYYYYYYYO..','..OYYOYYYYYYO...',
-'...OSYYYYYSO....','....OOSSSOO.....',
-'.....OOOOO......','................'
-];
-export function xiaobu(size=32){
+function previousV9Xiaobu(){
+ return Array.from({length:1024},(_,i)=>prevV9Ink[prevV9Sprite32[Math.floor(i/32)][i%32]]);
+}
+
+const ink64 = {'.':null, O:'#5c2008', R:'#ff3035', D:'#cc1410', Y:'#ffe975', S:'#f5bd3c', P:'#ffb8b2', M:'#de7268', H:'#ffffff'};
+const officialFront64 = ["................................................................", "................................................................", "................................................................", ".........O......................................O...............", ".........OOO...................................OOO..............", "......OOOOROOOO..............................OOOOOOOO...........", ".....OODOOPHSOOOO........................OOOOOSHOODDOO..........", "....OODRDDRRHHHPOOO.....................OORPPHHPDDRRDO..........", "....ODRRRRRRRRRPHPOO......OOOOOOOOO....OOPHPRRRRRRRRROO.........", "...OODRRRRRRRRRRRPSO..OOOOODDPPPPROOO.OOHRRRRRRRRRRRRDO.........", "...ODRRRRRRRHHRRRRPOOODDDDRRRRRRRHHPOOOPRRRRHHRRRRRRRDO.........", "...ODRRRRPRRPHRRRRROODRRRRRRRRRRRRRPPOODRRRPHHRRRRRRRDOO........", "..OODRRRRRRRRRRRRROODRRRRRRRRRRRRRRRRROORRRRRRRHRRRRRDOO........", "..OODRRRRRRRRRRRRDODRPHRPHHRPPRPRRRRRRROORRRRRRRRRRRRDDO........", "..OORDRRRRRRRRRDOODRRRHHHPPHHRRRRRRRRRRDODRRRRRRRRRRDDDO........", "..OORDDRRRRRRRDOODRRRRRRRRRRRRRRDRRRRRRRDODRRRRRRRRDDDOO........", "..OODDDDRRRRRDOOODRRRRRRDORRRRRROORRRRRRDOOORRRRRRDDDDO.........", "..OODDDDDDDDDOPODRRRRRRDOORRRRRROOORRRRRRDOOODRDDDDDRDO.........", "...ODRDDDDDDOPSODDRRRRROOORRRRRROSOORRRRDDOROODDDDDRDOO.........", "...OODRDDRDOPHODRDDDDRDOSODRRRRROSSODRRDDRDOSODRDDRDOO..........", "....OODDRDOPHSOOOOOOODOSSODDDDDDOSYRODOOOOOOYSODRDDOO..OO.......", ".....OOODOSHYYSSSSSOOOOYYOOOOOOOOSYYOOSSSSSSYYOODOOO..OSSO......", ".......OOOHYYYYYYYYYSYYYYYYYYYYYYYYYYSYYYYYYYYYOOO.OOOOYSOOO....", "........OPHYYYYYYYYYYSYYYYYYYYYYYYYYYYYYYYYYYYYSO..OYOOYOOYSO...", ".......OOHYYYYYYYYYROROYYYYYYYYYYYSOOOSYYYYYYYYYOO.OYYSYSYYSO...", ".......OPHYYYYYYYYOOHHOOYYYYYYYYYYOSHOOSYYYYYYYYSO.OSYYYYYOOO...", "......OOHYYYYYYYYSOOHHOOYYYYYYYYYSOHHHROYYYYYYYYYOO.OYYYYYSYSO..", "......OPHYYYYYYYPOOOSOOOYYYOOOSYYSOOHOOOOYYYYYYYYSOOSYYYYYYYSO..", ".....OOHHYYYYPPPSOHOOOOOYYOOPPOSYYOOOOOSOPYYYYYYYSOSYYYYYSSOO...", ".....OOHYYYYPPPPSOOOOOOSYSOYYYOOYYOOOOHOOPPPPYYYYYOSYYYYYOO.....", ".....OPHYYYYPPPPPOOOOOSYYSOSSSOOYYYOOOOOOPPPPPYYYYOOYYYYSO......", ".....OPHYYYPPHHPPPOOOMSSYYYSSSSYYSMSOOOOSPPPPPYYYYSOYYSSO.......", ".....OPYYYYPPHHPHPOOOOOOOOMMOOOOOOOSYMMOOPPHHPPYYYSOSSSSO.......", "....OOHYYYYPPPPPHPOOOMOOMOMMMMMOMOOOOOOOHHPHHPPYYYSOSSSO........", "....OOHYYYYPPPPPPPPPPMOPPMOPHPMOMPMOYPPPPPPHPPPYYYSOSSO.........", "....OOPYYYYYPPPPPPPPPMOPMMMOOOOMMPOOYPPPPPPPPPPYYYSOOO..........", "....OOYYYYYYPPPPPPPPYMOPPPHHPHHPPPOMYPPPPPPPPPYYYYSOO...........", "....OOYYYYSSYPPPPPPYYYOMHHPPPPPPHMOYYYPPPPPPPYYYYYSO............", ".....OSYYYSOYYYYYYYYYYSOMPPPPPPPMOSYYYYYPPPPYYYYYYSO............", ".....OSYYYYOOYYYYYYYYYYSOOOOMOOOOSYYYYYYYYYYYYYYYYOO............", ".....OSYYYYYOSYYYSSYYYYYYSMMOMMSYYYYYYYYYYYYYYYYYYOO............", ".....OOYYYYYSOOSOOOOYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSOO............", ".....OOSYYYYYYSOPYSOSYYYYYYYYYYYYYYYYYYYYYYYYYYYSSO.............", "......OSYOSYYYYYYYOOOMYYYYYYYYYYYYYYYYYYYYYYYYYYSOO.............", "......OOSOSYYYYYYYYYSOYYYYYYYYYYYYYYYYYYYYYYYYYSSOO.............", ".......OSSOYYYYYYYOOOOYYYYYYYYYYYYYYYYYYYYYYYYSSOO..............", ".......OOSOSYYYYYYYSOOYYYYYYYYYYYYYYYYYYYYYYYSSSOO..............", "........OSSOSYYYYSSYSOYYYYYYYYYYYYYYYYYYYYYYYSSOO...............", "........OOSSOOSYYSOOOSYYYYYYYYYYYYYYYYYYYYYYSSSO................", ".........OOSSOOOSYYOSYYYYYYYYYYYYYYYYYYYYYSSSSOO................", "..........OSSSSOOOOOYYYYYYYYYYYYYYYYYYYYYSSSSOO.................", "..........OOSSSSSSSYYYYYYYYYYYYYYYYYYYYYSSSSOO..................", "...........OOSSSSSYYYYYYYYYYYYYYYYYYYYSSSSSOO...................", "............OOOSSSSSYYYYYYYYYYYYYYYYSSSSSSOO....................", ".............OOOSSSSSSSSYYYYYYYYSSSSSSSSSOO.....................", "...............OOSSSSSSSSSSSSSSSSSSSSSSOOO......................", "................OOOSSSSSSSSSSSSSSSSSSOOO........................", "..................OOOOSSSSSSSSSSSSSOOO..........................", "....................OOOOOOOOOOOOOOOO............................", "........................OOOOOOOOO...............................", "................................................................", "................................................................", "................................................................", "................................................................"];
+const officialSide64 = ["................................................................", "................................................................", "................................................................", ".....................................OO.........................", "...................................OOOOOO.......OO..............", "................................OOOOPPOOOO....OOOOOOO...........", "...............................OOPPHPRDRROOOOOOPPOOOOO..........", "..............................OSPRRRRRRRDOOOSPHHPODRDOO.........", ".............................ORRRRHPRRROOSHHHHPRRRRRRDO.........", "..........................OOOOODDDHRRROOPHPRRRRRRRRRRROO........", ".......................OOOOOSSROOOODRDOPHRRRRRRRRRRRRRDO........", ".....................OOOSPPRRRRRRPSOOOSHRRRRHHPRRRRRRRDO........", "....................OOSPPRRRRRRRRRRHOOPRRRRRHHRRRRRRRRDOO.......", "...................OOPPRRRRRRRRRRRRRSORRRRRRRRRRRRRRRRROO.......", "..................ORPRRRHRRRRRRRRRRROORRRRRRRRRRRRRRRRRDO.......", ".................OSPRRRRRRRRRRRRRRRRODRRRRRRRRRRRRRRRDRDO.......", "................ORRRRDDRRRRRRRRRRRRROORRRRRRRRRRRRRRDDRDO.......", "...............OORRROODRRRRRRRRRRRRRDODRRRRRRRRRRRRDDDROO.......", "..............OODRROOORRRRRRRRRRRDDDDODDDRRRRRRRRDDDDDDOO.......", "..............ODRROOSORRRRRRRRRDDDDRDODRDDDDDDDDDDDDDRDO........", ".............OOODDOSSORRRRRDDDRRRDDDDOODDDDDDDDDDDDDDDOO........", "..............OOOOSYOODDDDDDDDDDOOOOOSOODRDDDDDDDDDDDOO.........", "..............OOPYYYROOOOOOOOOOOOSSYYYSOODDRDDDDDDRDOO..........", "..............OOHYYYYYYYYYYYYYYYYYSOSYYYOOODDDDDDDDOO...........", ".............OOHSRYYYYYYYYYYYYYSYSOSOSSYYSOOOOOOOOOO............", ".............OPSOOOYYYYYYYYYYYROOOSYSOOOSYYYSSSSSYSO............", "............OOPRHHRRYYYYYYYYYSOYSOYYOSYROYYYYYYYYYYOO...........", "............OPSOOOOOYYYYYYYYYSOYYSYSSYYOSYYYYYYYYYYSO...........", "...........OOPSOOSSOYYYYYYYYYYOSYYYYYYOOOSYYYYYYYYYYOO..........", "..........OPPYSSOOHOPPYYYYYYYYSOPYYYYSSYSOYYYYYYYYYYSO..........", ".........OOYSYSOPOOOPPPPYYYYYYYSOYYYYYYYOOYYYYYYYYYYSO..........", ".........OOSSYYOOOOPPPPPPYYYYYYOSYYYYYSOOYYYYYYYYYYYYOO.........", "..........OOYSMYMMPPPPPPPPYYYYYOPYYYYSOSYYYYYYYYYYYYYOO.........", "..........OOOOOSYPPPPPHHPPYYYYSOYYYYYOSYYYYYYYYYYYYYYOO.........", "..........OOPOOMPPPHHPHHPPYYYSOPYYYYSOSYYYYYYYYYYYYYYSO.........", "..........OMOMOMPPPPPPHHPPYYYOPYYYYYSOSYYYYYYYYYYYYYYSO.........", "..........OOMPOMYPPPPPPPPPYYOSYYYYYSSOYYYYYYYYYYYYYYYSO.........", "..........OMHPOMYPPPPPPPPYYOOYYYYYSSOSYYYYYYYYYYYYYYYSO.........", "..........OMPPOYYYPPPPPPYYYOSYYYYSSSOYYYYYYYYYYYYYYYSOO.........", "..........OOMOMYYYYPPPPYYYYOSYYSSSSOSYYYYYYYYYYYYYYYSOO.........", "..........OOOMYYYYYYYYYYYYYOOSSSSSOSYYYYYYYYYYYYYYYSSOO.........", ".........OPOMYYYYYYYYYYYYYYSOOSSOOSYYYYYYYYYYYYYYYYSSOO.........", "........OPYOOMYYYYYYYYYYYYYYSOOOOSYYYYYYYYYYYYYYYYSSSO..........", ".......OOYSMMOOYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSOO..........", ".......OSYYYYYOSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSOO..........", ".......OSYYSOOOYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSSO...........", ".......OSYYYYSOSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSOO...........", ".......OOYYSSSOSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSSO............", "........OSYSOOSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSSOO............", ".........OOSSOSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSSOO.............", "..........OOOOOSSYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSSSO..............", "..............OSSSYYYYYYYYYYYYYYYYYYYYYYYYSSSSSSOO..............", "..............OOSSSYYYYYYYYYYYYYYYYYYYYYYSSSSSSOO...............", "...............OOSSSSYYYYYYYYYYYYYYYYYYSSSSSSSOO................", "................OOSSSSSYYYYYYYYYYYYYYSSSSSSSSOO.................", ".................OOSSSSSSSSYYYYYSSSSSSSSSSSOOO..................", "..................OOOSSSSSSSSSSSSSSSSSSSSSOO....................", "....................OOOSSSSSSSSSSSSSSSSSOOO.....................", ".....................OOOOSSSSSSSSSSSSOOOO.......................", "........................OOOOOOOOOOOOOOO.........................", "...........................OOOOOOOO.............................", "................................................................", "................................................................", "................................................................"];
+const officialBack64 = ["................................................................", "................................................................", "................................................................", "................................................................", "...............O......................................O.........", "............O.OOO...................................OOO.........", "...........OOOOOOOOO.............................OOOOSOOOO......", "..........OODDOOHPOOOOO.......................OOOOOSHHOODDO.....", "..........ODRRDDRPHHPPOOO....................OOSPHHHRRDDRROO....", ".........OORRRRRRRRRRPHSO......OOOOOOO......OOPHRRRRRRRRRRDO....", ".........ODRRRRRRRPRRRRPRO..OOOOORSRDOOOOO.OOPRRRRRRRRRRRRROO...", "........OORRRRRRRRHHRRRRPOOOOSPHHPRRRRRDDOOORRRRRHHRRRRRRRRDO...", "........ODRRRRRPRRPHRRRRROOSHHRRRRRRRRRRRRDODRRRRHHRRRRRRRRDO...", "........ODRRRRRRRRRRRRRRDOPHRRRRRRRRRRRRRRRODRRRRPRRHRRRRRRDOO..", "........ODRRRRRRRRRRRRROODRRRRRRRRRRRRRRRRRDODRRRRRRRRRRRRRROO..", "........ODDRRRRRRRRRRROORRRRRRRRRRRRRRRRRRRRDODRRRRRRRRRRRRRDO..", "........ODRDRRRRRRRRROORRRRRRRRRRRRRRRRRRRRRRDODRRRRRRRRRRDRDO..", "........ODRDDRRRRRRROORRRRRRRRRRRRRRRRRRRRRRRRDODRRRRRRRRDDDOO..", "........OODDDDDDDDRDODRRRRRRRRRRRRRRRRRRRRRRRRRDODRRRRRDDDRDO...", ".........ODRDDDDDDDODRRRRRRRRRRRRRRRRRRRRRRRRRRRDODDDDDDDDDOO...", "..........ODRRDDDDODRDDRRRRRRRRRRRRRRRRRRRRRRRDDRDODDDDDRDDO....", ".......OO.OOODDDRDODDRRDDRRRRRRRRRRRRRRRRRRDDDDRDDODRRRDDOO.....", "......OSSO..OOODDOSOODDDRRDDDDRRRRRRRRRDDDDDRDDDOOSOODDOOO......", "...OOOOYYOOO..OOOPHYSOOODDDDRRRRDDDDDRRRDDDDDOOOSYYSOOOO........", "...OYYOSYOSSO..OSHPYYYYSROOOODDDDDDDDDDDOOOORSYYYYYYYYSOO.......", "...ORYYSYYYSO.OOHHYYYYYYYYSSSOOOOOOOOOOOSSYYYYYYYYYYYYYRO.......", "..OOOOYYYYYO..OPHYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYOO......", "..OYYSYYYYSO.OOHHYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYOO......", "..OOSYYYYYYOOOSHYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSO......", "...OOOYYYYYYOOPHYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYOO.....", ".....OSYYYYYSOHPYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYOO.....", "......OSYYYYOOHYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSO.....", "......OSSYYYOSHYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSO.....", "......OOSSYYOPHYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSO.....", ".......OOSSSOPYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSO.....", "........OSSSOPYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSO.....", ".........OOSOPYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSO.....", "..........OOOPYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSO.....", "............OSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSO.....", "............OSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSOO.....", "............OOYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSOO.....", "............OOYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSO......", ".............OSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSO......", ".............OSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSOO......", ".............OOSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSO.......", "..............OSSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSOO.......", "..............OOSSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSSO........", "...............OSSSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSSOO........", "...............OOSSSYYYYYYYYYYYYYYYYYYYYYYYYYYYYYSSSSOO.........", "................OOSSSYYYYYYYYYYYYYYYYYYYYYYYYYYSSSSSSOO.........", ".................OSSSSSYYYYYYYYYYYYYYYYYYYYYYYSSSSSSOO..........", ".................OOSSSSSYYYYYYYYYYYYYYYYYYYYSSSSSSSOO...........", "..................OOSSSSSSSYYYYYYYYYYYYYYYSSSSSSSSOO............", "...................OOSSSSSSSSSYYYYYYYYSSSSSSSSSSSOO.............", "....................OOOSSSSSSSSSSSSSSSSSSSSSSSSOOO..............", "......................OOSSSSSSSSSSSSSSSSSSSSSSOO................", ".......................OOOSSSSSSSSSSSSSSSSSSOOO.................", ".........................OOOOSSSSSSSSSSSSOOOO...................", "...........................OOOOOOOOOOOOOOOO.....................", "..............................OOOOOOOOO.........................", "................................................................", "................................................................", "................................................................", "................................................................"];
+
+function decodeGrid64(grid, size=64){
  if(![16,32,64].includes(size))throw new Error('畫布大小不支援');
- const grid=size===16?sprite16:sprite32;
- const scale=size/grid.length;
- return Array.from({length:size*size},(_,i)=>ink[grid[Math.floor(Math.floor(i/size)/scale)][Math.floor(i%size/scale)]]);
+ if(size===64)return Array.from({length:4096},(_,i)=>ink64[grid[Math.floor(i/64)][i%64]]);
+ const step=64/size;
+ return Array.from({length:size*size},(_,i)=>{
+  const sx=Math.floor((i%size)*step), sy=Math.floor(Math.floor(i/size)*step);
+  // Prefer crisp outline/eye/sparkle within block so downsampled 32x32 stays recognizable
+  let pick='.';
+  for(let dy=0;dy<step;dy++)for(let dx=0;dx<step;dx++){
+   const c=grid[sy+dy][sx+dx];
+   if(c==='H')return ink64.H;
+   if(c==='O')pick='O';
+   else if(c!=='.'&&pick==='.')pick=c;
+  }
+  return ink64[pick];
+ });
+}
+
+export function xiaobu(size=32){
+ return decodeGrid64(officialFront64, size);
+}
+export function xiaobuView(view='front', size=64){
+ const map={front:officialFront64, side:officialSide64, back:officialBack64};
+ return decodeGrid64(map[view]||officialFront64, size);
+}
+export function isOfficialXiaobu64(pixels){
+ if(!pixels||pixels.length!==4096)return false;
+ const ref=decodeGrid64(officialFront64,64);
+ let same=0;
+ for(let i=0;i<4096;i++)if(pixels[i]===ref[i])same++;
+ return same/4096>=0.92;
 }
 export function simplifyXiaobuExample(project){
  const size=project.width;
- if(![32,64].includes(size)||size!==project.height||
+ if(![32,64].includes(size)||size!==project.height||project.frames.length!==1||
     !['小布（練習）','小布（範例）'].includes(project.name))return false;
  const pixels=project.frames[0];
  const matches=sample=>pixels.length===sample.length&&sample.every((color,i)=>color===pixels[i]);
- const mostlyMatches=sample=>{
+ if(!matches(legacyXiaobu(size))&&!matches(previousSymmetricXiaobu(size))&&!(size===64&&matches(xiaobu(64))))return false;
+ project.width=project.height=32;project.frames=[xiaobu(32)];project.activeFrame=0;
+ project.name='小布（範例）';return true;
+}
+export function upgradeXiaobuToOfficial64(project){
+ if(project.name!=='小布（範例）'||project.width!==32||project.height!==32||project.frames.length<1||project.frames.length>4)return false;
+ const pixels=project.frames[0];
+ const mostly=sample=>{
   if(pixels.length!==sample.length)return false;
   let same=0;for(let i=0;i<sample.length;i++)if(sample[i]===pixels[i])same++;
-  return same/sample.length>=0.85;
+  return same/sample.length>=0.80;
  };
- // Upgrade older cached 小布 examples (including 1..4-frame magic-animated copies) to the polished v9 sprite
- if(size===32&&project.frames.length>=1&&project.frames.length<=4&&(mostlyMatches(previousSymmetricXiaobu(32))||mostlyMatches(previousV6Xiaobu()))){
-  project.width=project.height=32;project.frames=[xiaobu()];project.activeFrame=0;
-  project.name='小布（範例）';return true;
- }
- if(project.frames.length!==1)return false;
- if(!matches(legacyXiaobu(size))&&!matches(previousSymmetricXiaobu(size))&&!(size===64&&matches(xiaobu(64))))return false;
- project.width=project.height=32;project.frames=[xiaobu()];project.activeFrame=0;
- project.name='小布（範例）';return true;
+ if(!mostly(previousSymmetricXiaobu(32))&&!mostly(previousV9Xiaobu())&&!mostly(xiaobu(32)))return false;
+ project.width=project.height=64;project.frames=[xiaobu(64)];project.activeFrame=0;
+ return true;
 }
