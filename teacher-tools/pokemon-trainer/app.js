@@ -1,10 +1,10 @@
 import {FOOD_NAMES,foodLayer,makeFoods} from './food.js?v=1';
-import {simplifyXiaobuExample,upgradeXiaobuToOfficial64} from './mascot.js?v=20261214-xiaobu64';
+import {simplifyXiaobuExample,upgradeXiaobuToOfficial64} from './mascot.js?v=20261214-xiaobu64b';
 import {drawTogether,TOGETHER_SCENES} from './trainer-motion.js?v=2';
 import {drawStatusPreview} from './status-preview.js?v=20261211-pokki3';
-import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, STAT_KEYS, STAT_LABELS, STAT_MIN, STAT_MAX, STAT_BUDGET, DEFAULT_STATS, validateStats, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261214-xiaobu64';
+import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, STAT_KEYS, STAT_LABELS, STAT_MIN, STAT_MAX, STAT_BUDGET, DEFAULT_STATS, validateStats, makeProject, nameOf, readCollection, importSprite, serialize, History, stroke, fill, resize, addFrame, deleteFrame, moveFrame, previousPixels, sheetPixels, TIMES, TIME_NAMES, BACKGROUND_SIZE, backgroundLayer, backgroundTemplate, WORLD_PRESETS, worldPreset} from './model.js?v=20261214-xiaobu64b';
 import {DEVICE,SCENES,COMPANION_PROTOTYPES,encodeDevice,decodeDevice,drawDevice,drawCozyHome,drawFeedPreview,drawPosterCard,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=20261214-clean2';
-import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261214-xiaobu64';
+import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261214-xiaobu64b';
 import {AnimationPlayer} from './playback.js?v=4';
 import {mountDevicePanel} from './usb-ui.js?v=20261211-blockpoke1';
 

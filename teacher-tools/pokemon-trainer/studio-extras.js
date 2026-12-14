@@ -5,7 +5,7 @@
 // 4. Classroom Pokédex Group Poster Generator (1600px wide PNG)
 
 import {COMPANION_PROTOTYPES} from './device.js?v=20261214-clean2';
-import {isOfficialXiaobu64, xiaobuView} from './mascot.js?v=20261214-xiaobu64';
+import {isOfficialXiaobu64, xiaobuView} from './mascot.js?v=20261214-xiaobu64b';
 
 function getBounds(src, w, h) {
   let minX = w, minY = h, maxX = -1, maxY = -1;

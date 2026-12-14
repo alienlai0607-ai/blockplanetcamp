@@ -157,15 +157,19 @@ export function simplifyXiaobuExample(project){
  project.width=project.height=32;project.frames=[xiaobu(32)];project.activeFrame=0;
  project.name='小布（範例）';return true;
 }
+const OLD_EXAMPLE_COLORS=new Set([
+ '#502c36','#ff3035','#be2845','#ff9380','#ffdf48','#f2a83c','#fff28c','#ffffff','#ff9888','#973d46',
+ '#5e220a','#c41410','#c81612','#cc1612','#ffe56b','#ffe66d','#ffe86e','#f2b632','#f2b830','#f3bd3a',
+ '#ffaba0','#ffb3a8','#ffaeb0','#df645e','#d85b56','#e05c58','#762d0b','#cc0900','#ffe347','#d1ae00','#ffb99f',
+ '#ffe45c','#7be6ff','#fff49c','#fff39c','#ff9ec4','#ff8fb8','#ff98b8','#b694ee','#e6dec8','#dfd6c5','#c8bfb0'
+]);
 export function upgradeXiaobuToOfficial64(project){
- if(project.name!=='小布（範例）'||project.width!==32||project.height!==32||project.frames.length<1||project.frames.length>4)return false;
+ if(!['小布（範例）','小布（練習）'].includes(project.name)||project.width!==32||project.height!==32||project.frames.length<1||project.frames.length>4)return false;
  const pixels=project.frames[0];
- const mostly=sample=>{
-  if(pixels.length!==sample.length)return false;
-  let same=0;for(let i=0;i<sample.length;i++)if(sample[i]===pixels[i])same++;
-  return same/sample.length>=0.80;
- };
- if(!mostly(previousSymmetricXiaobu(32))&&!mostly(previousV9Xiaobu())&&!mostly(xiaobu(32)))return false;
+ if(!pixels.some(Boolean))return false;
+ const onlyExamplePalette=pixels.every(c=>c===null||OLD_EXAMPLE_COLORS.has(c.toLowerCase()));
+ if(!onlyExamplePalette)return false;
  project.width=project.height=64;project.frames=[xiaobu(64)];project.activeFrame=0;
+ project.name='小布（範例）';
  return true;
 }
