@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f2e4"><meta name="description" content="一格一格畫出想像，打造你的專屬 BlockPoke 1.75G 寶可夢夥伴、世界、點心、8-Bit 神曲與 Scratch 原創小遊戲！">
   <title>我的寶可夢創作工坊 · BlockPoke 1.75G · 布拉克星球</title><link rel="icon" type="image/png" sizes="64x64" href="./assets/tab-planet.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=orbit1"><link rel="stylesheet" href="./style.css?v=20261116-custom-food1">
-  <link rel="stylesheet" href="./studio.css?v=20261211-blockpoke1">
+  <link rel="stylesheet" href="./studio.css?v=20261214-clean1">
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -35,15 +35,15 @@
 
 <header class="studio-header">
  <div class="studio-heading">
-  <a class="studio-brand" href="./" aria-label="BlockPoke 1.75G 首頁"><span class="pixel-ball" aria-hidden="true"></span><span>BlockPoke</span><small class="brand-chip">1.75G</small></a>
-  <h1>寶可夢<span>創作工坊</span></h1>
+  <a class="studio-brand" href="./" aria-label="BlockPoke 1.75G"><span class="pixel-ball" aria-hidden="true"></span><span>BlockPoke</span><small class="brand-chip">1.75G</small></a>
+  <h1>創作工坊</h1>
  </div>
  <div class="studio-commands">
-  <button class="button secondary" id="openGallery"><svg><use href="#i-folder"/></svg>我的作品 <span id="projectCount" class="count">1</span></button>
-  <button class="button secondary" id="newProject"><svg><use href="#i-plus"/></svg><span id="newLabel">新夥伴</span></button>
-  <button class="button primary cta-sync" id="openTransfer"><span class="cta-dot" aria-hidden="true"></span><svg><use href="#i-save"/></svg><span>傳進 BlockPoke 1.75G</span></button>
+  <button class="button secondary" id="openGallery"><svg><use href="#i-folder"/></svg>作品 <span id="projectCount" class="count">1</span></button>
+  <button class="button secondary" id="newProject"><svg><use href="#i-plus"/></svg><span id="newLabel">新增</span></button>
+  <button class="button primary cta-sync" id="openTransfer"><span class="cta-dot" aria-hidden="true"></span><svg><use href="#i-save"/></svg><span>傳送到掌機</span></button>
  </div>
- <div class="studio-meta"><span id="saveStatus" class="save-status" role="status">正在準備畫布</span><a class="back-link" href="/camp2027/">老師系統</a></div>
+ <div class="studio-meta"><span id="saveStatus" class="save-status" role="status">已就緒</span><a class="back-link" href="/camp2027/">後台</a></div>
 </header>
 
 <main class="page">
@@ -72,71 +72,61 @@
     <div class="editor-layout">
      <iframe id="arcadePanel" title="Scratch 風格遊戲程式設計編輯器" hidden></iframe>
 
-     <aside class="creative-dock" aria-label="畫筆與調色盤">
-      <h2 class="dock-title"><span aria-hidden="true">✎</span> 創作工具箱</h2>
+     <aside class="creative-dock" aria-label="繪圖工具與調色盤">
       <aside class="tools" aria-label="繪圖工具">
-       <span class="tool-heading">繪圖工具</span>
        <button class="tool active" data-tool="pencil" aria-pressed="true" title="畫筆 (B)"><svg><use href="#i-pencil"/></svg><span>畫筆</span><kbd>B</kbd></button>
        <button class="tool" data-tool="eraser" aria-pressed="false" title="橡皮擦 (E)"><svg><use href="#i-eraser"/></svg><span>橡皮擦</span><kbd>E</kbd></button>
-       <button class="tool" data-tool="fill" aria-pressed="false" title="填色 (F)"><svg><use href="#i-fill"/></svg><span>油漆桶</span><kbd>F</kbd></button>
+       <button class="tool" data-tool="fill" aria-pressed="false" title="填色 (F)"><svg><use href="#i-fill"/></svg><span>填色</span><kbd>F</kbd></button>
        <button class="tool" data-tool="picker" aria-pressed="false" title="吸色 (I)"><svg><use href="#i-dropper"/></svg><span>吸色</span><kbd>I</kbd></button>
        <div class="tool-divider"></div>
-       <span class="tool-heading">筆尖大小</span>
        <div class="brush-sizes" aria-label="筆尖大小"><button data-brush="1" class="active" aria-pressed="true" aria-label="1 格筆尖"><i style="--dot:4px"></i></button><button data-brush="2" aria-pressed="false" aria-label="2 格筆尖"><i style="--dot:8px"></i></button><button data-brush="4" aria-pressed="false" aria-label="4 格筆尖"><i style="--dot:12px"></i></button></div>
       </aside>
 
       <div class="palette-panel">
-       <div class="palette-heading"><span><strong>調色盤</strong></span><span class="selected-color"><i id="selectedSwatch"></i><code id="selectedHex">#214D40</code></span></div>
-       <div class="palette-row"><div id="palette" class="palette" aria-label="選擇顏色"></div><label class="custom-color" title="選擇更多顏色"><svg><use href="#i-plus"/></svg><input type="color" id="customColor" value="#214d40" aria-label="自訂顏色"></label></div>
-       <div class="palette-bottom"><button class="text-button" id="transparentColor"><span class="transparent-chip"></span>透明</button><span>點一下換顏色</span></div>
-      </div>
-
-      <div class="dock-tip xiaobu-guide">
-       <img id="xiaobuGuideImg" src="./assets/xiaobu-front.png" alt="官方小布導遊" width="46" height="46">
-       <p id="xiaobuGuideText">嗨！我是<strong>小布</strong>！畫完夥伴可以用下方「✨ 魔法動畫師」一鍵動起來喔！</p>
+       <div class="palette-heading"><span class="selected-color"><i id="selectedSwatch"></i><code id="selectedHex">#214D40</code></span><button class="text-button" id="transparentColor"><span class="transparent-chip"></span>透明</button></div>
+       <div class="palette-row"><div id="palette" class="palette" aria-label="選擇顏色"></div><label class="custom-color" title="自訂顏色"><svg><use href="#i-plus"/></svg><input type="color" id="customColor" value="#214d40" aria-label="自訂顏色"></label></div>
       </div>
      </aside>
 
      <div class="drawing-column">
-      <p class="drawing-mode-hint" id="drawingModeHint">正在畫夥伴 · 透明的地方會透出背景。</p>
+      <p class="drawing-mode-hint" id="drawingModeHint" hidden></p>
 
-      <section id="partnerElementPanel" class="element-panel" aria-label="夥伴屬性原型">
-       <div class="element-head"><strong>夥伴屬性原型</strong><span id="elementPreviewMeta" class="element-meta">⭐ 一般 · 星願小屋草地 · 衝撞 · 電光一閃</span></div>
-       <div id="partnerElementBar" class="element-bar" role="group" aria-label="選擇屬性原型"></div>
+      <section id="partnerElementPanel" class="element-panel" aria-label="屬性原型">
+       <div class="element-row">
+        <span class="element-label">屬性</span>
+        <div id="partnerElementBar" class="element-bar" role="group" aria-label="選擇屬性原型"></div>
+        <span id="elementPreviewMeta" class="element-meta" hidden></span>
+       </div>
       </section>
 
-      <section id="trainerPanel" class="trainer-panel" aria-label="我的訓練家身分卡" hidden>
-       <strong>先畫自己，再和夥伴在木屋裡並肩冒險！</strong><p>上方填入名字（最多 8 字），畫一張自己的樣子，就能和夥伴一起生活、玩耍、洗澡與冒險！</p>
-       <div class="together-controls"><label for="trainerScene">看看我們一起…</label><select id="trainerScene"><option value="idle">一起生活</option><option value="play">一起玩耍</option><option value="bath">一起洗澡</option><option value="walk">一起冒險</option><option value="feed">一起吃點心</option><option value="intro">丟球出場</option></select><p>按右側播放鍵，試試自己的造型動起來。</p></div>
-       <button id="trainerExample" class="button secondary">載入正面範例</button><p>範例用大色塊畫出正面造型，帽子、眼睛和衣服都可以自己改。</p>
+      <section id="trainerPanel" class="trainer-panel" aria-label="訓練家設定" hidden>
+       <div class="together-controls"><label for="trainerScene">情境</label><select id="trainerScene"><option value="idle">一起生活</option><option value="play">一起玩耍</option><option value="bath">一起洗澡</option><option value="walk">一起冒險</option><option value="feed">一起吃點心</option><option value="intro">丟球出場</option></select><button id="trainerExample" class="button compact">載入範例</button></div>
        <div class="trainer-actions" hidden><button class="button secondary" id="saveTrainer">保存訓練家檔</button><button class="button secondary" id="openTrainer">開啟訓練家檔</button></div><input id="trainerFile" type="file" accept=".json,application/json" hidden>
-       <p>一個訓練家搭配所有夥伴；切換作品不會改變你的身分。</p>
       </section>
 
-      <section id="foodPanel" class="trainer-panel" aria-label="自繪食物" hidden>
-       <strong>今天想餵夥伴吃什麼？</strong><p>把莓果畫成果汁、便當，或把糖果畫成小點心。外型由你決定，效果依食物種類。</p>
-       <label for="foodKind">選擇要畫的點心</label><select id="foodKind"><option value="0">紅莓（飽足＋）</option><option value="1">藍莓（心情＋）</option><option value="2">綠莓（體力＋）</option><option value="3">糖果（超開心！）</option></select>
-       <button id="resetFood" class="button secondary">載入這格範例</button><p>四張點心會和夥伴一起傳進 BlockPoke 1.75G，點右邊「試餵夥伴」可搶先看吃飯動畫！</p>
+      <section id="foodPanel" class="trainer-panel" aria-label="點心選擇" hidden>
+       <label for="foodKind">點心</label><select id="foodKind"><option value="0">紅莓（飽足）</option><option value="1">藍莓（心情）</option><option value="2">綠莓（體力）</option><option value="3">糖果（開心）</option></select>
+       <button id="resetFood" class="button compact">載入範例</button>
       </section>
 
-      <section id="backgroundPanel" class="background-panel" aria-label="早中晚背景編輯" hidden>
+      <section id="backgroundPanel" class="background-panel" aria-label="場景設定" hidden>
        <div class="world-top-row">
-        <div class="time-cards" role="group" aria-label="選擇要畫的背景">
-         <button data-time="morning" aria-pressed="false"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>早晨</strong><small>曙光與晨霧</small></button>
-         <button data-time="day" class="active" aria-pressed="true"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>白天</strong><small>陽光下冒險</small></button>
-         <button data-time="night" aria-pressed="false"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>夜晚</strong><small>星空與燈光</small></button>
+        <div class="time-cards" role="group" aria-label="選擇時段">
+         <button data-time="morning" aria-pressed="false"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>早晨</strong></button>
+         <button data-time="day" class="active" aria-pressed="true"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>白天</strong></button>
+         <button data-time="night" aria-pressed="false"><canvas width="64" height="64" aria-hidden="true"></canvas><strong>夜晚</strong></button>
         </div>
-        <div class="world-mode-toggle" id="worldBgModeButtons" role="group" aria-label="掌機家裡顯示模式">
-         <button type="button" data-bgmode="window" class="active" aria-pressed="true">🪟 木屋窗景</button>
-         <button type="button" data-bgmode="full" aria-pressed="false">🌄 全螢幕基地</button>
+        <div class="world-mode-toggle" id="worldBgModeButtons" role="group" aria-label="顯示模式">
+         <button type="button" data-bgmode="window" class="active" aria-pressed="true">窗景</button>
+         <button type="button" data-bgmode="full" aria-pressed="false">全螢幕</button>
         </div>
        </div>
        <div class="background-copy">
-        <label for="copyBackgroundFrom">從</label><select id="copyBackgroundFrom"><option value="morning">早晨</option><option value="day">白天</option><option value="night">夜晚</option></select><button id="copyBackground" class="button compact"><svg><use href="#i-copy"/></svg><span id="copyBackgroundLabel">複製到白天</span></button>
-        <select id="worldPresetPicker" aria-label="世界觀起手範本"><option value="default">預設時段風景</option><option value="coral">🐠 珊瑚海底</option><option value="volcano">🌋 火山熔岩</option><option value="starcastle">✨ 星空城堡</option><option value="candy">🍬 糖果樂園</option></select>
-        <button id="resetBackground" class="button compact">套用範本</button>
+        <select id="copyBackgroundFrom" aria-label="複製來源"><option value="morning">早晨</option><option value="day">白天</option><option value="night">夜晚</option></select><button id="copyBackground" class="button compact"><svg><use href="#i-copy"/></svg><span id="copyBackgroundLabel">複製到白天</span></button>
+        <select id="worldPresetPicker" aria-label="場景範本"><option value="default">預設風景</option><option value="coral">珊瑚海底</option><option value="volcano">火山熔岩</option><option value="starcastle">星空城堡</option><option value="candy">糖果樂園</option></select>
+        <button id="resetBackground" class="button compact">套用</button>
+        <label class="guide-toggle"><input type="checkbox" id="guideToggle" checked>輔助線</label>
        </div>
-       <p class="background-help">深色四角會被圓形螢幕裁掉；青色拱形虛線框為木屋窗景可視區，黃色區為上下按鈕區。</p><label class="guide-toggle"><input type="checkbox" id="guideToggle" checked>顯示實機木屋拱窗＆構圖輔助線</label>
       </section>
 
       <div class="canvas-toolbar">
@@ -145,7 +135,7 @@
       </div>
 
       <div class="canvas-well">
-       <span class="frame-badge" id="frameBadge">FRAME 01</span>
+       <span class="frame-badge" id="frameBadge" hidden>FRAME 01</span>
        <div class="canvas-frame">
         <svg id="deviceGuides" class="device-guides" viewBox="0 0 466 466" aria-hidden="true" hidden>
          <path fill="#182334" fill-opacity=".44" fill-rule="evenodd" d="M0 0H466V466H0Z M233 0 A233 233 0 1 0 233 466 A233 233 0 1 0 233 0Z"/>
@@ -153,33 +143,44 @@
          <path id="guideWindow" d="M144 250 V184.5 A88.5 88.5 0 0 1 321 184.5 V250 Z" fill="#54d2ff" fill-opacity=".16" stroke="#0d88b8" stroke-width="3" stroke-dasharray="8 5" hidden/>
          <rect id="guideCharacter" fill="none" stroke="#c83757" stroke-width="3" stroke-dasharray="7 5"/>
         </svg>
-        <canvas id="drawingCanvas" width="512" height="512" tabindex="0" aria-label="像素畫布，滑鼠或手指繪圖；也可用方向鍵移動、空白鍵上色"></canvas>
+        <canvas id="drawingCanvas" width="512" height="512" tabindex="0" aria-label="像素畫布"></canvas>
        </div>
       </div>
 
-      <div class="canvas-info"><span id="toolHint">畫筆 · 按住拖曳就能畫</span><span id="coordinate">32 × 32 像素</span></div>
+      <div class="canvas-info" hidden><span id="toolHint"></span><span id="coordinate">32 × 32</span></div>
 
       <section id="animationPanel" class="animation-panel" aria-labelledby="animationTitle">
-       <div class="panel-heading"><h2 id="animationTitle"><span class="pixel-mark" aria-hidden="true">▤</span>動畫畫格 <small id="frameCount">1 / 4</small></h2><button class="toggle-button active" id="onionToggle" aria-pressed="true" title="顯示前一格的淡淡輪廓"><svg><use href="#i-ghost"/></svg>前一格淡影</button></div>
-       <div id="frameList" class="frame-list" aria-label="選擇要編輯的畫格"></div>
-       <div class="frame-actions">
-        <button class="button compact" id="duplicateFrame"><svg><use href="#i-copy"/></svg>複製此格</button>
-        <button class="button compact" id="addFrame"><svg><use href="#i-plus"/></svg>空白格</button>
-        <div class="frame-order"><button class="icon-button" id="moveFrameLeft" aria-label="畫格往前移" title="畫格往前移"><svg><use href="#i-left"/></svg></button><button class="icon-button" id="moveFrameRight" aria-label="畫格往後移" title="畫格往後移"><svg><use href="#i-right"/></svg></button><button class="icon-button danger" id="deleteFrame" aria-label="刪除目前畫格" title="刪除目前畫格"><svg><use href="#i-trash"/></svg></button></div>
+       <div class="panel-heading">
+        <h2 id="animationTitle">動畫 <small id="frameCount">1 / 4</small></h2>
+        <div class="frame-actions">
+         <button class="button compact" id="duplicateFrame"><svg><use href="#i-copy"/></svg>複製</button>
+         <button class="button compact" id="addFrame"><svg><use href="#i-plus"/></svg>新增</button>
+         <div class="frame-order"><button class="icon-button" id="moveFrameLeft" aria-label="畫格往前移" title="往前移"><svg><use href="#i-left"/></svg></button><button class="icon-button" id="moveFrameRight" aria-label="畫格往後移" title="往後移"><svg><use href="#i-right"/></svg></button><button class="icon-button danger" id="deleteFrame" aria-label="刪除目前畫格" title="刪除"><svg><use href="#i-trash"/></svg></button></div>
+         <button class="toggle-button active" id="onionToggle" aria-pressed="true" title="前一格淡影"><svg><use href="#i-ghost"/></svg>淡影</button>
+        </div>
        </div>
-       <!-- ✨ 魔法動畫師：1 秒把第 1 格變成 4 格流暢動畫！ -->
-       <div class="magic-anim-bar" id="magicAnimBar" aria-label="魔法動畫師">
-        <span class="magic-label">✨ 魔法動畫師</span>
-        <button type="button" class="button compact magic-btn" data-magic="bounce">🦘 彈跳開心</button>
-        <button type="button" class="button compact magic-btn" data-magic="wiggle">💃 左右搖搖</button>
-        <button type="button" class="button compact magic-btn" data-magic="float">✨ 飄浮發光</button>
-        <button type="button" class="button compact magic-btn" data-magic="sparkle">🌟 閃耀登場</button>
+       <div class="timeline-row">
+        <div id="frameList" class="frame-list" aria-label="選擇要編輯的畫格"></div>
+        <div class="magic-anim-bar" id="magicAnimBar" aria-label="一鍵動畫">
+         <span class="magic-label">一鍵動畫</span>
+         <button type="button" class="button compact magic-btn" data-magic="bounce">彈跳</button>
+         <button type="button" class="button compact magic-btn" data-magic="wiggle">搖擺</button>
+         <button type="button" class="button compact magic-btn" data-magic="float">飄浮</button>
+         <button type="button" class="button compact magic-btn" data-magic="sparkle">閃耀</button>
+        </div>
        </div>
       </section>
      </div>
 
-     <aside class="preview-column" aria-label="作品與動畫預覽">
-      <div class="preview-header"><h2>BlockPoke 1.75G 實機</h2><span class="live-tag"><i></i> 1:1 即時模擬</span></div>
+     <aside class="preview-column" aria-label="實機預覽">
+      <div class="preview-header">
+       <h2>實機預覽</h2>
+       <div class="bezel-picker" id="bezelPicker" role="group" aria-label="外殼配色">
+        <button type="button" data-bezel="bezel-pokeball" class="active bezel-dot dot-pokeball" aria-pressed="true" title="紅白球框"></button>
+        <button type="button" data-bezel="bezel-matte" class="bezel-dot dot-matte" aria-pressed="false" title="消光黑"></button>
+        <button type="button" data-bezel="bezel-cream" class="bezel-dot dot-cream" aria-pressed="false" title="奶白木紋"></button>
+       </div>
+      </div>
       <div class="pokeball-console bezel-pokeball" id="consoleBezel">
        <div class="console-topline"><span>BLOCKPOKE 1.75G</span><span class="console-lights" aria-hidden="true">● ● ●</span></div>
        <div class="preview-stage custom-scene device-mode" id="previewStage"><div id="arcade-screen" class="arcade-only" tabindex="0" role="application" aria-label="遊戲圓形觸控螢幕"><canvas id="arcade-game" width="200" height="200"></canvas></div><canvas id="previewBackground" width="64" height="64" aria-label="白天自繪背景"></canvas><canvas id="previewCanvas" width="32" height="32" aria-label="寶可夢動畫預覽"></canvas><canvas id="deviceCanvas" width="466" height="466" aria-label="466 × 466 圓形螢幕模擬"></canvas><svg id="deviceUI" class="device-ui" viewBox="0 0 466 466" aria-hidden="true">
@@ -189,37 +190,31 @@
        <div class="console-bottomline"><span class="console-grille" aria-hidden="true"></span><button id="ballPreview" class="ball-key" aria-label="播放或暫停夥伴動畫"><span></span></button><span class="console-grille" aria-hidden="true"></span></div>
       </div>
 
-      <!-- 掌機外殼配色切換 -->
-      <div class="bezel-picker" id="bezelPicker" role="group" aria-label="選擇預覽掌機外殼配色">
-       <button type="button" data-bezel="bezel-pokeball" class="active" aria-pressed="true">🔴 紅白球框</button>
-       <button type="button" data-bezel="bezel-matte" aria-pressed="false">⚫ 消光黑</button>
-       <button type="button" data-bezel="bezel-cream" aria-pressed="false">🪵 暖木奶白</button>
-      </div>
-
       <section id="arcadeTools" class="arcade-only" aria-label="試玩與角色素材">
-       <div id="arcadeTransport"><button class="button primary" id="arcade-play" disabled>▶ 執行</button><button class="button secondary" id="arcade-shake" title="模擬搖晃 BlockPoke 1.75G 觸發體感事件" disabled>📳 搖一搖</button><button class="button secondary" id="arcade-expand" disabled>放大</button><button class="button secondary" id="arcade-restart" disabled>重來</button></div>
-       <button type="button" class="button secondary full cartridge-cover-btn" id="arcade-cover">🏷️ 下載原創遊戲卡匣封面貼紙 PNG</button>
-       <p id="arcade-status" role="status">載入遊戲中</p><p id="arcade-hint"></p>
-       <label class="arcade-hero">遊戲主角 <span id="arcade-heroMenu"></span></label><small id="arcade-heroHint"></small>
-       <section id="arcadeMaterials" aria-label="角色與物件素材"><div class="mat-bar"><h3>素材 <small>點圖改畫</small></h3><div class="asset-actions"><button class="button compact" id="arcade-addRole">＋ 角色</button><button class="button compact" id="arcade-paintScene">畫場景</button><button class="button compact" id="arcade-settingsBtn">設定</button></div></div><div id="arcade-assets" tabindex="0" aria-label="素材清單，可左右捲動"></div></section>
+       <div id="arcadeTransport"><button class="button primary" id="arcade-play" disabled>▶ 執行</button><button class="button secondary" id="arcade-shake" title="模擬搖晃掌機 (Shift)" disabled>搖一搖</button><button class="button secondary" id="arcade-expand" disabled>放大</button><button class="button secondary" id="arcade-restart" disabled>重來</button></div>
+       <button type="button" class="button secondary full cartridge-cover-btn" id="arcade-cover">下載卡匣封面 PNG</button>
+       <p id="arcade-status" role="status">載入中</p><p id="arcade-hint" hidden></p>
+       <label class="arcade-hero">主角 <span id="arcade-heroMenu"></span></label><small id="arcade-heroHint" hidden></small>
+       <section id="arcadeMaterials" aria-label="角色與物件素材"><div class="mat-bar"><h3>素材</h3><div class="asset-actions"><button class="button compact" id="arcade-addRole">＋ 角色</button><button class="button compact" id="arcade-paintScene">場景</button><button class="button compact" id="arcade-settingsBtn">設定</button></div></div><div id="arcade-assets" tabindex="0" aria-label="素材清單"></div></section>
       </section>
 
-      <dialog id="arcadeTheater" aria-labelledby="theaterTitle"><header><h2 id="theaterTitle">放大試玩 · BlockPoke 1.75G</h2><button class="button compact" id="closeTheater">返回編輯</button></header></dialog>
+      <dialog id="arcadeTheater" aria-labelledby="theaterTitle"><header><h2 id="theaterTitle">放大試玩 · BlockPoke 1.75G</h2><button class="button compact" id="closeTheater">返回</button></header></dialog>
 
-      <p class="playback-status" id="playbackStatus">白天 · 預覽第 1 格</p>
-      <p class="device-connection" id="deviceConnection">○ 尚未連接 BlockPoke 1.75G</p>
-      <div class="preview-name"><span class="mini-ball" aria-hidden="true"></span><div><h3 id="previewName">小布（範例）</h3><p id="previewStats">32 × 32 · 1 格動畫</p></div></div>
+      <p class="playback-status" id="playbackStatus" hidden></p>
+      <div class="preview-name" hidden><span class="mini-ball" aria-hidden="true"></span><div><h3 id="previewName">小布（範例）</h3><p id="previewStats">32 × 32</p></div></div>
 
       <div class="playback-panel">
        <div class="play-row">
         <button class="button play-button full" id="playAnimation" aria-pressed="false"><svg><use id="playIcon" href="#i-play"/></svg><span id="playLabel">播放動畫</span></button>
-        <button type="button" class="button secondary jingle-btn" id="openJingle" title="8-Bit 專屬出場神曲作曲機">🎵 神曲作曲</button>
+        <button type="button" class="button secondary jingle-btn" id="openJingle" title="8-Bit 出場配樂">配樂</button>
        </div>
-       <p id="animationHint" class="playback-hint" role="status"></p>
-       <div id="speedControls"><div class="speed-heading"><label for="fpsInput">動畫速度</label><output id="fpsValue" for="fpsInput">4 格 / 秒</output></div><input id="fpsInput" type="range" min="1" max="12" value="4" step="1"><div class="speed-labels"><span>慢慢動</span><span>活力滿滿</span></div></div>
+       <p id="animationHint" class="playback-hint" role="status" hidden></p>
+       <div id="speedControls"><div class="speed-heading"><label for="fpsInput">速度</label><output id="fpsValue" for="fpsInput">4 FPS</output></div><input id="fpsInput" type="range" min="1" max="12" value="4" step="1"></div>
       </div>
 
-      <details class="preview-options"><summary>預覽設定 · 畫面與時段</summary><div class="device-controls"><label for="previewMode">預覽方式</label><select id="previewMode"><option value="device">BlockPoke 圓形實機</option><option value="art">完整畫布</option></select><label for="deviceScene">實機畫面</label><select id="deviceScene"><option value="home" selected>木屋首頁</option><option value="exploration">計步探索</option></select><label class="device-ui-toggle"><input id="deviceUIToggle" type="checkbox" checked>顯示介面配置</label></div><div class="background-row time-preview"><span>預覽時段</span><div class="time-buttons" role="group" aria-label="切換預覽背景"><button data-time="morning" aria-pressed="false">早晨</button><button data-time="day" class="active" aria-pressed="true">白天</button><button data-time="night" aria-pressed="false">夜晚</button></div><div class="device-clock"><label for="previewHour">試試一天的變化</label><input id="previewHour" type="range" min="0" max="23" value="12"><output id="previewHourLabel" for="previewHour">白天 10:00–17:59</output></div></div></details>
+      <p class="device-connection" id="deviceConnection">○ 未連接裝置</p>
+
+      <details class="preview-options"><summary>預覽設定</summary><div class="device-controls"><label for="previewMode">顯示</label><select id="previewMode"><option value="device">圓形實機</option><option value="art">完整畫布</option></select><label for="deviceScene">畫面</label><select id="deviceScene"><option value="home" selected>木屋首頁</option><option value="exploration">計步探索</option></select><label class="device-ui-toggle"><input id="deviceUIToggle" type="checkbox" checked>介面配置</label></div><div class="background-row time-preview"><span>時段</span><div class="time-buttons" role="group" aria-label="切換預覽時段"><button data-time="morning" aria-pressed="false">早晨</button><button data-time="day" class="active" aria-pressed="true">白天</button><button data-time="night" aria-pressed="false">夜晚</button></div><div class="device-clock"><label for="previewHour">時間</label><input id="previewHour" type="range" min="0" max="23" value="12"><output id="previewHourLabel" for="previewHour">白天 10:00–17:59</output></div></div></details>
      </aside>
     </div>
     <div id="arcadeDialogs"></div>
@@ -233,79 +228,68 @@
   </footer>
   <span class="shell-screw screw-bl" aria-hidden="true"></span><span class="shell-screw screw-br" aria-hidden="true"></span>
  </section>
- <footer class="page-footer"><p><span aria-hidden="true">✦</span> BlockPoke 1.75G 寶可夢木屋創作工坊 · 每個偉大的冒險，都從一個小小的點子開始。</p><span>作品自動存在此瀏覽器 · 換裝置前請先保存作品</span></footer>
+ <footer class="page-footer"><p>BlockPoke 1.75G · 布拉克星球</p><span>自動儲存於本機瀏覽器</span></footer>
 </main>
 
-<!-- ========================================================================= -->
-<!-- REDESIGNED 3-TAB TRANSFER & HUB MODAL (Clean Style A Craft Tabs!)         -->
-<!-- ========================================================================= -->
 <dialog id="transferDialog" class="transfer-dialog" aria-labelledby="transferTitle">
  <div class="dialog-top sticky-top">
-  <div><span class="eyebrow">BLOCKPOKE 1.75G HUB</span><h2 id="transferTitle">傳進掌機・海報卡・系統更新</h2></div>
-  <button class="icon-button" data-close="transferDialog" aria-label="關閉保存與傳送"><svg><use href="#i-close"/></svg></button>
+  <div><h2 id="transferTitle">裝置同步與匯出</h2></div>
+  <button class="icon-button" data-close="transferDialog" aria-label="關閉"><svg><use href="#i-close"/></svg></button>
  </div>
- <div class="hub-tabbar" id="hubTabBar" role="tablist" aria-label="中控台分頁">
-  <button type="button" role="tab" data-hubtab="send" class="active" aria-selected="true">⚡ 傳送到掌機</button>
-  <button type="button" role="tab" data-hubtab="save" aria-selected="false">🖼 收藏＆海報卡</button>
-  <button type="button" role="tab" data-hubtab="sys" aria-selected="false">🔧 系統更新＆Wi-Fi</button>
+ <div class="hub-tabbar" id="hubTabBar" role="tablist" aria-label="功能分頁">
+  <button type="button" role="tab" data-hubtab="send" class="active" aria-selected="true">傳送到掌機</button>
+  <button type="button" role="tab" data-hubtab="save" aria-selected="false">檔案與海報卡</button>
+  <button type="button" role="tab" data-hubtab="sys" aria-selected="false">系統與 Wi-Fi</button>
  </div>
  <div class="dialog-scroll">
-  <div class="hub-steps" id="hubStepsStrip"><span>① 選屬性＆窗景</span><span>② 接上 USB 連接</span><span>③ 一鍵寫入完成</span></div>
+  <div class="hub-steps" id="hubStepsStrip" hidden></div>
   <div class="workbench-footer hub-panels" aria-label="保存與傳送作品">
 
-   <!-- TAB 1: ⚡ 傳送到掌機 -->
    <section class="usb-panel hub-panel" data-hubpanel="send" aria-labelledby="usbTitle">
-    <header class="station-heading"><span class="station-number">01</span><div><span class="eyebrow">SYNC TO BLOCKPOKE 1.75G</span><h2 id="usbTitle">一鍵傳進 BlockPoke 1.75G</h2></div></header>
-    <p class="usb-intro">插上 USB 資料線 → 連接 → 一鍵傳送（同時自動校準台灣真實時間）</p>
+    <h3 id="usbTitle" class="panel-subhead">USB 同步至 BlockPoke 1.75G</h3>
     <div class="hub-send-grid">
      <div>
-      <label class="field-label" for="companionBase">夥伴的能力原型</label>
-      <select class="field-input" id="companionBase"><option value="1">🌱 妙蛙種子 · 草／毒</option><option value="4">🔥 小火龍 · 火</option><option value="7">💧 傑尼龜 · 水</option><option value="25">⚡ 皮卡丘 · 電</option><option value="133" selected>⭐ 伊布 · 一般</option><option value="147">🐉 迷你龍 · 龍</option></select>
+      <label class="field-label" for="companionBase">夥伴能力原型</label>
+      <select class="field-input" id="companionBase"><option value="1">妙蛙種子 · 草／毒</option><option value="4">小火龍 · 火</option><option value="7">傑尼龜 · 水</option><option value="25">皮卡丘 · 電</option><option value="133" selected>伊布 · 一般</option><option value="147">迷你龍 · 龍</option></select>
      </div>
      <div>
-      <label class="field-label" for="homeBgMode">家裡自繪背景模式</label>
-      <select class="field-input" id="homeBgMode"><option value="window" selected>🪟 窗景融合（木屋客廳＋窗外自繪風景）</option><option value="full">🌄 全螢幕基地（滿版自繪場景）</option></select>
+      <label class="field-label" for="homeBgMode">首頁背景顯示</label>
+      <select class="field-input" id="homeBgMode"><option value="window" selected>窗景融合</option><option value="full">全螢幕基地</option></select>
      </div>
     </div>
-    <p id="usbStatus" class="usb-status" role="status" aria-live="polite">接上 BlockPoke 1.75G 的 USB 線後，按下方「連接 BlockPoke 1.75G」。</p>
+    <p id="usbStatus" class="usb-status" role="status" aria-live="polite">請連接 USB 線後點擊下方按鈕。</p>
     <progress id="usbProgress" max="1" value="0" aria-label="作品傳輸進度" hidden></progress>
     <div class="hub-action-row">
      <button id="usbConnect" class="button secondary full">連接 BlockPoke 1.75G</button>
-     <button id="usbSend" class="button primary full" disabled>🚀 傳送我的作品</button>
+     <button id="usbSend" class="button primary full" disabled>傳送作品</button>
     </div>
-    <div class="usb-small-actions"><button id="usbCancel" class="text-button" hidden>取消傳送</button><button id="usbDisconnect" class="text-button" hidden>中斷連接</button></div>
-    <p class="export-note">傳送會一起帶入訓練家、自繪夥伴、四種點心與早中晚背景；傳送完成後到掌機「小鎮 → 夥伴小屋 → 自畫上場」就能出動！</p>
+    <div class="usb-small-actions"><button id="usbCancel" class="text-button" hidden>取消</button><button id="usbDisconnect" class="text-button" hidden>中斷連接</button></div>
    </section>
 
-   <!-- TAB 2: 🖼 收藏＆海報卡 -->
    <section class="export-panel hub-panel" data-hubpanel="save" hidden aria-labelledby="saveTitle">
-    <header class="station-heading"><span class="station-number">02</span><div><span class="eyebrow">SAVE &amp; SHARE</span><h2 id="saveTitle">收藏作品與紀念海報卡</h2></div></header>
-    <p class="station-intro">存成作品檔下次繼續畫，也能下載精美 900×1200 訓練家認證海報卡！</p>
+    <h3 id="saveTitle" class="panel-subhead">檔案備份與圖片匯出</h3>
     <div class="hub-action-row">
-     <button class="button primary full" id="downloadProject"><svg><use href="#i-save"/></svg>保存完整作品檔</button>
-     <button class="button secondary full poster-btn" id="downloadPoster"><svg><use href="#i-spark"/></svg>下載訓練家海報卡 PNG</button>
+     <button class="button primary full" id="downloadProject"><svg><use href="#i-save"/></svg>下載作品檔</button>
+     <button class="button secondary full poster-btn" id="downloadPoster"><svg><use href="#i-spark"/></svg>下載海報卡 PNG</button>
     </div>
-    <div class="download-size"><label for="exportScale">單張 PNG 尺寸</label><select id="exportScale"><option value="8">放大 8 倍</option><option value="1">原始像素尺寸</option></select></div>
+    <div class="download-size"><label for="exportScale">PNG 倍率</label><select id="exportScale"><option value="8">8×</option><option value="1">1×</option></select></div>
     <div class="export-images"><button class="button secondary full" id="downloadPng"><svg><use href="#i-download"/></svg><span id="downloadPngLabel">此格 PNG</span></button><button class="button secondary full" id="downloadSheet"><svg><use href="#i-film"/></svg>逐格圖集</button></div>
-    <button class="text-button import-button" id="importProject"><svg><use href="#i-upload"/></svg>開啟舊作品檔</button><input type="file" id="importFile" accept=".json,.tpsprite,application/json" hidden>
-    <details class="advanced-export"><summary>實機素材容量檢查（.tpdevice）</summary><div class="device-export"><button class="button secondary full" id="downloadDevice"><svg><use href="#i-download"/></svg>下載實機素材包</button><p id="deviceBudget" class="export-note" role="status"></p><ul id="deviceWarnings"></ul></div></details>
+    <button class="text-button import-button" id="importProject"><svg><use href="#i-upload"/></svg>匯入作品檔</button><input type="file" id="importFile" accept=".json,.tpsprite,application/json" hidden>
+    <details class="advanced-export"><summary>進階：實機素材包 (.tpdevice)</summary><div class="device-export"><button class="button secondary full" id="downloadDevice"><svg><use href="#i-download"/></svg>下載 .tpdevice</button><p id="deviceBudget" class="export-note" role="status"></p><ul id="deviceWarnings"></ul></div></details>
    </section>
 
-   <!-- TAB 3: 🔧 系統更新＆Wi-Fi -->
    <section class="sys-panel hub-panel" data-hubpanel="sys" hidden aria-labelledby="sysTitle">
-    <header class="station-heading"><span class="station-number">03</span><div><span class="eyebrow">SYSTEM &amp; WI-FI OTA</span><h2 id="sysTitle">系統更新、對時與無線設定</h2></div></header>
+    <h3 id="sysTitle" class="panel-subhead">韌體更新與 Wi-Fi 設定</h3>
     <div class="system-upgrade-box">
-     <p class="export-note"><strong>安裝或升級 BlockPoke 1.75G 系統</strong>：支援最新 75 招特效、六大玩法與 Wi-Fi 無線更新，更新會完整保留存檔。</p>
-     <button id="openFirmware" class="button primary full">安裝／更新 BlockPoke 1.75G 系統</button>
+     <button id="openFirmware" class="button primary full">安裝／更新 BlockPoke 1.75G 韌體</button>
     </div>
     <div class="wifi-card">
-     <p class="export-note"><strong>Wi-Fi 真實對時 ＆ 無線 OTA 更新設定</strong>（需先在「傳送到掌機」分頁連接 USB）：</p>
-     <button id="usbSyncTime" class="button secondary full" disabled>🕒 立即對時（寫入台灣真實時間）</button>
-     <label class="field-label" for="wifiSsid">2.4GHz Wi-Fi 名稱 (SSID)</label><input class="field-input" id="wifiSsid" maxlength="32" placeholder="輸入家中或教室 Wi-Fi 名稱" autocomplete="off">
-     <label class="field-label" for="wifiPass">Wi-Fi 密碼</label><input class="field-input" id="wifiPass" type="password" maxlength="64" placeholder="輸入 Wi-Fi 密碼" autocomplete="off">
-     <label class="field-label" for="wifiOtaUrl">雲端更新網址（選填，留空即使用官方最新版）</label><input class="field-input" id="wifiOtaUrl" maxlength="128" value="" placeholder="留空即自動使用 BlockPoke 1.75G 官方最新雲端更新" autocomplete="off">
-     <button id="usbSaveWifi" class="button secondary full" disabled>寫入 Wi-Fi 與無線更新設定</button>
-     <p class="export-note">設定後可在掌機「小鎮 → 秘密基地 → 好友作客 → Wi-Fi 更新」免插線升級，或連熱點 <code>BlockPoke-OTA</code> 上傳 <a href="./firmware/waveshare-175g/game.bin" download="BlockPoke-1.75G-firmware.bin">韌體檔</a>。</p>
+     <button id="usbSyncTime" class="button secondary full" disabled>同步台灣時間</button>
+     <label class="field-label" for="wifiSsid">2.4GHz Wi-Fi 名稱 (SSID)</label><input class="field-input" id="wifiSsid" maxlength="32" placeholder="Wi-Fi 名稱" autocomplete="off">
+     <label class="field-label" for="wifiPass">Wi-Fi 密碼</label><input class="field-input" id="wifiPass" type="password" maxlength="64" placeholder="密碼" autocomplete="off">
+     <label class="field-label" for="wifiOtaUrl">雲端更新網址（選填）</label><input class="field-input" id="wifiOtaUrl" maxlength="128" value="" placeholder="留空使用官方更新" autocomplete="off">
+     <button id="usbSaveWifi" class="button secondary full" disabled>寫入 Wi-Fi 設定</button>
+     <p class="export-note">離線更新檔：<a href="./firmware/waveshare-175g/game.bin" download="BlockPoke-1.75G-firmware.bin">BlockPoke-1.75G-firmware.bin</a></p>
     </div>
    </section>
 
@@ -313,46 +297,38 @@
  </div>
 </dialog>
 
-<!-- ========================================================================= -->
-<!-- 🎵 8-BIT 專屬出場神曲作曲機 DIALOG                                          -->
-<!-- ========================================================================= -->
 <dialog id="jingleDialog" class="jingle-dialog" aria-labelledby="jingleTitle">
  <div class="dialog-top sticky-top">
-  <div><span class="eyebrow">8-BIT CHIPTUNE STUDIO</span><h2 id="jingleTitle">🎵 夥伴專屬出場神曲作曲機</h2></div>
-  <button class="icon-button" data-close="jingleDialog" aria-label="關閉作曲機"><svg><use href="#i-close"/></svg></button>
+  <div><h2 id="jingleTitle">8-Bit 配樂編曲</h2></div>
+  <button class="icon-button" data-close="jingleDialog" aria-label="關閉"><svg><use href="#i-close"/></svg></button>
  </div>
  <div class="dialog-scroll jingle-body">
-  <p class="dialog-description">點選彩色格子幫夥伴譜出專屬的 8-Bit 開機／出場神曲！每一行都是和諧音階，怎麼點都超好聽！</p>
   <div class="jingle-presets" id="jinglePresets"></div>
   <div class="jingle-grid-wrap" id="jingleGrid" role="grid" aria-label="8 音階 × 8 拍作曲板"></div>
   <div class="jingle-controls">
-   <button type="button" class="button primary" id="jinglePlayBtn">▶ 播放神曲</button>
-   <label class="jingle-bpm">速度 <select id="jingleBpm"><option value="125">慢慢散步</option><option value="160" selected>活力節奏</option><option value="195">極速衝刺</option></select></label>
-   <button type="button" class="button secondary" id="jingleClearBtn">清空音符</button>
+   <button type="button" class="button primary" id="jinglePlayBtn">▶ 播放</button>
+   <label class="jingle-bpm">速度 <select id="jingleBpm"><option value="125">慢速</option><option value="160" selected>標準</option><option value="195">快速</option></select></label>
+   <button type="button" class="button secondary" id="jingleClearBtn">清空</button>
   </div>
  </div>
 </dialog>
 
-<!-- ========================================================================= -->
-<!-- 🏫 營隊全班圖鑑大合照產生器 DIALOG                                           -->
-<!-- ========================================================================= -->
 <dialog id="classPosterDialog" class="class-poster-dialog" aria-labelledby="classPosterTitle">
  <div class="dialog-top sticky-top">
-  <div><span class="eyebrow">CLASSROOM POKÉDEX GENERATOR</span><h2 id="classPosterTitle">🏫 營隊全班圖鑑大合照產生器</h2></div>
-  <button class="icon-button" data-close="classPosterDialog" aria-label="關閉全班圖鑑"><svg><use href="#i-close"/></svg></button>
+  <div><h2 id="classPosterTitle">全班圖鑑海報</h2></div>
+  <button class="icon-button" data-close="classPosterDialog" aria-label="關閉"><svg><use href="#i-close"/></svg></button>
  </div>
  <div class="dialog-scroll class-poster-body">
-  <p class="dialog-description">直接用目前「我的作品」產生，或一次匯入全班小朋友的 <code>.json</code> 作品檔，自動排成一張超精美結業大合照海報！</p>
   <div class="class-controls">
-   <label class="field-label" for="classPosterName">海報標題</label>
+   <label class="field-label" for="classPosterName">標題</label>
    <input class="field-input" id="classPosterName" value="布拉克星球 2026・小小訓練家全班圖鑑" maxlength="32">
    <div class="class-btn-row">
-    <button type="button" class="button secondary" id="classImportFiles">📂 匯入多份學生作品檔 (.json)</button>
+    <button type="button" class="button secondary" id="classImportFiles">匯入作品檔 (.json)</button>
     <input type="file" id="classFileInput" accept=".json,.tpsprite,application/json" multiple hidden>
-    <button type="button" class="button secondary" id="classResetLocal">只用本機作品</button>
-    <button type="button" class="button primary" id="classDownloadBtn">⬇ 下載高畫質全班大合照 PNG</button>
+    <button type="button" class="button secondary" id="classResetLocal">使用本機作品</button>
+    <button type="button" class="button primary" id="classDownloadBtn">下載 PNG</button>
    </div>
-   <p class="export-note" id="classPosterStatus">目前收錄本機作品</p>
+   <p class="export-note" id="classPosterStatus"></p>
   </div>
   <div class="class-preview-wrap"><canvas id="classPosterCanvas"></canvas></div>
  </div>
@@ -361,51 +337,47 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <dialog id="galleryDialog" class="gallery-dialog" aria-labelledby="galleryTitle">
- <div class="dialog-top sticky-top"><div><span class="eyebrow">MY CREATIONS</span><h2 id="galleryTitle">我的夥伴作品</h2></div><button class="icon-button" data-close="galleryDialog" aria-label="關閉我的作品"><svg><use href="#i-close"/></svg></button></div>
- <p class="dialog-description">每個點子，都值得好好收藏。點選作品繼續畫，或製作營隊全班大合照！</p>
+ <div class="dialog-top sticky-top"><div><h2 id="galleryTitle">我的作品</h2></div><button class="icon-button" data-close="galleryDialog" aria-label="關閉"><svg><use href="#i-close"/></svg></button></div>
  <div id="galleryGrid" class="gallery-grid"></div>
  <div class="dialog-footer">
-  <button type="button" class="button secondary" id="openClassPoster">🏫 營隊全班圖鑑大合照</button>
+  <button type="button" class="button secondary" id="openClassPoster">全班圖鑑海報</button>
   <button class="button primary" id="galleryNew"><svg><use href="#i-plus"/></svg>新增夥伴</button>
  </div>
 </dialog>
 
-<dialog id="newDialog" aria-labelledby="newTitle"><div class="dialog-top"><div><span class="eyebrow">A NEW FRIEND</span><h2 id="newTitle">新夥伴，準備誕生！</h2></div><button class="icon-button" data-close="newDialog" aria-label="取消新增"><svg><use href="#i-close"/></svg></button></div><form id="newForm"><label class="field-label" for="newName">先幫牠取個名字</label><input class="field-input" id="newName" maxlength="24" placeholder="例如：棉花小龍" autocomplete="off"><label class="field-label" for="newSize">選擇畫布</label><select class="field-input" id="newSize"><option value="16">16 × 16 · 小小練習</option><option value="32" selected>32 × 32 · 角色創作</option><option value="64">64 × 64 · 更多細節</option></select><fieldset class="start-options"><legend>從哪裡開始？</legend><label><input type="radio" name="start" value="blank"><span>空白畫布<small>自由畫出你的想像</small></span></label><label class="mascot-start"><input type="radio" name="start" value="xiaobu" checked><img src="./assets/xiaobu-front.png" width="54" height="54" alt="紅色雙馬尾、圓滾滾的小布"><span>小布範例<small>32 × 32 · 可愛大色塊練習</small></span></label></fieldset><div class="form-actions"><button type="submit" class="button primary full"><svg><use href="#i-pencil"/></svg>開始創作</button></div></form></dialog>
+<dialog id="newDialog" aria-labelledby="newTitle"><div class="dialog-top"><div><h2 id="newTitle">新增夥伴</h2></div><button class="icon-button" data-close="newDialog" aria-label="關閉"><svg><use href="#i-close"/></svg></button></div><form id="newForm"><label class="field-label" for="newName">名稱</label><input class="field-input" id="newName" maxlength="24" placeholder="夥伴名稱" autocomplete="off"><label class="field-label" for="newSize">畫布尺寸</label><select class="field-input" id="newSize"><option value="16">16 × 16</option><option value="32" selected>32 × 32</option><option value="64">64 × 64</option></select><fieldset class="start-options"><legend>起手範本</legend><label><input type="radio" name="start" value="blank"><span>空白畫布</span></label><label class="mascot-start"><input type="radio" name="start" value="xiaobu" checked><img src="./assets/xiaobu-front.png" width="44" height="44" alt="小布"><span>小布範例</span></label></fieldset><div class="form-actions"><button type="submit" class="button primary full">建立作品</button></div></form></dialog>
 
 <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmTitle"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="confirm-actions"><button class="button secondary" id="confirmCancel">取消</button><button class="button primary" id="confirmOk">確定</button></div></dialog>
 
 <dialog id="firmwareDialog" class="firmware-dialog" aria-labelledby="firmwareTitle">
- <div class="dialog-top sticky-top"><div><span class="eyebrow">BLOCKPOKE 1.75G SYSTEM</span><h2 id="firmwareTitle">安裝／更新 BlockPoke 1.75G</h2></div><button id="firmwareClose" class="icon-button" aria-label="關閉系統更新">✕</button></div>
+ <div class="dialog-top sticky-top"><div><h2 id="firmwareTitle">韌體安裝與更新</h2></div><button id="firmwareClose" class="icon-button" aria-label="關閉">✕</button></div>
  <div class="dialog-scroll">
-  <p class="dialog-description">由瀏覽器直接完成更新，不需要在電腦安裝任何程式。更新會完整保留夥伴存檔與自繪作品。</p>
-  <p id="firmwareVersion" class="usb-intro">BlockPoke 1.75G 最新旗艦版（75 招特效・六大玩法・Wi-Fi 無線更新）</p>
+  <p id="firmwareVersion" class="usb-intro">BlockPoke 1.75G 最新版</p>
   <select id="firmwareBoard" class="field-input" hidden><option value="waveshare-175g" selected>BlockPoke 1.75G</option></select>
-  <details id="waveshareHighlights" class="fw-highlights" open>
-   <summary>查看最新版更新亮點</summary>
+  <details id="waveshareHighlights" class="fw-highlights">
+   <summary>版本更新內容</summary>
    <ul>
-    <li><strong>75 招獨立像素特效＋真實戰鬥物理</strong>：前衝撞擊、正面朝下泰山壓頂、受擊搖頭晃腦。</li>
-    <li><strong>六大獨門玩法</strong>：體感魔導球、雙機合作巨型 BOSS＋5 大合體技、NFC 魔卡＆神秘蛋、5,000 步環島足跡地圖、4 大性格回憶日記、20 分鐘護眼提醒。</li>
-    <li><strong>探險商店＆自製小遊戲</strong>：每日 10 格商品（最多 3 本技能書）、真實等級 4 招對戰、Scratch 風格自製卡匣（含搖一搖體感）。</li>
-    <li><strong>真實時間＆雙模式 Wi-Fi 無線更新</strong>：USB／網路自動對時，雙 3MB 分區防變磚自動回滾。</li>
+    <li>75 招獨立像素特效與戰鬥物理動畫</li>
+    <li>體感互動、雙機合作 BOSS、NFC 任務與計步足跡</li>
+    <li>探險商店、自製遊戲卡匣與 Wi-Fi 無線更新</li>
    </ul>
   </details>
-  <label class="field-label" for="firmwareMode">這次要做什麼？</label>
-  <select id="firmwareMode" class="field-input"><option value="update">更新現有 BlockPoke 1.75G 系統（保留存檔與作品）</option><option value="install">第一次開箱安裝（替換原廠系統並初始化）</option></select>
-  <label class="usb-check"><input type="checkbox" id="confirmStopWatch"><span id="boardConfirmation">我確認手上的設備是 BlockPoke 1.75G。</span></label>
-  <div id="firstInstallNotice" class="usb-warning" hidden><p>第一次安裝會清除原廠系統與內部資料。若已有遊戲進度，請改選「更新現有系統」。寫入前系統會先備份整台設備。</p><label class="usb-check"><input type="checkbox" id="confirmErase">我要第一次開箱安裝，了解原資料會被清除。</label></div>
-  <ol class="firmware-steps"><li>接上 USB 資料線，勾選上方確認後按「連接並備份」。</li><li>下載 16 MB 還原備份檔並妥善保存。</li><li>勾選確認並按「開始寫入遊戲系統」，完成後自動重開機。</li></ol>
-  <button id="firmwareConnect" class="button secondary full" disabled>連接並備份 BlockPoke 1.75G</button>
-  <p id="firmwareStatus" class="usb-status" role="status" aria-live="polite">系統會先檢查晶片與容量並讀取備份，這一步尚未寫入。</p>
+  <label class="field-label" for="firmwareMode">更新模式</label>
+  <select id="firmwareMode" class="field-input"><option value="update">更新系統（保留存檔與作品）</option><option value="install">首次安裝（清除並初始化）</option></select>
+  <label class="usb-check"><input type="checkbox" id="confirmStopWatch"><span id="boardConfirmation">我確認設備型號為 BlockPoke 1.75G。</span></label>
+  <div id="firstInstallNotice" class="usb-warning" hidden><p>首次安裝會清除原機資料；執行前系統會先建立完整備份。</p><label class="usb-check"><input type="checkbox" id="confirmErase">確認進行首次安裝並清除原有資料。</label></div>
+  <button id="firmwareConnect" class="button secondary full" disabled>連接並備份裝置</button>
+  <p id="firmwareStatus" class="usb-status" role="status" aria-live="polite">請先勾選確認並連接裝置。</p>
   <progress id="firmwareProgress" max="1" value="0" aria-label="系統更新進度" hidden></progress>
-  <button id="firmwareBackup" class="button secondary full" disabled>下載這次還原備份</button>
-  <label class="usb-check"><input type="checkbox" id="confirmBackup" disabled>我已確認還原備份檔下載完成並妥善保存。</label>
-  <button id="firmwareInstall" class="button primary full" disabled>開始寫入遊戲系統</button>
-  <button id="firmwareDownloadLog" class="text-button" disabled>下載 USB 診斷記錄</button>
-  <details class="firmware-help"><summary>找不到設備、黑畫面或想用 Wi-Fi 更新？</summary><p><span id="boardDownloadHelp">BlockPoke 1.75G：先拔下 USB，按住機身側邊 BOOT 鍵再接上 USB，約 1 秒後放開 BOOT；若裝有電池，先關機再按住 BOOT 開機。</span></p><button id="firmwarePreviousBackup" class="text-button">下載此瀏覽器最近一次備份</button><p><a id="firmwareOtaBin" href="./firmware/waveshare-175g/game.bin" download="BlockPoke-1.75G-firmware.bin">下載 Wi-Fi 無線更新用 .bin 檔</a> · <a id="firmwareSource" href="./firmware/waveshare-175g/source.zip">本版原始碼</a> · <a id="firmwareCredits" href="./firmware/waveshare-175g/TamaPoke-CREDITS.md">程式與素材致謝</a> · <a href="./vendor/NOTICE.md">工具授權</a></p></details>
-  <details class="firmware-help"><summary>USB 連線詳細記錄</summary><pre id="firmwareLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">尚未連接。</pre></details>
+  <button id="firmwareBackup" class="button secondary full" disabled>下載 16 MB 還原備份</button>
+  <label class="usb-check"><input type="checkbox" id="confirmBackup" disabled>已確認備份檔下載完成。</label>
+  <button id="firmwareInstall" class="button primary full" disabled>寫入系統</button>
+  <button id="firmwareDownloadLog" class="text-button" disabled>下載診斷記錄</button>
+  <details class="firmware-help"><summary>無法連線或下載模式說明</summary><p><span id="boardDownloadHelp">BlockPoke 1.75G：先拔下 USB，按住機身側邊 BOOT 鍵再接上 USB，約 1 秒後放開 BOOT；若裝有電池，先關機再按住 BOOT 開機。</span></p><button id="firmwarePreviousBackup" class="text-button">下載本機最近備份</button><p><a id="firmwareOtaBin" href="./firmware/waveshare-175g/game.bin" download="BlockPoke-1.75G-firmware.bin">OTA 韌體檔 (.bin)</a> · <a id="firmwareSource" href="./firmware/waveshare-175g/source.zip">原始碼</a> · <a id="firmwareCredits" href="./firmware/waveshare-175g/TamaPoke-CREDITS.md">致謝</a> · <a href="./vendor/NOTICE.md">授權</a></p></details>
+  <details class="firmware-help"><summary>連線日誌</summary><pre id="firmwareLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">尚未連接。</pre></details>
  </div>
 </dialog>
-<noscript><div class="noscript">請開啟瀏覽器的 JavaScript，才能使用像素繪圖工具。</div></noscript>
-<script type="module" src="./app.js?v=20261213-xiaobu6"></script>
-<script type="module" src="./studio.js?v=20261211-blockpoke1"></script>
+<noscript><div class="noscript">請開啟瀏覽器的 JavaScript。</div></noscript>
+<script type="module" src="./app.js?v=20261214-clean1"></script>
+<script type="module" src="./studio.js?v=20261214-clean1"></script>
 </body></html>

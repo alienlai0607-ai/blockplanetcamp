@@ -167,7 +167,7 @@ function renderFrames(updateAll=true) {
   $('moveFrameLeft').disabled=project.activeFrame===0;$('moveFrameRight').disabled=project.activeFrame===project.frames.length-1;
   all('[data-frame-step]').forEach(b=>{const n=(mode==='character'?project.activeFrame:TIMES.indexOf(time))+Number(b.dataset.frameStep);b.disabled=n<0||n>=(mode==='character'?project.frames.length:TIMES.length);});
   $('onionToggle').disabled=project.activeFrame===0;
-  $('fpsInput').value=project.fps;$('fpsValue').textContent=`${project.fps} 格 / 秒`;
+  $('fpsInput').value=project.fps;$('fpsValue').textContent=`${project.fps} FPS`;
   $('downloadSheet').disabled=mode==='trainer'||mode==='food'||project.frames.length<2;
   syncPlayButtons();
 }
@@ -214,12 +214,12 @@ function selectMode(next) {
   document.querySelector('[data-view="preview"]').textContent=arcadeOpen?'◉ 試玩':'◉ 看看效果';
   $('ballPreview').setAttribute('aria-label',arcadeOpen?'執行或暫停遊戲':'播放或暫停夥伴動畫');
   $('ballPreview').disabled=arcadeOpen?$('arcade-play').disabled:$('playAnimation').disabled;
-  $('newLabel').textContent=arcadeOpen?'新遊戲':'新夥伴';
+  $('newLabel').textContent=arcadeOpen?'新遊戲':'新增';
   const url=new URL(window.location.href);url.searchParams.set('mode',next);window.history.replaceState(null,'',url);
   if(arcadeOpen){
     finishStroke();stopPlayback();persist();
     all('[data-mode]').forEach(b=>{const on=b.dataset.mode==='arcade';b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
-    if(!frame.hasAttribute('src'))frame.src='./arcade/index.html?v=20261211-blockpoke1';
+    if(!frame.hasAttribute('src'))frame.src='./arcade/index.html?v=20261214-clean1';
     else requestAnimationFrame(()=>frame.contentWindow.arcadeCommand?.('show'));
     return;
   }
@@ -266,7 +266,7 @@ if($('partnerElementBar')){
   for(const proto of COMPANION_PROTOTYPES){
     const b=document.createElement('button');b.type='button';b.className='el-chip';b.dataset.base=String(proto.id);
     b.style.setProperty('--el-col',proto.color);b.style.setProperty('--el-bg',proto.bg);
-    b.textContent=`${proto.emoji} ${proto.name}`;
+    b.textContent=proto.name;
     b.addEventListener('click',()=>{project.companionBase=proto.id;changed();refreshDevice();syncElementUI();});
     $('partnerElementBar').append(b);
   }
@@ -274,7 +274,7 @@ if($('partnerElementBar')){
 function syncPlayButtons() {
   $('playAnimation').disabled=$('consoleA').disabled=false;
   if(mode==='food'){
-    $('playLabel').textContent=feedTimer?'試餵動畫中…':'🍎 試餵夥伴！';
+    $('playLabel').textContent=feedTimer?'試餵中…':'試餵夥伴';
     $('playIcon').setAttribute('href',feedTimer?'#i-pause':'#i-play');
     $('playAnimation').setAttribute('aria-pressed',String(!!feedTimer));
     $('animationHint').textContent='按「試餵夥伴！」搶先看自己畫的點心飛進夥伴嘴裡冒愛心！';
@@ -346,7 +346,7 @@ $('deleteFrame').addEventListener('click',async()=>{if(project.frames.length>1&&
 $('moveFrameLeft').addEventListener('click',()=>action(()=>moveFrame(project,-1)));$('moveFrameRight').addEventListener('click',()=>action(()=>moveFrame(project,1)));
 all('[data-frame-step]').forEach(b=>b.addEventListener('click',()=>mode==='character'?selectFrame(project.activeFrame+Number(b.dataset.frameStep)):selectTime(TIMES[TIMES.indexOf(time)+Number(b.dataset.frameStep)])));
 $('onionToggle').addEventListener('click',()=>toggle('onionToggle',onion=!onion));
-$('fpsInput').addEventListener('input',e=>{$('fpsValue').textContent=`${e.target.value} 格 / 秒`;});
+$('fpsInput').addEventListener('input',e=>{$('fpsValue').textContent=`${e.target.value} FPS`;});
 $('fpsInput').addEventListener('change',e=>{const fps=Number(e.target.value);if(!Number.isInteger(fps)||fps<1||fps>12)return;const wasPlaying=player.running;action(()=>{project.fps=fps;},project,histories.character);if(wasPlaying)togglePlayback();});
 all('[data-tool]').forEach(b=>b.addEventListener('click',()=>selectTool(b.dataset.tool)));
 all('[data-brush]').forEach(b=>b.addEventListener('click',()=>{brush=Number(b.dataset.brush);all('[data-brush]').forEach(a=>{const on=a===b;a.classList.toggle('active',on);a.setAttribute('aria-pressed',String(on));});}));
