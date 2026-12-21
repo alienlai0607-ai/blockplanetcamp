@@ -1,0 +1,77 @@
+:root{
+  --cream:#FFF8E7;--paper:#FFFDF6;--brown:#3D2817;--soft:#7A5B43;--orange:#E89B3C;--orange-deep:#C9741B;
+  --dark:#2C3E50;--yellow:#F4C842;--green:#5F9A2E;--red:#C8402F;--line:#D9C3A0;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--cream)}
+body{margin:0;color:var(--brown);background:var(--cream);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.6}
+button,select,textarea{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.top{display:flex;align-items:center;gap:14px;max-width:1180px;margin:0 auto;padding:22px 20px 6px}
+.top h1{margin:0;font-size:1.7rem;letter-spacing:.04em;line-height:1.2}
+.eyebrow{margin:0;font-size:.78rem;letter-spacing:.12em;color:var(--soft)}
+.back{margin-left:auto;color:var(--soft);text-decoration:none;border-bottom:2px dashed var(--line);padding-bottom:1px}
+.back:hover{color:var(--brown);border-color:var(--orange)}
+/* 星星的佔位符：深藍灰圓身 + 黃框眼鏡。正式圖到位後整塊換掉。 */
+.mascot{width:54px;height:58px;border-radius:50% 50% 46% 46%;background:var(--dark);border:3px solid var(--brown);position:relative;flex:none;box-shadow:3px 3px 0 var(--brown)}
+.mascot i{position:absolute;left:8px;right:8px;top:20px;height:14px;border:3px solid var(--yellow);border-radius:9px;background:linear-gradient(90deg,transparent 44%,var(--yellow) 44% 56%,transparent 56%)}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1.05fr);gap:20px;max-width:1180px;margin:0 auto;padding:16px 20px 48px;align-items:start}
+.card{background:var(--paper);border:3px solid var(--brown);border-radius:18px;padding:18px 18px 20px;box-shadow:6px 6px 0 var(--brown)}
+.card h2{margin:0 0 14px;font-size:1.08rem;display:flex;align-items:center;gap:10px}
+.step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--orange);border:2px solid var(--brown);font-size:.95rem;flex:none}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.row label{font-weight:700}
+select{background:var(--cream);border:2px solid var(--brown);border-radius:10px;padding:5px 10px}
+.clue{margin-bottom:12px}
+.clue label{display:flex;align-items:baseline;gap:8px;font-weight:700;margin-bottom:4px}
+.clue small,.inline,.hint{font-weight:400;font-size:.82rem;color:var(--soft)}
+textarea{width:100%;resize:vertical;background:var(--cream);border:2px dashed var(--soft);border-radius:12px;padding:9px 11px;line-height:1.5}
+textarea:focus,select:focus,button:focus-visible,summary:focus-visible,.back:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.fit{margin:3px 2px 0;font-size:.82rem;min-height:1.3em;color:var(--soft)}
+.fit.bad{color:var(--red);font-weight:700}
+.names{margin-top:6px;border-top:2px dashed var(--line);padding-top:10px}
+.names summary{cursor:pointer;font-weight:700}
+.names textarea{margin-top:8px}
+.hint{margin:4px 2px 0}
+/* 圓形掌機預覽：這一頁唯一的主角。 */
+.watch{width:min(100%,330px);aspect-ratio:1;margin:4px auto 0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3a3570,#1d2147 70%);border:10px solid var(--brown);box-shadow:6px 6px 0 var(--orange);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2%;color:#fff8d4;overflow:hidden}
+.watch-title{margin:0;font-size:.82rem;font-weight:700;padding:1px 26px;border:2px solid var(--yellow);border-radius:20px;background:#204e8a}
+.watch-sub{margin:0;font-size:.72rem;color:#ffec80}
+#screen{width:86%;height:auto;image-rendering:pixelated;background:#fffbe9;border:3px solid #b87430;border-radius:9px;padding:2%}
+.watch-keys{display:flex;gap:4px;font-size:.6rem;color:#60471c}
+.watch-keys span{background:var(--yellow);border:1.5px solid #846029;border-radius:6px;padding:1px 7px}
+.watch-keys span:first-child{background:#158e8d;border-color:#24565e;color:#fffced}
+.pages{display:flex;justify-content:center;gap:8px;margin-top:16px;min-height:38px}
+.pages button{border:2px solid var(--brown);background:var(--cream);border-radius:10px;padding:3px 14px;cursor:pointer}
+.pages button[aria-pressed="true"]{background:var(--orange);font-weight:700}
+.state{margin:0 0 10px;font-weight:700}
+.state.ok{color:var(--green)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:12px}
+.button{border:3px solid var(--brown);border-radius:14px;padding:9px 18px;font-weight:700;cursor:pointer;background:var(--cream);box-shadow:4px 4px 0 var(--brown);transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .14s}
+.button:hover:not(:disabled){transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--brown)}
+.button:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--brown)}
+.button:disabled{opacity:.5;cursor:not-allowed}
+.button.primary{display:block;width:100%;background:var(--orange);font-size:1.12rem;padding:13px 18px}
+.button.ghost{display:block;width:100%;margin-top:12px;box-shadow:none;border-style:dashed}
+.message{min-height:1.6em;margin:10px 2px 0;font-size:.92rem}
+.message.bad{color:var(--red);font-weight:700}
+.onair{display:flex;align-items:center;gap:14px;margin-top:8px;padding:12px 14px;border:2px dashed var(--orange-deep);border-radius:14px;background:var(--cream)}
+.onair p{margin:0;font-size:1rem}
+.onair strong{font-size:2rem;line-height:1;margin-right:2px}
+.onair small{display:block;color:var(--soft)}
+.pulse{position:relative;width:46px;height:46px;flex:none}
+.pulse b{position:absolute;inset:16px;border-radius:50%;background:var(--orange);border:2px solid var(--brown)}
+.pulse i{position:absolute;inset:0;border-radius:50%;border:3px solid var(--orange);animation:ring 1.8s ease-out infinite}
+.pulse i+i{animation-delay:.9s}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1);opacity:0}}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:12px 0 0}
+.chips li{border:2px solid var(--brown);border-radius:20px;padding:1px 11px;background:#E7F2D9;font-size:.9rem}
+.missing h3{margin:14px 0 0;font-size:.95rem;color:var(--red)}
+.missing .chips{margin-top:6px}
+.missing .chips li{background:#FBE1DA;border-style:dashed}
+.howto{margin:18px 0 0;padding:12px 0 0 1.3em;border-top:2px dashed var(--line);font-size:.88rem;color:var(--soft)}
+.howto li{margin-bottom:3px}
+@media (max-width:980px){main{grid-template-columns:1fr 1fr}.send{grid-column:1/-1}}
+@media (max-width:640px){main{grid-template-columns:1fr}.top h1{font-size:1.35rem}.back{display:none}}
+@media (prefers-reduced-motion:reduce){.pulse i{animation:none;opacity:.5}.button{transition:none}}

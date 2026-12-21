@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>今日任務發射台 · BlockPoke 1.75G · 布拉克星球</title>
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/tab-planet.png">
+<link rel="stylesheet" href="./page.css?v=1">
+</head>
+<body>
+<header class="top">
+  <!-- 此處應替換為布拉克星球角色:星星 手拿發射器(老師工具頁的小配角) -->
+  <div class="mascot" aria-hidden="true"><i></i></div>
+  <div>
+    <p class="eyebrow">BlockPoke 1.75G · 老師工具</p>
+    <h1>今日任務發射台</h1>
+  </div>
+  <a class="back" href="../">← 回創作工坊</a>
+</header>
+
+<main>
+  <section class="card compose" aria-labelledby="composeTitle">
+    <h2 id="composeTitle"><span class="step">1</span>寫下今天的線索</h2>
+    <div class="row">
+      <label for="day">第幾天</label>
+      <select id="day">
+        <option value="0">不顯示</option><option value="1">Day 1</option><option value="2" selected>Day 2</option>
+        <option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option>
+      </select>
+    </div>
+    <div class="clue">
+      <label for="clue1">線索 1<small>孩子一收到就看到</small></label>
+      <textarea id="clue1" rows="3" maxlength="120" placeholder="有一棵樹把房子吃掉了，它在哪裡？"></textarea>
+      <p class="fit" id="fit1" role="status"></p>
+    </div>
+    <div class="clue">
+      <label for="clue2">線索 2<small>選填，按「下一頁」才看到</small></label>
+      <textarea id="clue2" rows="3" maxlength="120"></textarea>
+      <p class="fit" id="fit2" role="status"></p>
+    </div>
+    <div class="clue">
+      <label for="clue3">線索 3<small>選填，最直接的提示</small></label>
+      <textarea id="clue3" rows="3" maxlength="120"></textarea>
+      <p class="fit" id="fit3" role="status"></p>
+    </div>
+    <details class="names">
+      <summary>班級名單（選填，用來找出誰還沒收到）</summary>
+      <label for="names" class="sr">班級名單</label>
+      <textarea id="names" rows="4" placeholder="一行一個訓練家名字，要和孩子在掌機上取的名字一樣"></textarea>
+      <p class="hint">名單只存在這台電腦的瀏覽器裡。</p>
+    </details>
+  </section>
+
+  <section class="card preview" aria-labelledby="previewTitle">
+    <h2 id="previewTitle"><span class="step">2</span>孩子的掌機會看到</h2>
+    <div class="watch" id="watch">
+      <p class="watch-title">今日任務</p>
+      <p class="watch-sub" id="watchSub">Day 2 · 線索 1 / 1</p>
+      <canvas id="screen" width="200" height="80" aria-label="線索預覽"></canvas>
+      <div class="watch-keys" aria-hidden="true"><span>下一頁</span><span>接收新任務</span><span>傳給隊友</span></div>
+    </div>
+    <div class="pages" id="pages" role="group" aria-label="預覽哪一頁"></div>
+  </section>
+
+  <section class="card send" aria-labelledby="sendTitle">
+    <h2 id="sendTitle"><span class="step">3</span>發布給全班</h2>
+    <p class="state" id="deviceState">○ 尚未連接發射台</p>
+    <div class="actions">
+      <button class="button secondary" id="connect">連接發射台</button>
+      <label class="inline" for="seconds">廣播
+        <select id="seconds"><option value="60">1 分鐘</option><option value="120" selected>2 分鐘</option><option value="300">5 分鐘</option><option value="600">10 分鐘</option></select>
+      </label>
+    </div>
+    <button class="button primary" id="publish" disabled>發布今日線索</button>
+    <button class="button ghost" id="stop" hidden>停止廣播</button>
+    <p class="message" id="message" role="status" aria-live="polite"></p>
+
+    <div class="onair" id="onair" hidden>
+      <div class="pulse" aria-hidden="true"><i></i><i></i><b></b></div>
+      <p><strong id="count">0</strong><span id="countOf"></span> 台已收到<small id="left"></small></p>
+    </div>
+    <ul class="chips" id="received" aria-label="已收到的掌機"></ul>
+    <div class="missing" id="missingBox" hidden>
+      <h3>還沒收到</h3>
+      <ul class="chips" id="missing"></ul>
+    </div>
+    <ol class="howto">
+      <li>把多的一台 BlockPoke 用 USB 接上這台電腦，停在首頁。</li>
+      <li>請孩子到「小鎮 → 今日任務 → 接收今日任務」。</li>
+      <li>按下發布。孩子晚一點才按接收也收得到，只要還在廣播時間內。</li>
+    </ol>
+  </section>
+</main>
+<script type="module" src="./page.js?v=1"></script>
+</body>
+</html>
