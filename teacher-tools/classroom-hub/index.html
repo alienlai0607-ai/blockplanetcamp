@@ -4,542 +4,498 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BlockPoke 1.75G 老師控制台</title>
-  <link rel="stylesheet" href="./hub.css?v=3">
+  <link rel="stylesheet" href="./hub.css?v=4">
 </head>
 <body>
-  <!-- Crisp SVG Icon Sprite -->
   <svg style="display:none" aria-hidden="true">
     <defs>
-      <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V7l-8-4Z"/></symbol>
+      <symbol id="ic-home" viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V7l-8-4Z"/></symbol>
       <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
       <symbol id="ic-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></symbol>
       <symbol id="ic-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4.5L16 13H5"/></symbol>
       <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
       <symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 2c2 3 5 5.6 5 10a5 5 0 1 1-10 0c0-2.5 1.3-4.6 2.7-6.2C9.8 8 11 8.8 11 8.8S10.2 5.4 12 2Z"/></symbol>
-      <symbol id="ic-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M12 8H7.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8Zm0 0h4.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8Z"/></symbol>
-      <symbol id="ic-radio" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0M2 12a10 10 0 0 1 20 0"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
-      <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></symbol>
       <symbol id="ic-vol-x" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM22 9l-6 6M16 9l6 6"/></symbol>
-      <symbol id="ic-vol-2" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></symbol>
+      <symbol id="ic-vol-2" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7"/></symbol>
       <symbol id="ic-screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></symbol>
       <symbol id="ic-usb" viewBox="0 0 24 24"><path d="M12 3v14M9 6l3-3 3 3M12 12l5-3v-2M12 14l-5-3V9"/><circle cx="12" cy="19" r="2"/></symbol>
       <symbol id="ic-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
-      <symbol id="ic-cloud" viewBox="0 0 24 24"><path d="M17.5 19H7a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1-.5 10Z"/></symbol>
+      <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 2 5.3M20 4v7h-7"/></symbol>
       <symbol id="ic-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
-      <symbol id="ic-mega" viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h2l7 4V5l-7 4H5a2 2 0 0 0-2 2ZM18 9a4 4 0 0 1 0 6"/></symbol>
     </defs>
   </svg>
 
-  <div class="app-layout">
-    <!-- LEFT DARK COMMAND SIDEBAR -->
+  <div class="app-shell">
+    <!-- LEFT NAVIGATION -->
     <aside class="sidebar">
-      <div class="brand-lockup">
-        <div class="pokeball-mark" aria-hidden="true"></div>
+      <div class="brand">
+        <div class="pokeball" aria-hidden="true"></div>
         <div>
-          <div class="brand-name">BlockPoke <span class="brand-chip">1.75G</span></div>
-          <div class="brand-tagline">老師教室控制台・方案 C</div>
+          <div class="brand-title">BlockPoke 1.75G</div>
+          <div class="brand-sub">老師教室控制台</div>
         </div>
       </div>
 
-      <div class="nav-section-label">教室指揮中心</div>
       <nav class="side-nav" role="tablist">
-        <button class="nav-item active" data-tab="control" data-title="課堂控場與點名牆" data-sub="零網路 ESP-NOW 即時鎖定、定時解鎖、靜音與全班狀態監看">
-          <span class="nav-item-left"><svg class="icon"><use href="#ic-shield"/></svg>課堂控場＆點名</span>
-          <span class="nav-pill" id="navOnlinePill">0</span>
+        <button class="nav-btn active" data-tab="control" data-title="上課控場" data-sub="一鍵鎖定、定時解鎖、全班靜音與點名">
+          <span class="nav-btn-left"><svg class="icon"><use href="#ic-home"/></svg>上課控場</span>
+          <span class="nav-badge" id="navOnlinePill">0 人</span>
         </button>
-        <button class="nav-item" data-tab="mission" data-title="任務廣播與劇本庫" data-sub="派發日常與限時挑戰，學生完成自動計分登上即時排行榜">
-          <span class="nav-item-left"><svg class="icon"><use href="#ic-flag"/></svg>任務廣播＆劇本</span>
-          <span class="nav-pill" id="navMissionPill">--</span>
+        <button class="nav-btn" data-tab="mission" data-title="派發任務" data-sub="選一個好玩的小任務，一鍵派給全班挑戰">
+          <span class="nav-btn-left"><svg class="icon"><use href="#ic-flag"/></svg>派發任務</span>
+          <span class="nav-badge" id="navMissionPill" style="display:none">0%</span>
         </button>
-        <button class="nav-item" data-tab="quiz" data-title="課堂即時搶答 (A/B/C/D)" data-sub="一鍵推送題目至學生圓屏，即時統計長條圖並自動發獎">
-          <span class="nav-item-left"><svg class="icon"><use href="#ic-bolt"/></svg>即時搶答</span>
-          <span class="nav-pill" id="navQuizPill">0</span>
+        <button class="nav-btn" data-tab="quiz" data-title="課堂搶答" data-sub="全班在圓屏直接按 A / B / C / D 搶答">
+          <span class="nav-btn-left"><svg class="icon"><use href="#ic-bolt"/></svg>課堂搶答</span>
+          <span class="nav-badge" id="navQuizPill" style="display:none">0</span>
         </button>
-        <button class="nav-item" data-tab="boss" data-title="全班同步世界 BOSS 戰" data-sub="搭配教室投影幕，全班連點／搖晃掌機合體輸出傷害">
-          <span class="nav-item-left"><svg class="icon"><use href="#ic-flame"/></svg>世界 BOSS 戰</span>
-          <span class="nav-pill" id="navBossPill">待命</span>
+        <button class="nav-btn" data-tab="boss" data-title="全班打 BOSS" data-sub="開啟投影幕，全班一起搖掌機合體打倒大魔王">
+          <span class="nav-btn-left"><svg class="icon"><use href="#ic-flame"/></svg>全班打 BOSS</span>
         </button>
-        <button class="nav-item" data-tab="tools" data-title="空投・公告・雙備援與方案 C" data-sub="獎勵空投、課堂公告、NFC／PIN 雙重解鎖與 Wi-Fi 雲端同步">
-          <span class="nav-item-left"><svg class="icon"><use href="#ic-gift"/></svg>空投與系統備援</span>
+
+        <div class="nav-divider"></div>
+
+        <button class="nav-btn" data-tab="more" data-title="更多工具與設定" data-sub="發送公告、送獎勵、緊急解鎖密碼與多班設定">
+          <span class="nav-btn-left"><svg class="icon"><use href="#ic-sliders"/></svg>更多與設定</span>
         </button>
       </nav>
 
-      <div class="hw-dock">
-        <div class="conn-card">
-          <div class="conn-top">
-            <span id="connBadge" class="conn-dot">未連線</span>
-          </div>
-          <div class="channel-row">
-            <span>班級頻道 (01~99)</span>
-            <input id="classIdInput" class="channel-input" type="number" min="1" max="99" value="1">
-          </div>
-        </div>
-        <button id="btnConnectUsb" class="dock-btn dock-btn-usb">
-          <svg class="icon icon-sm"><use href="#ic-usb"/></svg><span>連接老師機 USB</span>
+      <div class="connect-dock">
+        <div id="connBadge" class="conn-status">還沒連接老師機</div>
+        <button id="btnConnectUsb" class="dock-primary">
+          <svg class="icon icon-sm"><use href="#ic-usb"/></svg><span>插上老師機連線</span>
         </button>
-        <button id="btnSimToggle" class="dock-btn dock-btn-sim">
-          <svg class="icon icon-sm"><use href="#ic-users"/></svg><span>模擬 12 人班級</span>
+        <button id="btnSimToggle" class="dock-secondary">
+          <svg class="icon icon-sm"><use href="#ic-users"/></svg><span>先用模擬班級試玩</span>
         </button>
-        <a class="dock-back" href="../pokemon-trainer/">
-          <svg class="icon icon-sm"><use href="#ic-arrow-l"/></svg>返回創作工坊
+        <a class="dock-link" href="../pokemon-trainer/">
+          <svg class="icon icon-sm"><use href="#ic-arrow-l"/></svg>回到創作工坊
         </a>
       </div>
     </aside>
 
     <!-- CENTER WORKSPACE -->
-    <main class="main-area">
-      <header class="page-header">
-        <div class="page-title-wrap">
-          <h1 id="pageTitle">課堂控場與點名牆</h1>
-          <div id="pageSubtitle" class="page-subtitle">零網路 ESP-NOW 即時鎖定、定時解鎖、靜音與全班狀態監看</div>
+    <main class="workspace">
+      <header class="ws-header">
+        <div>
+          <h1 id="pageTitle">上課控場</h1>
+          <p id="pageSubtitle">一鍵鎖定、定時解鎖、全班靜音與點名</p>
         </div>
-        <div class="header-actions">
+        <div class="btn-row">
           <button id="btnRollCall" class="btn-soft">
-            <svg class="icon icon-sm"><use href="#ic-radio"/></svg>全班點名
-          </button>
-          <button id="btnSyncClock" class="btn-soft">
-            <svg class="icon icon-sm"><use href="#ic-clock"/></svg>台灣對時
+            <svg class="icon icon-sm"><use href="#ic-refresh"/></svg>點名＆對時
           </button>
           <button id="btnProjector" class="btn-dark">
-            <svg class="icon icon-sm"><use href="#ic-screen"/></svg>投影大螢幕
+            <svg class="icon icon-sm"><use href="#ic-screen"/></svg>開投影幕
           </button>
         </div>
       </header>
 
-      <!-- Clean 4-Card KPI Strip -->
-      <section class="kpi-strip">
-        <div class="kpi-card">
-          <div class="kpi-icon blue"><svg class="icon icon-lg"><use href="#ic-users"/></svg></div>
-          <div class="kpi-meta">
-            <div class="kpi-label">在線學生機</div>
-            <div class="kpi-val" id="mOnline">0</div>
-            <div class="kpi-sub" id="mClassLabel">頻道 01・CH6</div>
+      <!-- Beginner 3-Step Quick Start (auto-hides once connected or simulating!) -->
+      <section id="welcomeBanner" class="welcome-banner">
+        <div>
+          <div style="font-size:15px;font-weight:800">第一次使用？3 步驟馬上開始：</div>
+          <div class="welcome-steps">
+            <span class="step-pill"><span class="step-num">1</span>拿一台老師機接上電腦 USB</span>
+            <span class="step-pill"><span class="step-num">2</span>按左下角「插上老師機連線」</span>
+            <span class="step-pill"><span class="step-num">3</span>不用連 Wi-Fi，按下方按鈕全班就同步！</span>
           </div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-icon green" id="mLockIcon"><svg class="icon icon-lg"><use href="#ic-unlock"/></svg></div>
-          <div class="kpi-meta">
-            <div class="kpi-label">教室權限</div>
-            <div class="kpi-val" id="mLockState">自由活動</div>
-            <div class="kpi-sub" id="mLockSub">全班正常使用中</div>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-icon amber"><svg class="icon icon-lg"><use href="#ic-vol-2"/></svg></div>
-          <div class="kpi-meta">
-            <div class="kpi-label">音效控場</div>
-            <div class="kpi-val" id="mMuteState">正常音效</div>
-            <div class="kpi-sub" id="mMuteSub">可隨時全班靜音</div>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-icon violet"><svg class="icon icon-lg"><use href="#ic-flag"/></svg></div>
-          <div class="kpi-meta">
-            <div class="kpi-label">任務達成率</div>
-            <div class="kpi-val" id="mMissionRate">--</div>
-            <div class="kpi-sub" id="mMissionSub">尚未發布任務</div>
-          </div>
-        </div>
+        <button id="btnQuickSim" class="btn-blue">先用 12 人模擬班級試玩</button>
       </section>
 
-      <!-- TAB 1: Control & Roster -->
+      <!-- ================= TAB 1: 上課控場 ================= -->
       <section id="tab-control" class="tab-panel active">
-        <div id="lockHero" class="control-hero">
-          <div class="hero-status-bar">
-            <div class="hero-state-pill">
-              <div class="state-orb" id="lockOrb"><svg class="icon icon-lg"><use href="#ic-unlock"/></svg></div>
-              <div>
-                <div class="hero-state-title" id="lockBannerText">全班目前為自由使用狀態</div>
-                <div class="hero-state-sub" id="lockBannerTimer">NVS 記憶＋硬體 RTC 時鐘保護，學生重開機不會解除鎖定</div>
-              </div>
-            </div>
-            <div class="btn-row">
-              <button id="btnMuteAll" class="btn-soft">
-                <svg class="icon icon-sm"><use href="#ic-vol-x"/></svg>全班靜音
-              </button>
-              <button id="btnUnmuteAll" class="btn-soft">
-                <svg class="icon icon-sm"><use href="#ic-vol-2"/></svg>解除靜音
-              </button>
-              <button id="btnLockManual" class="btn-danger">
-                <svg class="icon icon-sm"><use href="#ic-lock"/></svg>立即全班鎖定
-              </button>
-              <button id="btnUnlockAll" class="btn-success">
-                <svg class="icon icon-sm"><use href="#ic-unlock"/></svg>一鍵全班解鎖
-              </button>
-            </div>
-          </div>
-
-          <div class="form-row" style="margin-bottom:0">
-            <label class="field">
-              鎖定畫面顯示訊息（學生圓屏可見）
-              <input id="lockReasonInput" type="text" maxlength="22" value="上課專心聽老師講解！">
-            </label>
-            <label class="field">
-              指定自動解鎖時刻（今日）
-              <div style="display:flex;gap:8px">
-                <input id="lockUntilTime" type="time">
-                <button id="btnLockByClock" class="btn-amber" style="white-space:nowrap">鎖至此時刻</button>
-              </div>
-            </label>
-          </div>
-
-          <div class="quick-timer-strip">
-            <span class="quick-timer-label">快速定時封鎖：</span>
-            <button class="chip-btn btn-timed-lock" data-min="5">5 分鐘</button>
-            <button class="chip-btn btn-timed-lock" data-min="15">15 分鐘</button>
-            <button class="chip-btn btn-timed-lock" data-min="30">30 分鐘</button>
-            <button class="chip-btn btn-timed-lock" data-min="45">45 分鐘（一節課）</button>
-          </div>
+        <div id="statusStrip" class="status-strip">
+          <span id="statusStripText">目前狀態：全班自由活動中</span>
+          <span id="statusStripTimer"></span>
         </div>
 
+        <!-- 3 Crystal-Clear Primary Actions -->
+        <div class="big-actions">
+          <button id="btnLockManual" class="action-tile tile-red">
+            <div class="tile-icon"><svg class="icon icon-lg"><use href="#ic-lock"/></svg></div>
+            <div>
+              <div class="tile-title">上課鎖定全班</div>
+              <div class="tile-desc">畫面顯示專心聽課，重開機也不會解開</div>
+            </div>
+          </button>
+
+          <button id="btnUnlockAll" class="action-tile tile-green is-on">
+            <div class="tile-icon"><svg class="icon icon-lg"><use href="#ic-unlock"/></svg></div>
+            <div>
+              <div class="tile-title">下課全部解鎖</div>
+              <div class="tile-desc">全班立刻恢復遊玩與冒險</div>
+            </div>
+          </button>
+
+          <button id="btnMuteToggle" class="action-tile tile-amber">
+            <div class="tile-icon" id="muteTileIcon"><svg class="icon icon-lg"><use href="#ic-vol-2"/></svg></div>
+            <div>
+              <div class="tile-title" id="muteTileTitle">全班靜音：關</div>
+              <div class="tile-desc" id="muteTileDesc">點一下立刻讓全班掌機安靜</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Simple Timed Lock Bar -->
+        <div class="timer-bar">
+          <div class="timer-bar-left">
+            <span class="timer-label">定時鎖定（時間到自動解鎖）：</span>
+            <button class="time-chip btn-timed-lock" data-min="5">5 分鐘</button>
+            <button class="time-chip btn-timed-lock" data-min="15">15 分鐘</button>
+            <button class="time-chip btn-timed-lock" data-min="30">30 分鐘</button>
+            <button class="time-chip btn-timed-lock" data-min="45">45 分鐘</button>
+          </div>
+          <details style="width:100%;margin-top:4px">
+            <summary style="font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer">進階：自訂鎖定提示字或指定解鎖時間</summary>
+            <div class="grid-2" style="margin-top:12px">
+              <label class="field">
+                鎖定畫面想給小朋友看的話
+                <input id="lockReasonInput" type="text" maxlength="22" value="上課專心聽老師講解！">
+              </label>
+              <label class="field">
+                鎖到幾點自動解鎖？
+                <div style="display:flex;gap:8px">
+                  <input id="lockUntilTime" type="time">
+                  <button id="btnLockByClock" class="btn-amber" style="white-space:nowrap">套用時刻</button>
+                </div>
+              </label>
+            </div>
+          </details>
+        </div>
+
+        <!-- Live Student Roster -->
         <div class="card">
           <div class="card-head">
-            <div>
-              <h2 class="card-title"><svg class="icon"><use href="#ic-users"/></svg>全班學生即時狀態牆</h2>
-            </div>
-            <div class="btn-row">
-              <span id="rosterSummary" class="card-desc">尚未收到回報</span>
-              <button id="btnClearRoster" class="btn-soft btn-sm">清空列表</button>
-            </div>
+            <h2 class="card-title"><svg class="icon"><use href="#ic-users"/></svg>全班小朋友狀態</h2>
+            <span id="rosterSummary" class="card-hint">尚未點名</span>
           </div>
           <div id="studentGrid" class="student-grid">
-            <div class="empty-state">連接老師機後點「全班點名」，或點左下角「模擬 12 人班級」立即體驗即時控場與點名牆。</div>
+            <div class="empty-state">連線後點右上角「點名＆對時」，或先按上方「用 12 人模擬班級試玩」。</div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: Missions -->
+      <!-- ================= TAB 2: 派發任務 ================= -->
       <section id="tab-mission" class="tab-panel">
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><svg class="icon"><use href="#ic-flag"/></svg>營隊任務劇本庫</h2>
-            <span class="card-desc">點擊範本直接套用</span>
+            <h2 class="card-title">點一下就派給全班！</h2>
+            <button id="btnClearMission" class="btn-soft btn-sm">結束目前任務</button>
           </div>
-          <div id="missionPresets" class="preset-grid"></div>
-        </div>
+          <div id="missionMenu" class="mission-menu"></div>
 
-        <div class="grid-2" style="margin-top:16px">
-          <div class="card">
-            <div class="card-head"><h2 class="card-title">任務內容與獎勵設定</h2></div>
-            <div class="form-row">
+          <!-- Progressive Disclosure: Custom Mission Builder -->
+          <details class="adv-box">
+            <summary>＋ 想自己出題？點這裡展開「自訂任務」</summary>
+            <div class="grid-2" style="margin-bottom:12px">
               <label class="field">
-                任務標題
-                <input id="msTitle" type="text" maxlength="18" value="訓練家報到打卡！">
+                任務名稱
+                <input id="msTitle" type="text" maxlength="18" value="教室尋寶大挑戰">
               </label>
               <label class="field">
-                任務類型
+                小朋友要完成什麼？
                 <select id="msKind">
-                  <option value="5">課堂打卡（圓屏一鍵完成）</option>
-                  <option value="0">計步運動（步數累積）</option>
-                  <option value="1">照顧餵食（餵點心次數）</option>
-                  <option value="2">清潔洗澡（洗澡次數）</option>
-                  <option value="3">對戰勝場（贏得對戰次數）</option>
-                  <option value="4">NFC 尋寶（完成 NFC 任務）</option>
+                  <option value="5">在圓屏按一下打卡</option>
+                  <option value="0">走路計步</option>
+                  <option value="1">餵夥伴吃點心</option>
+                  <option value="2">幫夥伴洗澡</option>
+                  <option value="3">贏得對戰</option>
+                  <option value="4">感應 NFC 任務卡</option>
                 </select>
               </label>
             </div>
-            <div class="form-row">
+            <div class="grid-2" style="margin-bottom:12px">
               <label class="field">
-                任務說明
-                <input id="msDesc" type="text" maxlength="22" value="點選圓屏立即打卡領取開營能量">
+                一句話說明
+                <input id="msDesc" type="text" maxlength="22" value="完成任務就能領大獎！">
               </label>
               <label class="field">
-                目標數量
+                目標次數 / 步數
                 <input id="msTarget" type="number" min="1" max="5000" value="1">
               </label>
             </div>
-            <div class="form-row">
+            <div class="grid-2" style="margin-bottom:14px">
               <label class="field">
-                完成獎勵種類
+                完成送什麼獎勵？
                 <select id="msRewardKind">
                   <option value="0">探索能量</option>
-                  <option value="1">技能書秘笈 (TM01~TM24)</option>
+                  <option value="1">技能書秘笈</option>
                   <option value="2">神秘蛋盲盒</option>
-                  <option value="3">體力心情全恢復</option>
+                  <option value="3">體力心情全滿</option>
                 </select>
               </label>
               <label class="field">
-                獎勵數值 / 技能書
-                <input id="msRewardAmount" type="number" min="1" max="500" value="40">
+                獎勵數量 / 選擇技能書
+                <input id="msRewardAmount" type="number" min="1" max="500" value="50">
                 <select id="msRewardBook" style="display:none"></select>
               </label>
             </div>
-            <div class="btn-row">
-              <button id="btnSendMission" class="btn-primary">廣播任務給全班</button>
-              <button id="btnClearMission" class="btn-soft">清除進行中任務</button>
-            </div>
-          </div>
+            <button id="btnSendCustomMission" class="btn-blue">派發這個自訂任務給全班</button>
+          </details>
+        </div>
 
-          <div class="card">
-            <div class="card-head">
-              <h2 class="card-title">即時任務完成排行榜</h2>
-              <span id="missionRankCount" class="card-desc">0 人完成</span>
-            </div>
-            <ul id="missionLeaderboard" class="rank-list">
-              <li class="empty-state">發布任務後，最快完成的訓練家會即時登上排行榜。</li>
-            </ul>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">誰最快完成？（即時排行榜）</h2>
+            <span id="missionRankCount" class="card-hint">0 人完成</span>
           </div>
+          <ul id="missionLeaderboard" class="rank-list">
+            <li class="empty-state">派發任務後，完成的小朋友會自動出現在這裡！</li>
+          </ul>
         </div>
       </section>
 
-      <!-- TAB 3: Live Quiz -->
+      <!-- ================= TAB 3: 課堂搶答 ================= -->
       <section id="tab-quiz" class="tab-panel">
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><svg class="icon"><use href="#ic-bolt"/></svg>題目設定與推播</h2>
+            <h2 class="card-title">出一個 A / B / C / D 搶答題</h2>
             <button id="btnQuizProjector" class="btn-dark btn-sm">
-              <svg class="icon icon-sm"><use href="#ic-screen"/></svg>投影此題統計
+              <svg class="icon icon-sm"><use href="#ic-screen"/></svg>投影結果給全班
             </button>
           </div>
-          <label class="field" style="margin-bottom:12px">
-            題目內容（顯示於全班 BlockPoke 1.75G 圓屏）
+          <label class="field" style="margin-bottom:14px">
+            題目（小朋友的掌機螢幕會直接顯示這句話）
             <input id="quizQuestion" type="text" maxlength="28" value="水屬性招式對火屬性會造成幾倍傷害？">
           </label>
-          <div class="form-row-3">
-            <label class="field">
-              標準答案
-              <select id="quizCorrect">
-                <option value="0">A（答對自動發獎）</option>
-                <option value="1" selected>B（答對自動發獎）</option>
-                <option value="2">C（答對自動發獎）</option>
-                <option value="3">D（答對自動發獎）</option>
-                <option value="255">自由投票（不設對錯）</option>
-              </select>
-            </label>
-            <label class="field">
-              作答倒數（秒）
-              <input id="quizDuration" type="number" min="5" max="180" value="30">
-            </label>
-            <label class="field">
-              答對獎勵能量
-              <input id="quizReward" type="number" min="5" max="200" value="30">
-            </label>
+          <div style="margin-bottom:16px">
+            <div style="font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:8px">正確答案是哪一個？（答對自動送 +30 能量）</div>
+            <div class="answer-picker" id="answerPicker">
+              <button type="button" class="ans-btn" data-ans="0">A</button>
+              <button type="button" class="ans-btn selected" data-ans="1">B</button>
+              <button type="button" class="ans-btn" data-ans="2">C</button>
+              <button type="button" class="ans-btn" data-ans="3">D</button>
+              <button type="button" class="ans-btn" data-ans="255">純投票（不限對錯）</button>
+            </div>
           </div>
           <div class="btn-row">
-            <button id="btnStartQuiz" class="btn-primary">立即推送到全班圓屏</button>
-            <button id="btnRevealQuiz" class="btn-success">揭曉答案並派獎</button>
-            <button id="btnCloseQuiz" class="btn-soft">結束搶答</button>
+            <button id="btnStartQuiz" class="btn-blue btn-lg">開始全班搶答！</button>
+            <button id="btnRevealQuiz" class="btn-green btn-lg">公佈答案並發獎</button>
+            <button id="btnCloseQuiz" class="btn-soft">結束本題</button>
           </div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">即時作答分佈</h2>
-            <span id="quizStatsLabel" class="card-desc">0 人已作答</span>
+            <h2 class="card-title">全班作答統計</h2>
+            <span id="quizStatsLabel" class="card-hint">0 人已作答</span>
           </div>
           <div class="quiz-bars" id="quizBars"></div>
         </div>
       </section>
 
-      <!-- TAB 4: Class World Boss Raid -->
+      <!-- ================= TAB 4: 全班打 BOSS ================= -->
       <section id="tab-boss" class="tab-panel">
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><svg class="icon"><use href="#ic-flame"/></svg>選擇世界 BOSS 並開始討伐</h2>
+            <h2 class="card-title">選一隻今天的大魔王！</h2>
             <button id="btnBossProjector" class="btn-dark btn-sm">
-              <svg class="icon icon-sm"><use href="#ic-screen"/></svg>開啟投影幕大戰模式
+              <svg class="icon icon-sm"><use href="#ic-screen"/></svg>打開大螢幕投影
             </button>
           </div>
-          <div id="bossPresetGrid" class="boss-grid"></div>
-          <div class="form-row-3">
-            <label class="field">
-              BOSS 戰標題
-              <input id="bossTitle" type="text" maxlength="18" value="超夢降臨教室！">
-            </label>
-            <label class="field">
-              團隊總血量 HP
-              <input id="bossMaxHp" type="number" min="500" max="100000" step="500" value="6000">
-            </label>
-            <label class="field">
-              擊破全班獎勵能量
-              <input id="bossReward" type="number" min="10" max="300" value="80">
-            </label>
-          </div>
+          <div id="bossPresetGrid" class="boss-cards"></div>
+
           <div class="btn-row">
-            <button id="btnStartBoss" class="btn-danger">召喚全班 BOSS 開始討伐</button>
+            <button id="btnStartBoss" class="btn-red btn-lg">⚔️ 召喚 BOSS！全班開打（並開投影幕）</button>
             <button id="btnEndBoss" class="btn-soft">結束戰鬥</button>
           </div>
+
           <div class="boss-hp-track">
             <div id="bossHpFill" class="boss-hp-fill" style="width:100%"></div>
-            <div id="bossHpLabel" class="boss-hp-text">尚未開始</div>
+            <div id="bossHpLabel" class="boss-hp-text">選好 BOSS 按上方按鈕就能開打！</div>
           </div>
+
+          <details class="adv-box">
+            <summary>調整 BOSS 血量、標題與過關獎勵</summary>
+            <div class="grid-2" style="margin-bottom:10px">
+              <label class="field">
+                BOSS 登場標題
+                <input id="bossTitle" type="text" maxlength="18" value="超夢降臨教室！">
+              </label>
+              <label class="field">
+                BOSS 總血量（人越多可以調高）
+                <input id="bossMaxHp" type="number" min="500" max="100000" step="500" value="6000">
+              </label>
+            </div>
+            <label class="field">
+              打贏每人獲得能量
+              <input id="bossReward" type="number" min="10" max="300" value="80">
+            </label>
+          </details>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">全班即時傷害 MVP 排行榜</h2>
-            <span id="bossTotalHits" class="card-desc">0 次攻擊</span>
+            <h2 class="card-title">全班輸出英雄榜</h2>
+            <span id="bossTotalHits" class="card-hint">0 次攻擊</span>
           </div>
           <ul id="bossLeaderboard" class="rank-list">
-            <li class="empty-state">召喚 BOSS 後，全班連點或搖晃掌機即可即時累積團隊傷害。</li>
+            <li class="empty-state">開打後，小朋友連點或搖一搖掌機，傷害就會即時跳出來！</li>
           </ul>
         </div>
       </section>
 
-      <!-- TAB 5: Airdrop, Announce, Dual Unlock & Plan C -->
-      <section id="tab-tools" class="tab-panel">
+      <!-- ================= TAB 5: 更多工具與設定 ================= -->
+      <section id="tab-more" class="tab-panel">
         <div class="grid-2">
           <div class="card">
-            <div class="card-head"><h2 class="card-title"><svg class="icon"><use href="#ic-gift"/></svg>老師即時空投獎勵</h2></div>
-            <div class="form-row">
+            <div class="card-head"><h2 class="card-title">🎁 送獎勵給全班或單一小朋友</h2></div>
+            <label class="field" style="margin-bottom:10px">
+              要送給誰？
+              <select id="dropTarget"><option value="">全班所有小朋友</option></select>
+            </label>
+            <div class="grid-2" style="margin-bottom:10px">
               <label class="field">
-                空投對象
-                <select id="dropTarget">
-                  <option value="">全班所有訓練家</option>
-                </select>
-              </label>
-              <label class="field">
-                獎勵種類
+                送什麼？
                 <select id="dropKind">
                   <option value="0">探索能量</option>
-                  <option value="1">技能書秘笈 (TM01~TM24)</option>
+                  <option value="1">技能書秘笈</option>
                   <option value="2">神秘蛋盲盒</option>
-                  <option value="3">體力心情全恢復</option>
+                  <option value="3">體力心情全滿</option>
                 </select>
               </label>
-            </div>
-            <div class="form-row">
               <label class="field">
-                數值 / 技能書
+                數量 / 技能書
                 <input id="dropAmount" type="number" min="1" max="500" value="50">
                 <select id="dropBook" style="display:none"></select>
               </label>
-              <label class="field">
-                祝福訊息
-                <input id="dropMsg" type="text" maxlength="20" value="表現超棒！老師送大禮！">
-              </label>
             </div>
-            <button id="btnSendDrop" class="btn-amber">立即空投獎勵</button>
+            <label class="field" style="margin-bottom:14px">
+              附上一句鼓勵的話
+              <input id="dropMsg" type="text" maxlength="20" value="表現超棒！老師送大禮！">
+            </label>
+            <button id="btnSendDrop" class="btn-amber">立即送出獎勵</button>
           </div>
 
           <div class="card">
-            <div class="card-head"><h2 class="card-title"><svg class="icon"><use href="#ic-mega"/></svg>全班文字公告 / 提醒</h2></div>
-            <div class="form-row">
-              <label class="field">
-                公告標題
-                <input id="annTitle" type="text" maxlength="18" value="老師重要通知">
-              </label>
-              <label class="field">
-                顯示秒數
-                <input id="annSec" type="number" min="3" max="300" value="15">
-              </label>
-            </div>
-            <label class="field" style="margin-bottom:12px">
-              公告內容
-              <input id="annBody" type="text" maxlength="26" value="還有 5 分鐘要集合拍照囉！">
+            <div class="card-head"><h2 class="card-title">📣 發送全班提醒文字</h2></div>
+            <label class="field" style="margin-bottom:10px">
+              標題
+              <input id="annTitle" type="text" maxlength="18" value="老師提醒">
+            </label>
+            <label class="field" style="margin-bottom:10px">
+              想跟大家說什麼？
+              <input id="annBody" type="text" maxlength="26" value="還有 5 分鐘集合拍照囉！">
+            </label>
+            <label class="field" style="margin-bottom:14px">
+              畫面停留秒數
+              <input id="annSec" type="number" min="3" max="300" value="15">
             </label>
             <div class="btn-row">
-              <button id="btnSendAnn" class="btn-primary">廣播公告給全班</button>
-              <button id="btnDismissAnn" class="btn-soft">關閉學生公告</button>
+              <button id="btnSendAnn" class="btn-blue">立刻發送提醒</button>
+              <button id="btnDismissAnn" class="btn-soft">關閉提示</button>
             </div>
           </div>
         </div>
 
-        <div class="grid-2" style="margin-top:16px">
-          <div class="card">
-            <div class="card-head"><h2 class="card-title"><svg class="icon"><use href="#ic-shield"/></svg>雙重緊急備援解鎖設定</h2></div>
-            <div class="form-row">
-              <label class="field">
-                隱藏 4 位數老師 PIN 碼
-                <input id="teacherPinInput" type="text" maxlength="4" pattern="[0-9]{4}" value="2468">
-              </label>
-              <label class="field">
-                遠端同步班級頻道 ID
-                <input id="pushClassIdInput" type="number" min="1" max="99" value="1">
-              </label>
+        <div class="card" style="margin-top:18px">
+          <div class="card-head"><h2 class="card-title">🛡️ 緊急解鎖方式（免電腦也能解開）</h2></div>
+          <div class="unlock-cards">
+            <div class="unlock-card">
+              <strong>方法 1：老師專屬 NFC 解鎖卡</strong>
+              用手機寫一張純文字為 <code>BP-UNLOCK</code> 的空白 NFC 卡，鎖住時拿卡片輕碰學生掌機就立刻解鎖。
             </div>
-            <label class="field" style="margin-bottom:12px">
-              方案 C：Wi-Fi 教室同步網址 (classroom.json)
-              <input id="wifiFeedUrlInput" type="text" value="https://blockplanetcamp.com/teacher-tools/classroom-hub/classroom.json">
-            </label>
-            <button id="btnPushConfig" class="btn-primary">同步 PIN 碼・頻道與 Wi-Fi 網址到全班</button>
-            <div class="unlock-guides">
-              <div class="unlock-chip">
-                <strong>備援 ① 老師專屬 NFC 解鎖卡</strong>
-                NTAG 卡寫入 NDEF 純文字 <code>BP-UNLOCK</code>，鎖定畫面時一碰即解鎖。
-              </div>
-              <div class="unlock-chip">
-                <strong>備援 ② 螢幕隱藏 4 位 PIN 碼</strong>
-                連點鎖定畫面上方「上課專心模式」5 下，輸入 <code id="pinBadgeEcho">2468</code> 解鎖。
-              </div>
+            <div class="unlock-card">
+              <strong>方法 2：螢幕隱藏 4 位密碼</strong>
+              在鎖定畫面上方「上課專心模式」快速連點 5 下，輸入密碼 <code id="pinBadgeEcho">2468</code> 就能解鎖。
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-head">
-              <h2 class="card-title"><svg class="icon"><use href="#ic-cloud"/></svg>方案 C：Wi-Fi 雲端同步檔</h2>
-              <div class="btn-row">
-                <button id="btnCopyJson" class="btn-soft btn-sm">複製</button>
-                <button id="btnDownloadJson" class="btn-primary btn-sm">下載 JSON</button>
-              </div>
+          <details class="adv-box">
+            <summary>進階設定（改解鎖密碼・多間教室分班編號・Wi-Fi 雲端同步檔）</summary>
+            <div class="grid-2" style="margin-bottom:12px">
+              <label class="field">
+                班級編號（1~99，隔壁班設不同數字就不會互搶）
+                <input id="classIdInput" type="number" min="1" max="99" value="1">
+              </label>
+              <label class="field">
+                修改老師 4 位數緊急解鎖密碼
+                <input id="teacherPinInput" type="text" maxlength="4" pattern="[0-9]{4}" value="2468">
+              </label>
+            </div>
+            <label class="field" style="margin-bottom:12px">
+              Wi-Fi 雲端任務同步網址（選填，沒網路也能照常上課）
+              <input id="wifiFeedUrlInput" type="text" value="https://blockplanetcamp.com/teacher-tools/classroom-hub/classroom.json">
+            </label>
+            <div class="btn-row" style="margin-bottom:14px">
+              <button id="btnPushConfig" class="btn-blue">把以上設定同步給全班</button>
+              <button id="btnDownloadJson" class="btn-soft">下載 Wi-Fi 同步檔 (classroom.json)</button>
+              <button id="btnCopyJson" class="btn-soft">複製同步檔內容</button>
             </div>
             <pre id="planCJsonPreview" class="json-box"></pre>
-          </div>
+          </details>
         </div>
       </section>
     </main>
 
-    <!-- RIGHT RAIL: LIVE 1.75" ROUND AMOLED PREVIEW + EVENT FEED -->
+    <!-- RIGHT RAIL: CRYSTAL-CLEAR LIVE STUDENT SCREEN PREVIEW -->
     <aside class="preview-rail">
-      <div class="preview-heading">
-        <h3>學生圓屏即時預覽</h3>
-        <span class="live-pill">1.75" AMOLED</span>
-      </div>
-      <div class="watch-shell">
-        <div id="watchScreen" class="watch-screen mode-home">
-          <span class="watch-pill">班級 CH01</span>
-          <div class="watch-big">自由冒險</div>
-          <div class="watch-title">夥伴陪伴遊玩中</div>
-          <div class="watch-sub">接收老師廣播即時同步</div>
-        </div>
-      </div>
-      <div id="watchCaption" class="preview-caption">即時反映全班 BlockPoke 1.75G 畫面</div>
+      <div class="preview-label">小朋友掌機現在看到的畫面</div>
+      <div class="preview-sub">你按任何按鈕，這裡立刻同步示範</div>
 
-      <div class="feed-card">
-        <div class="feed-head">
-          <span>即時廣播紀錄</span>
-          <span id="feedCount" class="card-desc">0 筆</span>
+      <div class="watch-bezel">
+        <div id="watchScreen" class="watch-screen mode-home">
+          <span class="watch-pill">自由活動</span>
+          <div class="watch-big">冒險中</div>
+          <div class="watch-title">夥伴陪伴遊玩中</div>
+          <div class="watch-sub">隨時可接收老師通知</div>
         </div>
-        <div id="activityFeed" class="feed-list">
-          <div class="feed-item">等待連接老師機 USB，或點擊左下角「模擬 12 人班級」。</div>
+      </div>
+
+      <div class="rail-stats">
+        <div class="rail-stat">
+          <div class="rail-stat-val" id="mOnline">0</div>
+          <div class="rail-stat-lbl">在線小朋友</div>
         </div>
+        <div class="rail-stat">
+          <div class="rail-stat-val" id="mLockShort" style="color:var(--green)">開放中</div>
+          <div class="rail-stat-lbl">教室權限</div>
+        </div>
+      </div>
+
+      <div class="toast-card">
+        <strong>最新動態</strong>
+        <div id="latestNotice">還沒開始連線，可以先點左下角「先用模擬班級試玩」體驗看看！</div>
       </div>
     </aside>
   </div>
 
-  <!-- FULLSCREEN CINEMA PROJECTOR OVERLAY -->
+  <!-- FULLSCREEN PROJECTOR OVERLAY -->
   <div id="projectorOverlay" class="projector-overlay">
     <div class="projector-top">
-      <div class="projector-title" id="projTitle">BlockPoke 1.75G 全班世界 BOSS 戰</div>
+      <div class="projector-title" id="projTitle">全班世界 BOSS 討伐戰</div>
       <div class="btn-row">
-        <button id="btnProjSwitchMode" class="btn-amber">切換：搶答 / BOSS 視圖</button>
-        <button id="btnProjClose" class="btn-danger">離開投影模式</button>
+        <button id="btnProjSwitchMode" class="btn-amber">切換：搶答 / BOSS 畫面</button>
+        <button id="btnProjClose" class="btn-red">關閉投影幕</button>
       </div>
     </div>
     <div id="projBossView" class="projector-stage">
-      <div class="projector-boss-box" id="projBossBox">
-        <div style="font-size:18px;color:#fde047;font-weight:700" id="projBossSubtitle">全班連點／搖晃 BlockPoke 1.75G 一起發動合體攻擊！</div>
+      <div class="projector-box" id="projBossBox">
+        <div style="font-size:20px;color:#fde047;font-weight:700" id="projBossSubtitle">全班一起連點或搖晃掌機，合體打倒大魔王！</div>
         <div class="projector-boss-icon" id="projBossIcon">🔮</div>
-        <div style="font-size:30px;font-weight:900" id="projBossName">超夢・極限覺醒</div>
+        <div style="font-size:32px;font-weight:900" id="projBossName">超夢降臨教室！</div>
         <div class="projector-hp">
           <div class="projector-hp-fill" id="projHpFill" style="width:100%"></div>
           <div class="projector-hp-text" id="projHpText">HP 6,000 / 6,000</div>
         </div>
       </div>
       <div class="projector-side">
-        <h3>全班傷害輸出 MVP</h3>
+        <h3>全班英雄輸出榜</h3>
         <ol class="projector-mvp" id="projMvpList"></ol>
       </div>
     </div>
     <div id="projQuizView" class="projector-stage" style="display:none;grid-template-columns:1fr">
-      <div class="projector-boss-box">
-        <div style="font-size:18px;color:#fde047;font-weight:700">課堂即時搶答統計</div>
-        <div style="font-size:34px;font-weight:900;margin:14px 0 24px" id="projQuizQ">請作答！</div>
-        <div class="quiz-bars" id="projQuizBars" style="color:#182133;max-width:780px;margin:0 auto"></div>
+      <div class="projector-box">
+        <div style="font-size:20px;color:#fde047;font-weight:700">課堂即時搶答結果</div>
+        <div style="font-size:36px;font-weight:900;margin:14px 0 26px" id="projQuizQ">請作答！</div>
+        <div class="quiz-bars" id="projQuizBars" style="color:#1a2233;max-width:780px;margin:0 auto"></div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./hub.js?v=2"></script>
+  <script type="module" src="./hub.js?v=4"></script>
 </body>
 </html>
