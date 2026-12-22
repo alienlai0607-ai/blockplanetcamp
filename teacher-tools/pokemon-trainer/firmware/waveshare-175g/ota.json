@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "board": "waveshare-175g",
-  "version": "1.18-WSdev22-arcade-round",
+  "version": "1.18-WSdev23-classroom-hub",
   "url": "https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/game.bin",
-  "bytes": 2956192,
-  "sha256": "e4f0768ebe27c9931e66f0987434f2fcdef2adbdd84fd03878d550dbdc32ccaf",
-  "notes": "75 招獨立像素特效、六大獨門玩法、雙機合作巨型 BOSS、真實等級 4 招 PK、探險商店＆技能書、USB/Wi-Fi 真實對時與雙模式無線 OTA（已移除 GPS 改 IMU 計步探索）"
+  "bytes": 2976160,
+  "sha256": "26340860ff3fa35e8cef34e252608335fa365c461e27eb30147a2a4f1a30048e",
+  "notes": "新增方案 C 老師教室控制台（ESP-NOW 零網路廣播基地台＋Wi-Fi 雲端輔助同步）：全班封鎖／定時 RTC 防重開破解、雙重備援解鎖（老師 NFC 卡 BP-UNLOCK＋螢幕 4 位 PIN）、全班靜音對時、任務廣播＆排行榜、A/B/C/D 即時搶答、全班投影幕世界 BOSS 戰與即時空投！"
 }
