@@ -1,4 +1,4 @@
-// BlockPoke 1.75G Teacher Classroom Hub Controller
+// BlockPoke 1.75G Teacher Classroom Hub Controller (Studio Console Edition)
 import {
   CMD, LOCK_MODE, MISSION_KIND_LABEL, REWARD_KIND, REWARD_KIND_LABEL,
   SKILL_BOOKS, MISSION_PRESETS, BOSS_PRESETS, SPECIES_NAME,
@@ -20,10 +20,11 @@ const state = {
   unlockEpoch: 0,
   lockReason: '上課專心聽老師講解！',
   muted: false,
-  students: new Map(), // mac -> student state
+  lastPopup: null, // { kind: 'announce'|'airdrop', title, body, until }
+  students: new Map(),
   mission: null,
   missionWinners: [],
-  quiz: null, // { id, question, correctIdx, rewardEnergy, phase, answers: Map<mac, {choice, correct, trainer, ms}> }
+  quiz: null,
   boss: {
     selectedIdx: 0,
     active: false,
@@ -35,24 +36,31 @@ const state = {
     curHp: 6000,
     rewardEnergy: 80,
     hits: 0,
-    damageByMac: new Map(), // mac -> { trainer, dmg }
+    damageByMac: new Map(),
     syncTimer: null,
   },
   projectorView: 'boss',
   logs: [],
 };
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function log(msg) {
   const t = new Date().toTimeString().slice(0, 8);
-  state.logs.unshift(`[${t}] ${msg}`);
-  if (state.logs.length > 60) state.logs.length = 60;
-  $('activityLog').textContent = state.logs.join('\n');
+  state.logs.unshift({ t, msg });
+  if (state.logs.length > 40) state.logs.length = 40;
+  $('feedCount').textContent = `${state.logs.length} 筆`;
+  $('activityFeed').innerHTML = state.logs.map(item =>
+    `<div class="feed-item"><span class="feed-time">${item.t}</span>${escapeHtml(item.msg)}</div>`
+  ).join('');
 }
 
 const gateway = new UsbClassroomGateway({
   onPacket: (mac, pkt) => handleUplink(mac, pkt),
   onDisconnect: () => {
-    log('老師機 USB 已斷線。');
+    log('老師機 USB 已中斷連線。');
     updateConnBadge();
   },
   onLog: log,
@@ -72,7 +80,7 @@ async function dispatchDownlink(bytes, { repeat = 2 } = {}) {
     return true;
   }
   if (!gateway.connected) {
-    log('尚未連接老師機 USB（或先點上方「模擬 12 人班級」演示）。');
+    log('尚未連接老師機 USB（可先點左下角「模擬 12 人班級」體驗）。');
     return false;
   }
   try {
@@ -84,7 +92,7 @@ async function dispatchDownlink(bytes, { repeat = 2 } = {}) {
   }
 }
 
-// ---- Handle Student Uplink Packets (Real Hardware & Simulator Identical!) ----
+// ---- Handle Student Uplink Packets ----
 function handleUplink(mac, pkt) {
   if (!pkt || !pkt.parsed) return;
   const now = Date.now();
@@ -124,7 +132,7 @@ function handleUplink(mac, pkt) {
           petName: d.petName,
           elapsedSec: d.elapsedSec,
         });
-        log(`🏆 ${d.trainerName}（${d.petName}）完成任務！耗時 ${d.elapsedSec} 秒`);
+        log(`${d.trainerName}（${d.petName}）完成任務，耗時 ${d.elapsedSec} 秒`);
         renderMissionLeaderboard();
         renderMetrics();
       }
@@ -138,6 +146,7 @@ function handleUplink(mac, pkt) {
         ms: d.answerMs,
       });
       renderQuizStats();
+      renderMetrics();
     }
   } else if (pkt.cmd === CMD.RSP_BOSS_HIT) {
     const b = state.boss;
@@ -150,11 +159,93 @@ function handleUplink(mac, pkt) {
       b.damageByMac.set(mac, cur);
       spawnProjectorHit(d.trainerName, d.damage, d.crit);
       renderBossPanel();
-      if (b.curHp === 0) {
-        finishBossVictory();
-      }
+      renderWatchPreview();
+      if (b.curHp === 0) finishBossVictory();
     }
   }
+}
+
+// ---- Live 1.75" Round AMOLED Student Screen WYSIWYG Preview ----
+function renderWatchPreview() {
+  const scr = $('watchScreen');
+  const cap = $('watchCaption');
+  const chTag = `班級 CH${String(state.classId).padStart(2, '0')}`;
+  const now = Date.now();
+  const hhmm = new Date().toTimeString().slice(0, 5);
+
+  if (state.locked) {
+    scr.className = 'watch-screen mode-lock';
+    let sub = '等待老師解鎖後繼續冒險';
+    if (state.lockMode === LOCK_MODE.TIMED && state.unlockEpoch > 0) {
+      const rem = Math.max(0, state.unlockEpoch - localWallEpoch());
+      const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+      const ss = String(rem % 60).padStart(2, '0');
+      sub = `剩餘 ${mm}:${ss} 自動解鎖`;
+    }
+    scr.innerHTML = `
+      <span class="watch-pill">上課專心模式</span>
+      <div class="watch-big">${hhmm}</div>
+      <div class="watch-title">${escapeHtml(state.lockReason)}</div>
+      <div class="watch-sub" style="color:#fde047">${sub}</div>
+    `;
+    cap.textContent = '學生圓屏已鎖定（重開機仍維持鎖定）';
+    return;
+  }
+
+  if (state.boss.active) {
+    const b = state.boss;
+    const preset = BOSS_PRESETS[b.selectedIdx] || BOSS_PRESETS[0];
+    const pct = b.maxHp ? Math.round((b.curHp * 100) / b.maxHp) : 0;
+    scr.className = 'watch-screen mode-boss';
+    scr.innerHTML = `
+      <span class="watch-pill">${b.phase === 2 ? '全班擊破！' : '世界 BOSS 戰'}</span>
+      <div style="font-size:44px;line-height:1">${preset.emoji}</div>
+      <div class="watch-title">${escapeHtml(b.title)}</div>
+      <div style="width:148px;height:10px;background:rgba(0,0,0,0.45);border-radius:99px;overflow:hidden;margin-top:6px;border:1px solid rgba(255,255,255,0.25)">
+        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#ef4444,#facc15)"></div>
+      </div>
+      <div class="watch-sub">HP ${b.curHp.toLocaleString()} (${pct}%)</div>
+    `;
+    cap.textContent = '學生圓屏同步顯示 BOSS 血條與點擊攻擊';
+    return;
+  }
+
+  if (state.quiz && state.quiz.phase > 0) {
+    scr.className = 'watch-screen mode-quiz';
+    scr.innerHTML = `
+      <span class="watch-pill">${state.quiz.phase === 2 ? '答案揭曉' : '即時搶答'}</span>
+      <div class="watch-title" style="font-size:11.5px">${escapeHtml(state.quiz.question.slice(0, 22))}</div>
+      <div class="watch-quiz-grid">
+        <div class="watch-qbtn bar-0">A</div>
+        <div class="watch-qbtn bar-1">B</div>
+        <div class="watch-qbtn bar-2">C</div>
+        <div class="watch-qbtn bar-3">D</div>
+      </div>
+    `;
+    cap.textContent = '學生圓屏彈出四大色塊 A/B/C/D 搶答';
+    return;
+  }
+
+  if (state.lastPopup && now < state.lastPopup.until) {
+    scr.className = 'watch-screen mode-quiz';
+    scr.innerHTML = `
+      <span class="watch-pill">${state.lastPopup.kind === 'airdrop' ? '老師空投驚喜' : '老師廣播'}</span>
+      <div class="watch-title" style="font-size:14px;color:#fde047">${escapeHtml(state.lastPopup.title)}</div>
+      <div class="watch-sub">${escapeHtml(state.lastPopup.body)}</div>
+    `;
+    cap.textContent = '學生圓屏彈出最新通知視窗';
+    return;
+  }
+
+  scr.className = 'watch-screen mode-home';
+  scr.innerHTML = `
+    <span class="watch-pill">${chTag}${state.muted ? '・靜音' : ''}</span>
+    <div style="font-size:12px;font-weight:800;opacity:0.75">${hhmm}</div>
+    <div class="watch-big" style="font-size:21px;margin-top:4px">${state.mission ? '任務進行中' : '自由冒險'}</div>
+    <div class="watch-title" style="font-size:12px">${state.mission ? escapeHtml(state.mission.title) : '夥伴陪伴遊玩中'}</div>
+    <div class="watch-sub">${state.muted ? '全班已靜音' : 'ESP-NOW 即時連線中'}</div>
+  `;
+  cap.textContent = '即時反映全班 BlockPoke 1.75G 畫面';
 }
 
 // ---- Renderers ----
@@ -163,32 +254,39 @@ function updateConnBadge() {
   const btnUsb = $('btnConnectUsb');
   const btnSim = $('btnSimToggle');
   if (gateway.connected) {
-    el.className = 'status-dot online';
-    el.textContent = `老師機已連線 (${gateway.info?.fw || '1.75G'})`;
-    btnUsb.textContent = '🔌 中斷老師機 USB';
+    el.className = 'conn-dot online';
+    el.textContent = `USB 已連線 (${gateway.info?.fw?.replace('1.18-', '') || '1.75G'})`;
+    btnUsb.querySelector('span').textContent = '中斷老師機 USB';
   } else if (state.simMode) {
-    el.className = 'status-dot sim';
+    el.className = 'conn-dot sim';
     el.textContent = '模擬 12 人班級中';
-    btnUsb.textContent = '🔌 連接老師機 USB';
+    btnUsb.querySelector('span').textContent = '連接老師機 USB';
   } else {
-    el.className = 'status-dot';
-    el.textContent = '未連線';
-    btnUsb.textContent = '🔌 連接老師機 USB';
+    el.className = 'conn-dot';
+    el.textContent = '尚未連線';
+    btnUsb.querySelector('span').textContent = '連接老師機 USB';
   }
-  btnSim.textContent = state.simMode ? '⏹ 停止模擬班級' : '🧪 模擬 12 人班級';
+  btnSim.classList.toggle('active', state.simMode);
+  btnSim.querySelector('span').textContent = state.simMode ? '停止模擬班級' : '模擬 12 人班級';
 }
 
 function renderMetrics() {
   const list = [...state.students.values()];
   $('mOnline').textContent = String(list.length);
-  $('mClassLabel').textContent = `班級頻道 ${String(state.classId).padStart(2, '0')}・ESP-NOW CH6`;
+  $('navOnlinePill').textContent = String(list.length);
+  $('mClassLabel').textContent = `頻道 ${String(state.classId).padStart(2, '0')}・CH6`;
 
+  const lockIcon = $('mLockIcon');
   if (state.locked) {
     $('mLockState').textContent = state.lockMode === LOCK_MODE.TIMED ? '定時鎖定' : '已鎖定';
-    $('mLockState').style.color = 'var(--red)';
+    $('mLockState').style.color = 'var(--poke-red)';
+    lockIcon.className = 'kpi-icon red';
+    lockIcon.innerHTML = '<svg class="icon icon-lg"><use href="#ic-lock"/></svg>';
   } else {
     $('mLockState').textContent = '自由活動';
-    $('mLockState').style.color = 'var(--green)';
+    $('mLockState').style.color = 'var(--mint)';
+    lockIcon.className = 'kpi-icon green';
+    lockIcon.innerHTML = '<svg class="icon icon-lg"><use href="#ic-unlock"/></svg>';
   }
 
   $('mMuteState').textContent = state.muted ? '全班靜音' : '正常音效';
@@ -199,52 +297,63 @@ function renderMetrics() {
     const total = Math.max(list.length, state.missionWinners.length);
     const pct = total ? Math.round((Math.max(done, state.missionWinners.length) * 100) / total) : 0;
     $('mMissionRate').textContent = `${pct}%`;
-    $('mMissionSub').textContent = `${state.mission.title}（${Math.max(done, state.missionWinners.length)}/${total}）`;
+    $('navMissionPill').textContent = `${pct}%`;
+    $('mMissionSub').textContent = `${state.mission.title} (${Math.max(done, state.missionWinners.length)}/${total})`;
   } else {
     $('mMissionRate').textContent = '--';
-    $('mMissionSub').textContent = '尚未發布班級任務';
+    $('navMissionPill').textContent = '--';
+    $('mMissionSub').textContent = '尚未發布任務';
   }
+
+  $('navQuizPill').textContent = state.quiz ? String(state.quiz.answers.size) : '0';
+  $('navBossPill').textContent = state.boss.active ? (state.boss.phase === 2 ? '勝利' : `${Math.round(state.boss.curHp * 100 / Math.max(1, state.boss.maxHp))}%`) : '待命';
   renderPlanCJson();
+  renderWatchPreview();
 }
 
 function renderLockBanner() {
-  const banner = $('lockBanner');
+  const hero = $('lockHero');
+  const orb = $('lockOrb');
   const txt = $('lockBannerText');
   const timer = $('lockBannerTimer');
   if (!state.locked) {
-    banner.className = 'lock-banner';
-    txt.textContent = '🔓 全班目前為自由使用狀態';
-    timer.textContent = '';
+    hero.classList.remove('is-locked');
+    orb.innerHTML = '<svg class="icon icon-lg"><use href="#ic-unlock"/></svg>';
+    txt.textContent = '全班目前為自由使用狀態';
+    timer.textContent = 'NVS 記憶＋硬體 RTC 時鐘保護，鎖定後學生重開機不會解除';
     $('mLockSub').textContent = '全班正常使用中';
+    renderWatchPreview();
     return;
   }
-  banner.className = 'lock-banner locked';
+  hero.classList.add('is-locked');
+  orb.innerHTML = '<svg class="icon icon-lg"><use href="#ic-lock"/></svg>';
   if (state.lockMode === LOCK_MODE.TIMED && state.unlockEpoch > 0) {
     const rem = Math.max(0, state.unlockEpoch - localWallEpoch());
     const mm = String(Math.floor(rem / 60)).padStart(2, '0');
     const ss = String(rem % 60).padStart(2, '0');
-    txt.textContent = `🔒 定時封鎖中：「${state.lockReason}」`;
-    timer.textContent = rem > 0 ? `剩餘 ${mm}:${ss} 自動解鎖` : '已達解鎖時間';
-    $('mLockSub').textContent = rem > 0 ? `倒數 ${mm}:${ss} 自動解鎖` : '已達自動解鎖時間';
-    if (rem === 0 && state.locked) {
+    txt.textContent = `定時封鎖中：「${state.lockReason}」`;
+    timer.textContent = rem > 0 ? `剩餘 ${mm}:${ss} 自動解鎖（亦可隨時手動解鎖或用老師 NFC / PIN）` : '已達自動解鎖時間';
+    $('mLockSub').textContent = rem > 0 ? `倒數 ${mm}:${ss} 解鎖` : '已達解鎖時間';
+    if (rem === 0) {
       state.locked = false;
       state.lockMode = LOCK_MODE.NONE;
       state.unlockEpoch = 0;
       renderMetrics();
     }
   } else {
-    txt.textContent = `🔒 手動封鎖中：「${state.lockReason}」`;
-    timer.textContent = '需手動按解鎖（或老師 NFC 卡 / 4 位 PIN 碼）';
-    $('mLockSub').textContent = '等待老師解鎖';
+    txt.textContent = `全班封鎖中：「${state.lockReason}」`;
+    timer.textContent = '等待老師解鎖（備援：老師 NFC 卡 BP-UNLOCK 或連點鎖頭 5 下輸入 PIN）';
+    $('mLockSub').textContent = '手動鎖定中';
   }
+  renderWatchPreview();
 }
 
 function renderRoster() {
   const grid = $('studentGrid');
   const list = [...state.students.values()].sort((a, b) => a.trainerName.localeCompare(b.trainerName, 'zh-Hant'));
-  $('rosterSummary').textContent = list.length ? `已連線 ${list.length} 台學生機` : '尚未收到回報';
+  $('rosterSummary').textContent = list.length ? `已連線 ${list.length} 台 BlockPoke 1.75G` : '尚未收到回報';
   if (!list.length) {
-    grid.innerHTML = '<div class="empty-state">連接老師機並點選「立即全班點名」，或點上方「模擬 12 人班級」即可即時查看所有學生狀態。</div>';
+    grid.innerHTML = '<div class="empty-state">連接老師機後點「全班點名」，或點左下角「模擬 12 人班級」立即體驗即時控場與點名牆。</div>';
     return;
   }
   grid.innerHTML = '';
@@ -253,25 +362,27 @@ function renderRoster() {
     card.className = `student-card${s.locked ? ' is-locked' : ''}`;
     const spName = SPECIES_NAME[s.speciesId] || s.petName || `#${s.speciesId}`;
     const pct = s.missionTarget ? Math.min(100, Math.round((s.missionProgress * 100) / s.missionTarget)) : 0;
-    const batLabel = s.batPct == null ? '--%' : `${s.batPct}%${s.charging ? '⚡' : ''}`;
+    const batLabel = s.batPct == null ? '--%' : `${s.batPct}%${s.charging ? '+' : ''}`;
+    const initial = (s.trainerName || '訓').slice(0, 1);
     card.innerHTML = `
-      <div class="student-top">
-        <div>
+      <div class="student-head">
+        <div class="student-avatar">${escapeHtml(initial)}</div>
+        <div class="student-info">
           <div class="student-name">${escapeHtml(s.trainerName)}</div>
-          <div class="student-meta">${escapeHtml(s.petName || spName)}・Lv.${s.level}・⚡${s.energy}</div>
+          <div class="student-sub">${escapeHtml(s.petName || spName)}・Lv.${s.level}・能量 ${s.energy}</div>
         </div>
-        <span class="badge ${s.batPct != null && s.batPct < 25 ? 'lowbat' : ''}">🔋 ${batLabel}</span>
+        <span class="bat-pill${s.batPct != null && s.batPct < 25 ? ' low' : ''}">${batLabel}</span>
       </div>
-      <div class="badge-row">
-        ${s.locked ? '<span class="badge lock">🔒 已鎖定</span>' : '<span class="badge">🔓 使用中</span>'}
-        ${s.muted ? '<span class="badge mute">🔇 靜音</span>' : ''}
-        ${s.missionDone ? '<span class="badge done">✓ 任務完成</span>' : ''}
-        <span class="badge">👟 ${s.dailySteps} 步</span>
+      <div class="tag-row">
+        ${s.locked ? '<span class="tag lock">已鎖定</span>' : '<span class="tag">使用中</span>'}
+        ${s.muted ? '<span class="tag mute">靜音</span>' : ''}
+        ${s.missionDone ? '<span class="tag done">任務完成</span>' : ''}
+        <span class="tag">${s.dailySteps} 步</span>
       </div>
-      ${s.missionId ? `<div><div class="student-meta">任務進度 ${s.missionProgress}/${s.missionTarget}</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>` : ''}
-      <div class="btn-row">
-        <button class="btn-sm ${s.locked ? 'btn-success' : 'btn-danger'}" data-act="toggle-lock" data-mac="${s.mac}">${s.locked ? '🔓 解鎖' : '🔒 單獨鎖'}</button>
-        <button class="btn-sm btn-amber" data-act="airdrop-one" data-mac="${s.mac}">🎁 空投+30</button>
+      ${s.missionId ? `<div><div class="student-sub">任務進度 ${s.missionProgress} / ${s.missionTarget}</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>` : ''}
+      <div class="student-actions">
+        <button class="btn-sm ${s.locked ? 'btn-success' : 'btn-danger'}" data-act="toggle-lock" data-mac="${s.mac}">${s.locked ? '單獨解鎖' : '單獨鎖定'}</button>
+        <button class="btn-sm btn-soft" data-act="airdrop-one" data-mac="${s.mac}">空投 +30</button>
       </div>
     `;
     grid.appendChild(card);
@@ -291,7 +402,7 @@ function renderMissionLeaderboard() {
   const ul = $('missionLeaderboard');
   $('missionRankCount').textContent = `${state.missionWinners.length} 人完成`;
   if (!state.missionWinners.length) {
-    ul.innerHTML = '<li class="empty-state">等待學生完成任務回報中…</li>';
+    ul.innerHTML = '<li class="empty-state">發布任務後，最快完成的訓練家會即時登上排行榜。</li>';
     return;
   }
   ul.innerHTML = state.missionWinners.map((w, i) => `
@@ -299,9 +410,9 @@ function renderMissionLeaderboard() {
       <div style="display:flex;align-items:center;gap:10px">
         <span class="rank-num">${i + 1}</span>
         <strong>${escapeHtml(w.trainerName)}</strong>
-        <span class="student-meta">${escapeHtml(w.petName)}</span>
+        <span class="student-sub">${escapeHtml(w.petName)}</span>
       </div>
-      <span class="badge done">${w.elapsedSec} 秒完成</span>
+      <span class="tag done">${w.elapsedSec} 秒</span>
     </li>
   `).join('');
 }
@@ -317,21 +428,19 @@ function renderQuizStats() {
   }
   $('quizStatsLabel').textContent = `${total} 人已作答`;
   const letters = ['A', 'B', 'C', 'D'];
-  const updateBars = root => {
-    root.innerHTML = counts.map((cnt, i) => {
-      const pct = total ? Math.round((cnt * 100) / total) : 0;
-      const isRight = q && q.phase === 2 && q.correctIdx === i;
-      return `
-        <div class="quiz-bar-col${isRight ? ' is-correct' : ''}">
-          <strong>${letters[i]}${isRight ? ' ★ 正解' : ''}</strong>
-          <div class="quiz-bar-track"><div class="quiz-bar-fill bar-${i}" style="height:${pct}%"></div></div>
-          <span class="student-meta">${cnt} 人 (${pct}%)</span>
-        </div>
-      `;
-    }).join('');
-  };
-  updateBars($('quizBars'));
-  updateBars($('projQuizBars'));
+  const html = counts.map((cnt, i) => {
+    const pct = total ? Math.round((cnt * 100) / total) : 0;
+    const isRight = q && q.phase === 2 && q.correctIdx === i;
+    return `
+      <div class="quiz-col${isRight ? ' is-correct' : ''}">
+        <div class="quiz-letter"><span>${letters[i]}</span><span>${isRight ? '正解' : `${pct}%`}</span></div>
+        <div class="quiz-track"><div class="quiz-fill bar-${i}" style="height:${pct}%"></div></div>
+        <span class="student-sub">${cnt} 人作答</span>
+      </div>
+    `;
+  }).join('');
+  $('quizBars').innerHTML = html;
+  $('projQuizBars').innerHTML = html;
   if (q) $('projQuizQ').textContent = q.question;
 }
 
@@ -340,14 +449,15 @@ function renderBossPanel() {
   const pct = b.maxHp ? Math.max(0, Math.min(100, Math.round((b.curHp * 100) / b.maxHp))) : 0;
   $('bossHpFill').style.width = `${pct}%`;
   $('bossHpLabel').textContent = b.active
-    ? (b.phase === 2 ? `★ 全班討伐成功！共擊出 ${b.hits} 次合體攻擊！` : `HP ${b.curHp.toLocaleString()} / ${b.maxHp.toLocaleString()} (${pct}%)`)
+    ? (b.phase === 2 ? `全班討伐成功！共擊出 ${b.hits} 次合體攻擊！` : `HP ${b.curHp.toLocaleString()} / ${b.maxHp.toLocaleString()} (${pct}%)`)
     : '尚未開始';
   $('bossTotalHits').textContent = `${b.hits} 次攻擊`;
+  $('navBossPill').textContent = b.active ? (b.phase === 2 ? '勝利' : `${pct}%`) : '待命';
 
   const ranked = [...b.damageByMac.values()].sort((a, b2) => b2.dmg - a.dmg);
   const ul = $('bossLeaderboard');
   if (!ranked.length) {
-    ul.innerHTML = '<li class="empty-state">開始 BOSS 戰後，全班學生連點或搖晃圓屏即可即時累積團隊傷害！</li>';
+    ul.innerHTML = '<li class="empty-state">召喚 BOSS 後，全班連點或搖晃掌機即可即時累積團隊傷害。</li>';
   } else {
     ul.innerHTML = ranked.slice(0, 10).map((r, i) => `
       <li class="rank-item">
@@ -355,17 +465,16 @@ function renderBossPanel() {
           <span class="rank-num">${i + 1}</span>
           <strong>${escapeHtml(r.trainerName)}</strong>
         </div>
-        <span class="badge">${r.dmg.toLocaleString()} 傷害</span>
+        <span class="tag">${r.dmg.toLocaleString()} 傷害</span>
       </li>
     `).join('');
   }
 
-  // Update Projector View too
   const preset = BOSS_PRESETS[b.selectedIdx] || BOSS_PRESETS[0];
   $('projBossIcon').textContent = preset.emoji;
   $('projBossName').textContent = b.title || preset.name;
   $('projBossSubtitle').textContent = b.phase === 2
-    ? `🎉 恭喜全班擊敗 ${preset.name}！每人獲得能量 +${b.rewardEnergy}！`
+    ? `恭喜全班擊敗 ${preset.name}！每人自動獲得能量 +${b.rewardEnergy}！`
     : '全班連點／搖晃 BlockPoke 1.75G 一起發動合體攻擊！';
   $('projHpFill').style.width = `${pct}%`;
   $('projHpText').textContent = `HP ${b.curHp.toLocaleString()} / ${b.maxHp.toLocaleString()} (${pct}%)`;
@@ -386,7 +495,7 @@ function spawnProjectorHit(trainerName, dmg, crit) {
   el.style.left = `${18 + Math.random() * 62}%`;
   el.style.top = `${26 + Math.random() * 34}%`;
   box.appendChild(el);
-  setTimeout(() => el.remove(), 1100);
+  setTimeout(() => el.remove(), 1050);
 }
 
 async function finishBossVictory() {
@@ -400,8 +509,9 @@ async function finishBossVictory() {
     rewardEnergy: b.rewardEnergy, title: b.title,
   });
   await dispatchDownlink(pkt, { repeat: 3 });
-  log(`🎉 全班成功擊破世界 BOSS「${b.title}」！已自動派發全班能量 +${b.rewardEnergy}`);
+  log(`全班成功擊破世界 BOSS「${b.title}」，已自動派發全班能量 +${b.rewardEnergy}`);
   renderBossPanel();
+  renderWatchPreview();
 }
 
 function renderPlanCJson() {
@@ -416,41 +526,39 @@ function renderPlanCJson() {
   $('planCJsonPreview').textContent = JSON.stringify(obj, null, 2);
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-// ---- Wire UI Controls ----
+// ---- Wire Controls ----
 function initUI() {
-  // Tabs
-  document.querySelectorAll('.tab-btn').forEach(btn => {
+  // Sidebar Tab Navigation
+  document.querySelectorAll('.nav-item').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       $(`tab-${btn.dataset.tab}`).classList.add('active');
+      $('pageTitle').textContent = btn.dataset.title || '';
+      $('pageSubtitle').textContent = btn.dataset.sub || '';
     });
   });
 
-  // Populate Skill Book selects
+  // Skill Book Selects
   const bookOpts = SKILL_BOOKS.map(b => `<option value="${b.idx}">${b.code} ${b.name}</option>`).join('');
   $('msRewardBook').innerHTML = bookOpts;
   $('dropBook').innerHTML = bookOpts;
 
   const toggleBookInput = (kindEl, amtEl, bookEl) => {
-    const k = Number(kindEl.value);
-    bookEl.style.display = k === REWARD_KIND.BOOK ? 'block' : 'none';
-    amtEl.style.display = k === REWARD_KIND.BOOK ? 'none' : 'block';
+    const isBook = Number(kindEl.value) === REWARD_KIND.BOOK;
+    bookEl.style.display = isBook ? 'block' : 'none';
+    amtEl.style.display = isBook ? 'none' : 'block';
   };
   $('msRewardKind').addEventListener('change', () => toggleBookInput($('msRewardKind'), $('msRewardAmount'), $('msRewardBook')));
   $('dropKind').addEventListener('change', () => toggleBookInput($('dropKind'), $('dropAmount'), $('dropBook')));
 
-  // Populate Mission Presets
+  // Mission Presets
   $('missionPresets').innerHTML = MISSION_PRESETS.map((p, i) => `
-    <button class="preset-btn" data-preset="${i}">
-      <span class="ptag">${p.tag}</span>
-      <span class="ptitle">${p.title}</span>
-      <span class="pdesc">${MISSION_KIND_LABEL[p.kind]} ×${p.target} → ${REWARD_KIND_LABEL[p.rewardKind]}</span>
+    <button class="preset-card" data-preset="${i}">
+      <span class="preset-tag">${p.tag}</span>
+      <span class="preset-title">${p.title}</span>
+      <span class="preset-meta">${MISSION_KIND_LABEL[p.kind]} ×${p.target} → ${REWARD_KIND_LABEL[p.rewardKind]}</span>
     </button>
   `).join('');
   $('missionPresets').addEventListener('click', e => {
@@ -467,13 +575,13 @@ function initUI() {
     toggleBookInput($('msRewardKind'), $('msRewardAmount'), $('msRewardBook'));
   });
 
-  // Populate Boss Presets
+  // Boss Presets
   const renderBossPresets = () => {
     $('bossPresetGrid').innerHTML = BOSS_PRESETS.map((b, i) => `
-      <button class="boss-card${i === state.boss.selectedIdx ? ' selected' : ''}" data-boss="${i}">
-        <span class="boss-emoji">${b.emoji}</span>
-        <strong>${b.name}</strong>
-        <span class="student-meta">HP ${b.hp.toLocaleString()}・+${b.reward}⚡</span>
+      <button class="boss-tile${i === state.boss.selectedIdx ? ' selected' : ''}" data-boss="${i}">
+        <span class="boss-orb">${b.emoji}</span>
+        <strong style="font-size:12.5px;margin-top:4px">${b.name.split('・')[0]}</strong>
+        <span class="student-sub">HP ${b.hp.toLocaleString()}</span>
       </button>
     `).join('');
   };
@@ -489,7 +597,7 @@ function initUI() {
     renderBossPresets();
   });
 
-  // Class ID change
+  // Class ID
   $('classIdInput').addEventListener('change', async () => {
     const v = Math.max(1, Math.min(99, Number($('classIdInput').value) || 1));
     state.classId = v;
@@ -533,11 +641,11 @@ function initUI() {
     state.students.clear();
     simulator.start(state.classId);
     updateConnBadge();
-    log('🧪 已啟動 12 人模擬班級（走完全相同的 128B BPC1 協定）。');
+    log('已啟動 12 人模擬班級（走完全相同的 128B BPC1 協定）。');
     await sendRollCall();
   });
 
-  // Roll-call & Time Sync
+  // Roll Call & Time Sync
   async function sendRollCall() {
     const pkt = buildPing({
       classId: state.classId, seq: nextSeq(), epoch: localWallEpoch(),
@@ -545,7 +653,7 @@ function initUI() {
       syncMute: true, muted: state.muted,
       activeMissionId: state.mission ? state.mission.missionId : 0,
     });
-    if (await dispatchDownlink(pkt, { repeat: 2 })) log('📡 已廣播全班點名＆時間同步。');
+    if (await dispatchDownlink(pkt, { repeat: 2 })) log('已廣播全班點名與台灣時間校準。');
   }
   $('btnRollCall').addEventListener('click', sendRollCall);
   $('btnSyncClock').addEventListener('click', sendRollCall);
@@ -563,9 +671,9 @@ function initUI() {
       durationSec, reason,
     });
     if (await dispatchDownlink(pkt, { repeat: 3 })) {
-      log(mode === LOCK_MODE.NONE ? '🔓 已廣播全班解鎖！' :
-          mode === LOCK_MODE.TIMED ? `🔒 已定時鎖定全班 ${Math.round(durationSec / 60)} 分鐘（「${reason}」）` :
-          `🔒 已手動鎖定全班（「${reason}」）`);
+      log(mode === LOCK_MODE.NONE ? '已廣播全班解鎖！' :
+          mode === LOCK_MODE.TIMED ? `已定時封鎖全班 ${Math.round(durationSec / 60)} 分鐘（「${reason}」）` :
+          `已立即鎖定全班（「${reason}」）`);
       renderLockBanner();
       renderMetrics();
     }
@@ -594,15 +702,15 @@ function initUI() {
   $('btnMuteAll').addEventListener('click', async () => {
     state.muted = true;
     const pkt = buildMute({ classId: state.classId, seq: nextSeq(), muted: true });
-    if (await dispatchDownlink(pkt, { repeat: 2 })) { log('🔇 已廣播全班靜音。'); renderMetrics(); }
+    if (await dispatchDownlink(pkt, { repeat: 2 })) { log('已廣播全班靜音。'); renderMetrics(); }
   });
   $('btnUnmuteAll').addEventListener('click', async () => {
     state.muted = false;
     const pkt = buildMute({ classId: state.classId, seq: nextSeq(), muted: false });
-    if (await dispatchDownlink(pkt, { repeat: 2 })) { log('🔊 已解除全班靜音。'); renderMetrics(); }
+    if (await dispatchDownlink(pkt, { repeat: 2 })) { log('已解除全班靜音。'); renderMetrics(); }
   });
 
-  // Individual Student Card Actions (Lock/Unlock one, Airdrop one)
+  // Individual Student Actions
   $('studentGrid').addEventListener('click', async e => {
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
@@ -615,16 +723,14 @@ function initUI() {
         classId: state.classId, seq: nextSeq(), targetMac: mac, mode: nextMode,
         reason: $('lockReasonInput').value.trim() || '請先專心聽講！',
       });
-      if (await dispatchDownlink(pkt, { repeat: 2 })) {
-        log(`${nextMode ? '🔒 單獨鎖定' : '🔓 單獨解鎖'}：${st.trainerName}`);
-      }
+      if (await dispatchDownlink(pkt, { repeat: 2 })) log(`${nextMode ? '單獨鎖定' : '單獨解鎖'}：${st.trainerName}`);
     } else if (btn.dataset.act === 'airdrop-one') {
       const pkt = buildAirdrop({
         classId: state.classId, seq: nextSeq(), targetMac: mac,
         dropId: Math.floor(Date.now() / 1000), rewardKind: REWARD_KIND.ENERGY, amount: 30,
         message: '表現優異！老師加碼 +30 能量！',
       });
-      if (await dispatchDownlink(pkt, { repeat: 2 })) log(`🎁 已單獨空投 +30 能量給 ${st.trainerName}`);
+      if (await dispatchDownlink(pkt, { repeat: 2 })) log(`已單獨空投 +30 能量給 ${st.trainerName}`);
     }
   });
   $('btnClearRoster').addEventListener('click', () => { state.students.clear(); renderRoster(); renderMetrics(); });
@@ -647,7 +753,7 @@ function initUI() {
     state.missionWinners = [];
     const pkt = buildMission({ classId: state.classId, seq: nextSeq(), ...m });
     if (await dispatchDownlink(pkt, { repeat: 3 })) {
-      log(`🎯 已廣播班級任務「${m.title}」（${MISSION_KIND_LABEL[kind]} ×${m.target}）`);
+      log(`已廣播班級任務「${m.title}」（${MISSION_KIND_LABEL[kind]} ×${m.target}）`);
       renderMissionLeaderboard();
       renderMetrics();
     }
@@ -672,8 +778,9 @@ function initUI() {
     state.quiz = { id: qid, question, correctIdx, rewardEnergy, phase: 1, answers: new Map() };
     const pkt = buildQuiz({ classId: state.classId, seq: nextSeq(), quizId: qid, phase: 1, correctIdx, rewardEnergy, durationSec, question });
     if (await dispatchDownlink(pkt, { repeat: 3 })) {
-      log(`✋ 已發起課堂搶答：「${question}」`);
+      log(`已推送課堂即時搶答：「${question}」`);
       renderQuizStats();
+      renderMetrics();
     }
   });
   $('btnRevealQuiz').addEventListener('click', async () => {
@@ -685,8 +792,9 @@ function initUI() {
       durationSec: 6, question: state.quiz.question,
     });
     if (await dispatchDownlink(pkt, { repeat: 3 })) {
-      log('★ 已揭曉搶答答案並派發答對獎勵！');
+      log('已揭曉搶答答案並自動發放獎勵。');
       renderQuizStats();
+      renderWatchPreview();
     }
   });
   $('btnCloseQuiz').addEventListener('click', async () => {
@@ -696,6 +804,7 @@ function initUI() {
     await dispatchDownlink(pkt, { repeat: 2 });
     log('已結束搶答。');
     renderQuizStats();
+    renderMetrics();
   });
 
   // World Boss Raid
@@ -719,8 +828,9 @@ function initUI() {
       rewardEnergy: b.rewardEnergy, title: b.title,
     });
     if (await dispatchDownlink(pkt, { repeat: 3 })) {
-      log(`🐉 全班世界 BOSS 戰開始！「${b.title}」（HP ${b.maxHp.toLocaleString()}）`);
+      log(`全班世界 BOSS 戰開始！「${b.title}」（HP ${b.maxHp.toLocaleString()}）`);
       renderBossPanel();
+      renderWatchPreview();
       if (b.syncTimer) clearInterval(b.syncTimer);
       b.syncTimer = setInterval(async () => {
         if (!b.active || b.phase !== 1) return;
@@ -742,9 +852,10 @@ function initUI() {
     await dispatchDownlink(pkt, { repeat: 2 });
     log('已結束世界 BOSS 戰。');
     renderBossPanel();
+    renderWatchPreview();
   });
 
-  // Airdrop & Announce & Dual Unlock Config
+  // Airdrop, Announce & Dual Unlock Config
   $('btnSendDrop').addEventListener('click', async () => {
     const targetMac = $('dropTarget').value || null;
     const rewardKind = Number($('dropKind').value);
@@ -756,7 +867,9 @@ function initUI() {
       rewardKind, amount, message,
     });
     if (await dispatchDownlink(pkt, { repeat: 2 })) {
-      log(`🎁 已空投 ${REWARD_KIND_LABEL[rewardKind]} 給 ${targetMac ? targetMac : '全班'}！`);
+      state.lastPopup = { kind: 'airdrop', title: REWARD_KIND_LABEL[rewardKind], body: message, until: Date.now() + 7000 };
+      log(`已空投 ${REWARD_KIND_LABEL[rewardKind]} 給 ${targetMac || '全班'}！`);
+      renderWatchPreview();
     }
   });
   $('btnSendAnn').addEventListener('click', async () => {
@@ -764,12 +877,21 @@ function initUI() {
     const body = $('annBody').value.trim();
     const durationSec = Math.max(3, Number($('annSec').value) || 15);
     const pkt = buildAnnounce({ classId: state.classId, seq: nextSeq(), durationSec, title, body });
-    if (await dispatchDownlink(pkt, { repeat: 2 })) log(`📣 已廣播全班公告：「${title}」`);
+    if (await dispatchDownlink(pkt, { repeat: 2 })) {
+      state.lastPopup = { kind: 'announce', title, body, until: Date.now() + durationSec * 1000 };
+      log(`已廣播全班公告：「${title}」`);
+      renderWatchPreview();
+    }
   });
   $('btnDismissAnn').addEventListener('click', async () => {
+    state.lastPopup = null;
     const pkt = buildAnnounce({ classId: state.classId, seq: nextSeq(), durationSec: 0 });
     await dispatchDownlink(pkt, { repeat: 2 });
     log('已關閉學生端公告視窗。');
+    renderWatchPreview();
+  });
+  $('teacherPinInput').addEventListener('input', () => {
+    $('pinBadgeEcho').textContent = $('teacherPinInput').value || '2468';
   });
   $('btnPushConfig').addEventListener('click', async () => {
     const pinStr = $('teacherPinInput').value.trim();
@@ -783,15 +905,15 @@ function initUI() {
     if (await dispatchDownlink(pkt, { repeat: 3 })) {
       state.classId = newCid;
       $('classIdInput').value = String(newCid);
-      log(`🛡️ 已同步全班設定：頻道 ${String(newCid).padStart(2, '0')}・緊急 PIN ${pinStr}・Wi-Fi 同步網址`);
+      log(`已同步全班設定：頻道 ${String(newCid).padStart(2, '0')}・緊急 PIN ${pinStr}`);
       renderMetrics();
     }
   });
 
-  // Plan C JSON Download / Copy
+  // Plan C JSON
   $('btnCopyJson').addEventListener('click', async () => {
     await navigator.clipboard?.writeText($('planCJsonPreview').textContent);
-    log('☁️ 已複製方案 C classroom.json 內容。');
+    log('已複製方案 C classroom.json。');
   });
   $('btnDownloadJson').addEventListener('click', () => {
     const blob = new Blob([$('planCJsonPreview').textContent], { type: 'application/json' });
@@ -800,7 +922,7 @@ function initUI() {
     a.download = 'classroom.json';
     a.click();
     URL.revokeObjectURL(a.href);
-    log('☁️ 已下載 classroom.json（上傳至網站即可供學生機 Wi-Fi 同步）。');
+    log('已下載 classroom.json。');
   });
 
   // Projector Mode
@@ -808,18 +930,20 @@ function initUI() {
     state.projectorView = view;
     $('projBossView').style.display = view === 'boss' ? 'grid' : 'none';
     $('projQuizView').style.display = view === 'quiz' ? 'grid' : 'none';
-    $('projTitle').textContent = view === 'boss' ? '🐉 BlockPoke 1.75G 全班世界 BOSS 戰' : '✋ BlockPoke 1.75G 課堂即時搶答';
+    $('projTitle').textContent = view === 'boss' ? 'BlockPoke 1.75G 全班世界 BOSS 戰' : 'BlockPoke 1.75G 課堂即時搶答';
     $('projectorOverlay').classList.add('open');
     renderBossPanel();
     renderQuizStats();
   };
   $('btnProjector').addEventListener('click', () => openProjector(state.quiz ? 'quiz' : 'boss'));
   $('btnBossProjector').addEventListener('click', () => openProjector('boss'));
+  $('btnQuizProjector').addEventListener('click', () => openProjector('quiz'));
   $('btnProjSwitchMode').addEventListener('click', () => openProjector(state.projectorView === 'boss' ? 'quiz' : 'boss'));
   $('btnProjClose').addEventListener('click', () => $('projectorOverlay').classList.remove('open'));
 
-  // 1s live countdown tick for timed lock
+  // 1s live tick
   setInterval(renderLockBanner, 1000);
+  renderQuizStats();
   renderLockBanner();
   renderMetrics();
   renderBossPanel();
