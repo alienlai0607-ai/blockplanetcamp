@@ -13,6 +13,10 @@ extern bool trainerBgFullMode();
 extern void trainerSetBgFullMode(bool full);
 extern void trainerNotifyArtworkSynced();
 extern void trainerSyncTimeFromUsb(uint32_t localEpoch, int16_t tzOffsetMin);
+extern bool classroomUsbStart(uint8_t classId);
+extern void classroomUsbStop();
+extern bool classroomUsbTx(const uint8_t bytes[128]);
+extern void classroomUsbInfo(char *out, size_t cap);
 namespace {
 class PartitionFlash:public TrainerStore::Flash {
  public:
@@ -39,7 +43,7 @@ bool number(const char*s,uint32_t&value,int base=10){
 bool tokenOK(const char*s){uint32_t ignored;return s&&strlen(s)==8&&number(s,ignored,16);}
 void reply(const char*token,const char*kind,const char*message){Serial.printf("TP %s %s %s\n",token,kind,message);}
 void info(const char*token,const char*version){
-  Serial.printf("TP %s INFO protocol=1 board=waveshare-175g fw=%s max=65536 chunk=256 storage=%s size=%lu crc=%08lx generation=%lu bgmode=%s capabilities=backgrounds,trainer-v1,companion-v1,food-v1,arcade-v1,bgmode-v1,time-v1,wifi-v1,ota-v1\n",token,version,
+  Serial.printf("TP %s INFO protocol=1 board=waveshare-175g fw=%s max=65536 chunk=256 storage=%s size=%lu crc=%08lx generation=%lu bgmode=%s capabilities=backgrounds,trainer-v1,companion-v1,food-v1,arcade-v1,bgmode-v1,time-v1,wifi-v1,ota-v1,classroom-v1\n",token,version,
     partitionOK&&storageLoaded?store.state():"blocked",(unsigned long)store.active.size,(unsigned long)store.active.crc,(unsigned long)store.active.sequence,
     trainerBgFullMode()?"full":"window");
 }
@@ -89,6 +93,38 @@ bool trainerTransferCommand(const String &line,const char *version){
       reply(token,"ERR","storage_write");return true;
     }
     reply(token,"WIFI","ok");return true;
+  }
+  if(!strcmp(command,"HUB")){
+    if(!a||!strcmp(a,"INFO")){
+      char infoBuf[128]={};
+      classroomUsbInfo(infoBuf,sizeof infoBuf);
+      reply(token,"HUB",infoBuf);return true;
+    }
+    if(!strcmp(a,"START")){
+      uint32_t cid=1;
+      if(b&&(!number(b,cid)||cid<1||cid>99)){reply(token,"ERR","invalid_class");return true;}
+      if(!classroomUsbStart(uint8_t(cid))){reply(token,"ERR","radio_fail");return true;}
+      char infoBuf[128]={};
+      classroomUsbInfo(infoBuf,sizeof infoBuf);
+      reply(token,"HUB",infoBuf);return true;
+    }
+    if(!strcmp(a,"STOP")){
+      classroomUsbStop();
+      reply(token,"HUB","stopped");return true;
+    }
+    if(!strcmp(a,"TX")){
+      size_t chars=b?strlen(b):0;
+      if(extra||chars!=256){reply(token,"ERR","invalid_hub_tx");return true;}
+      uint8_t pkt[128];
+      for(size_t i=0;i<128;i++){
+        char h[3]={b[2*i],b[2*i+1],0};uint32_t v=0;
+        if(!number(h,v,16)){reply(token,"ERR","invalid_hex");return true;}
+        pkt[i]=uint8_t(v);
+      }
+      if(!classroomUsbTx(pkt)){reply(token,"ERR","tx_full");return true;}
+      reply(token,"HUB","sent");return true;
+    }
+    reply(token,"ERR","invalid_hub");return true;
   }
   if(!strcmp(command,"ABORT")&&!a){if(!incoming||!strcmp(token,session)){abortTransfer();reply(token,"ABORTED","ok");}else reply(token,"ERR","busy");return true;}
   if(!strcmp(command,"GAMEINFO")&&!a){uint32_t n,sum;arcadeStatus(n,sum);Serial.printf("TP %s GAME %lu %08lx\n",token,(unsigned long)n,(unsigned long)sum);return true;}

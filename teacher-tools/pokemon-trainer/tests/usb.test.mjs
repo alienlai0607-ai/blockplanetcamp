@@ -91,6 +91,7 @@ bool trainerArtworkBusy(){return artworkBusy;}bool trainerHasCustomSlot(){return
 bool trainerBgFullMode(){return bgFull;}void trainerSetBgFullMode(bool full){bgFull=full;}
 void trainerNotifyArtworkSynced(){}
 void trainerSyncTimeFromUsb(uint32_t localEpoch,int16_t tzOffsetMin){syncedEpoch=localEpoch;syncedTz=tzOffsetMin;}
+bool classroomUsbStart(uint8_t){return true;}void classroomUsbStop(){}bool classroomUsbTx(const uint8_t[128]){return true;}void classroomUsbInfo(char*o,size_t c){snprintf(o,c,"class=1 active=0");}
 std::vector<uint8_t> flash(0x9e0000,255);const esp_partition_t partition={0x610000,0x9e0000,false};
 const esp_partition_t*esp_partition_find_first(int,int,const char*){return &partition;}
 int esp_partition_read(const esp_partition_t*,size_t o,void*p,size_t n){assert(o+n<=flash.size());memcpy(p,flash.data()+o,n);return 0;}

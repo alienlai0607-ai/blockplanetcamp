@@ -3,7 +3,7 @@
   "board": "waveshare-175g",
   "chip": "ESP32-S3",
   "flashBytes": 16777216,
-  "version": "1.18-WSdev23-classroom-hub",
+  "version": "1.18-WSdev24-boss-2500ms",
   "url": "https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/game.bin",
   "hardwareTested": false,
   "features": [
@@ -43,7 +43,9 @@
     "classroom-lock-and-timed-unlock",
     "dual-emergency-unlock-nfc-pin",
     "classroom-missions-quiz-boss",
-    "plan-c-wifi-classroom-sync"
+    "plan-c-wifi-classroom-sync",
+    "move-pacing-2500ms",
+    "hi-bit-boss-raid-cinema"
   ],
   "linkBattle": {
     "protocol": 3,
@@ -73,12 +75,12 @@
     {
       "file": "game.bin",
       "offset": 65536,
-      "bytes": 2981200,
-      "sha256": "7491ca48839a7a50daa464091b4117e526656cc4139d10a7d144fd36a2f22a87"
+      "bytes": 2981216,
+      "sha256": "21c33bb68c248381d176189dcca8207be5fdca75a1f79f01eb83c95b40eb3f69"
     }
   ],
   "source": {
     "file": "source.zip",
-    "sha256": "7cbdbc53b94626aed2e982d149e205804b90af11796efcf73379a8dda44ac041"
+    "sha256": "340be4efbbfbfd5764f1ac221552ac7f152629837ccc651c05fc412004241976"
   }
 }
