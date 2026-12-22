@@ -288,10 +288,10 @@ function renderWatchPreview() {
     const pct = b.maxHp ? Math.round((b.curHp * 100) / b.maxHp) : 0;
     scr.className = 'watch-screen mode-boss';
     scr.innerHTML = `
-      <span class="watch-pill">${b.phase === 2 ? '全班獲勝！' : '全班打 BOSS'}</span>
-      <div style="font-size:44px;line-height:1">${preset.emoji}</div>
+      <span class="watch-pill">${b.phase === 2 ? '全班擊敗神獸！' : `${preset.gen} 傳說 BOSS`}</span>
+      <img src="${preset.art}" alt="${escapeHtml(preset.name)}" style="width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 0 10px ${preset.accent})">
       <div class="watch-title">${escapeHtml(b.title)}</div>
-      <div style="width:142px;height:10px;background:rgba(0,0,0,0.45);border-radius:99px;overflow:hidden;margin-top:6px">
+      <div style="width:142px;height:10px;background:rgba(0,0,0,0.45);border-radius:99px;overflow:hidden;margin-top:5px">
         <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#ef4444,#facc15)"></div>
       </div>
       <div class="watch-sub">剩餘血量 ${pct}%</div>
@@ -451,11 +451,32 @@ function renderBossPanel() {
     : '<li class="empty-state">開打後，小朋友連點或搖一搖掌機，傷害就會即時跳出來！</li>';
 
   const preset = BOSS_PRESETS[b.selectedIdx] || BOSS_PRESETS[0];
-  $('projBossIcon').textContent = preset.emoji;
-  $('projBossName').textContent = b.title || preset.name;
+  const overlay = $('projectorOverlay');
+  if (overlay && state.projectorView === 'boss') {
+    overlay.style.background = preset.arenaBg;
+    overlay.style.setProperty('--boss-accent', preset.accent);
+  }
+  const artEl = $('projBossArt');
+  if (artEl) {
+    artEl.src = preset.art;
+    artEl.alt = preset.name;
+  }
+  $('projBossName').textContent = `${preset.gen}・${preset.subtitle}`;
   $('projBossSubtitle').textContent = b.phase === 2
-    ? `🎉 恭喜全班打倒 ${preset.name}！每人自動領取 +${b.rewardEnergy} 能量！`
-    : '全班一起連點或搖晃掌機，合體打倒大魔王！';
+    ? `🎉 恭喜全班擊敗傳說神獸「${preset.name}」！每人獲得 +${b.rewardEnergy} 能量！`
+    : '全班一起連點或搖晃 BlockPoke 1.75G，合體打倒傳說神獸！';
+  const callout = $('projBossCallout');
+  if (callout) {
+    if (b.active && b.phase === 1 && pct <= 50 && pct > 0) {
+      callout.style.display = 'inline-block';
+      callout.textContent = `⚡ ${preset.name} 進入覺醒狀態，使出絕招「${preset.signatureMove}」！全班加速反擊！`;
+    } else if (b.phase === 2) {
+      callout.style.display = 'inline-block';
+      callout.textContent = `🏆 神獸討伐成功！全班獲得 +${b.rewardEnergy} 探索能量！`;
+    } else {
+      callout.style.display = 'none';
+    }
+  }
   $('projHpFill').style.width = `${pct}%`;
   $('projHpText').textContent = `HP ${b.curHp.toLocaleString()} / ${b.maxHp.toLocaleString()} (${pct}%)`;
   $('projMvpList').innerHTML = ranked.slice(0, 6).map((r, i) => `
@@ -466,17 +487,150 @@ function renderBossPanel() {
 function spawnProjectorHit(trainerName, dmg, crit) {
   if (!$('projectorOverlay').classList.contains('open')) return;
   const box = $('projBossBox');
-  const icon = $('projBossIcon');
-  icon.classList.add('hit');
-  setTimeout(() => icon.classList.remove('hit'), 100);
+  const art = $('projBossArt');
+  if (art) {
+    art.classList.add('hit');
+    setTimeout(() => art.classList.remove('hit'), 100);
+  }
   const el = document.createElement('div');
   el.className = `dmg-float${crit ? ' crit' : ''}`;
   el.textContent = `${trainerName} -${dmg}${crit ? ' 暴擊!' : ''}`;
   el.style.left = `${18 + Math.random() * 62}%`;
   el.style.top = `${26 + Math.random() * 34}%`;
+  el.style.zIndex = '5';
   box.appendChild(el);
   setTimeout(() => el.remove(), 1050);
+  projVfx.beams.push({
+    x0: 80 + Math.random() * 600,
+    y0: 455,
+    x1: 380 + (Math.random() - 0.5) * 90,
+    y1: 200 + (Math.random() - 0.5) * 60,
+    t: 0,
+    col: crit ? '#fb7185' : ['#38bdf8', '#fde047', '#4ade80', '#c084fc'][Math.floor(Math.random() * 4)],
+    crit,
+  });
 }
+
+// Live Cinema Projector 9-Legendary Ultimate Canvas Engine
+const projVfx = { beams: [], ultT: -1, ultSpecies: 150, autoUltBossId: 0 };
+
+function triggerProjectorUltimate() {
+  const preset = BOSS_PRESETS[state.boss.selectedIdx] || BOSS_PRESETS[0];
+  projVfx.ultSpecies = preset.species;
+  projVfx.ultT = 0;
+  const callout = $('projBossCallout');
+  if (callout) {
+    callout.style.display = 'inline-block';
+    callout.textContent = `⚡ ${preset.name} 發動專屬大絕招「${preset.signatureMove}」！全班搖晃掌機防禦！`;
+  }
+}
+
+function tickProjectorVfx(now) {
+  const overlay = $('projectorOverlay');
+  const cv = $('projVfxCanvas');
+  if (overlay && cv && overlay.classList.contains('open') && state.projectorView === 'boss') {
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height, cx = W * 0.5, cy = H * 0.44;
+    ctx.clearRect(0, 0, W, H);
+
+    // Auto-trigger Legendary Ultimate once at 50% HP!
+    const b = state.boss;
+    if (b.active && b.phase === 1 && b.curHp <= b.maxHp * 0.5 && b.curHp > 0 && projVfx.autoUltBossId !== b.bossId) {
+      projVfx.autoUltBossId = b.bossId;
+      triggerProjectorUltimate();
+    }
+
+    // Draw flying student energy beams
+    for (let i = projVfx.beams.length - 1; i >= 0; i--) {
+      const bm = projVfx.beams[i];
+      bm.t += 0.075;
+      if (bm.t >= 1) { projVfx.beams.splice(i, 1); continue; }
+      const x = bm.x0 + (bm.x1 - bm.x0) * bm.t;
+      const y = bm.y0 + (bm.y1 - bm.y0) * bm.t;
+      const tx = bm.x0 + (bm.x1 - bm.x0) * Math.max(0, bm.t - 0.28);
+      const ty = bm.y0 + (bm.y1 - bm.y0) * Math.max(0, bm.t - 0.28);
+      ctx.strokeStyle = bm.col;
+      ctx.lineWidth = bm.crit ? 8 : 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(x, y, bm.crit ? 6 : 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Draw 9 Unique Signature Legendary Ultimates!
+    if (projVfx.ultT >= 0) {
+      projVfx.ultT += 0.014;
+      const p = Math.min(1, projVfx.ultT);
+      const sp = projVfx.ultSpecies;
+      ctx.save();
+      if (sp === 150) {
+        for (let i = 0; i < 6; i++) {
+          const r = (p * 480 + i * 70) % 380;
+          ctx.strokeStyle = i % 2 ? '#e879f9' : '#a855f7';
+          ctx.lineWidth = 5; ctx.globalAlpha = Math.max(0, 1 - r / 380);
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        }
+      } else if (sp === 151) {
+        for (let i = 0; i < 20; i++) {
+          const a = i * 0.72 + p * 5, d = 30 + p * 310 * ((i % 4) * 0.26 + 0.35);
+          ctx.fillStyle = ['#f472b6', '#fde047', '#67e8f9', '#c084fc'][i % 4];
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75, 11, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (sp === 384) {
+        for (let i = 0; i < 12; i++) {
+          ctx.strokeStyle = i % 2 ? '#34d399' : '#facc15'; ctx.lineWidth = 4; ctx.globalAlpha = 0.65;
+          ctx.beginPath(); ctx.ellipse(cx + Math.sin(now * 0.015 + i) * 32, H - i * 36, 46 + i * 14, 15, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 0.95; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 28;
+        ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(W * (1 - p), H * p); ctx.stroke();
+      } else if (sp === 493) {
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, cy, 120 + p * 40, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 10; i++) {
+          const px = (W / 11) * (i + 1), bh = Math.min(H, Math.max(0, (p * 1.5 - (i % 3) * 0.14) * H));
+          ctx.fillStyle = 'rgba(250,204,21,0.72)'; ctx.fillRect(px - 8, 0, 16, bh);
+        }
+      } else if (sp === 718) {
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 20; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(160, 95);
+        if (p > 0.15) ctx.lineTo(600, 95);
+        if (p > 0.45) ctx.lineTo(160, 365);
+        if (p > 0.72) ctx.lineTo(600, 365);
+        ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7; ctx.stroke();
+      } else if (sp === 888) {
+        const slash = (x0, y0, x1, y1, t) => {
+          if (t <= 0) return;
+          const m = Math.min(1, t);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 30; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + (x1 - x0) * m, y0 + (y1 - y0) * m); ctx.stroke();
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + (x1 - x0) * m, y0 + (y1 - y0) * m); ctx.stroke();
+        };
+        slash(70, 50, 690, 410, p * 2.1); slash(690, 50, 70, 410, (p - 0.35) * 2.2);
+      } else if (sp === 890) {
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + now * 0.01;
+          ctx.strokeStyle = i % 2 ? '#f43f5e' : '#c084fc'; ctx.lineWidth = 12;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * 460, cy + Math.sin(a) * 460); ctx.stroke();
+        }
+      } else if (sp === 1007) {
+        const r = 50 + p * 310;
+        const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, r);
+        g.addColorStop(0, '#fff'); g.addColorStop(0.4, '#fb923c'); g.addColorStop(1, 'rgba(239,68,68,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      } else {
+        for (let bolt = 0; bolt < 5; bolt++) {
+          ctx.strokeStyle = bolt % 2 ? '#38bdf8' : '#a78bfa'; ctx.lineWidth = 6;
+          ctx.beginPath(); let bx = 70 + bolt * 150, by = 0; ctx.moveTo(bx, by);
+          for (let s = 1; s <= 8; s++) { bx += Math.sin(now * 0.05 + s * 3 + bolt) * 46; by = (H / 8) * s; ctx.lineTo(bx, by); }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      if (projVfx.ultT >= 1.15) projVfx.ultT = -1;
+    }
+  }
+  requestAnimationFrame(tickProjectorVfx);
+}
+requestAnimationFrame(tickProjectorVfx);
 
 async function finishBossVictory() {
   const b = state.boss;
@@ -625,13 +779,17 @@ function initUI() {
     renderSummary();
   });
 
-  // Boss Cards
+  // Boss Cards (9 Gen 1-9 Legendary Bosses with Official Art!)
   const renderBossPicks = () => {
     $('bossPresetGrid').innerHTML = BOSS_PRESETS.map((b, i) => `
-      <button type="button" class="boss-pick${i === state.boss.selectedIdx ? ' selected' : ''}" data-boss="${i}">
-        <span class="boss-icon">${b.emoji}</span>
-        <strong style="font-size:13.5px;margin-top:4px">${b.name.split('・')[0]}</strong>
-        <span class="student-sub">血量 ${b.hp.toLocaleString()}</span>
+      <button type="button" class="boss-pick${i === state.boss.selectedIdx ? ' selected' : ''}" data-boss="${i}" style="--boss-accent:${b.accent}">
+        <span class="boss-gen-pill">${b.gen}</span>
+        <span class="boss-stars">${b.stars}</span>
+        <div class="boss-art-wrap"><img class="boss-art-img" src="${b.art}" alt="${b.name}" loading="lazy"></div>
+        <strong style="font-size:15px">${b.name}</strong>
+        <span class="student-sub" style="font-size:11.5px">${b.subtitle.split('・')[0]}</span>
+        <div class="boss-type-row">${b.types.map(t => `<span class="boss-type-pill">${t}</span>`).join('')}</div>
+        <span class="student-sub">HP ${b.hp.toLocaleString()} ・ 獎勵 +${b.reward}</span>
       </button>
     `).join('');
   };
@@ -915,6 +1073,7 @@ function initUI() {
   $('btnProjector').addEventListener('click', () => openProjector(state.quiz ? 'quiz' : 'boss'));
   $('btnBossProjector').addEventListener('click', () => openProjector('boss'));
   $('btnQuizProjector').addEventListener('click', () => openProjector('quiz'));
+  $('btnProjUlt').addEventListener('click', triggerProjectorUltimate);
   $('btnProjSwitchMode').addEventListener('click', () => openProjector(state.projectorView === 'boss' ? 'quiz' : 'boss'));
   $('btnProjClose').addEventListener('click', () => $('projectorOverlay').classList.remove('open'));
 

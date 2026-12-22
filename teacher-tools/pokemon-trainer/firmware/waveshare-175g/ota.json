@@ -3,7 +3,7 @@
   "board": "waveshare-175g",
   "version": "1.18-WSdev23-classroom-hub",
   "url": "https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/game.bin",
-  "bytes": 2976160,
-  "sha256": "26340860ff3fa35e8cef34e252608335fa365c461e27eb30147a2a4f1a30048e",
-  "notes": "新增方案 C 老師教室控制台（ESP-NOW 零網路廣播基地台＋Wi-Fi 雲端輔助同步）：全班封鎖／定時 RTC 防重開破解、雙重備援解鎖（老師 NFC 卡 BP-UNLOCK＋螢幕 4 位 PIN）、全班靜音對時、任務廣播＆排行榜、A/B/C/D 即時搶答、全班投影幕世界 BOSS 戰與即時空投！"
+  "bytes": 2981200,
+  "sha256": "7491ca48839a7a50daa464091b4117e526656cc4139d10a7d144fd36a2f22a87",
+  "notes": "方案 C 老師教室控制台（ESP-NOW 零網路基地台＋Wi-Fi 雲端同步）：內建 Gen 1~9 九大傳說神獸像素圖鑑 BOSS 戰（超夢、夢幻、烈空坐、阿爾宙斯、基格爾德、蒼響、無極汰那、故勒頓、密勒頓）、封鎖定時 RTC、雙重備援解鎖、任務與搶答！"
 }

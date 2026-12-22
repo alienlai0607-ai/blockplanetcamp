@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BlockPoke 1.75G 老師控制台</title>
-  <link rel="stylesheet" href="./hub.css?v=4">
+  <link rel="stylesheet" href="./hub.css?v=6">
 </head>
 <body>
   <svg style="display:none" aria-hidden="true">
@@ -291,7 +291,7 @@
       <section id="tab-boss" class="tab-panel">
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">選一隻今天的大魔王！</h2>
+            <h2 class="card-title">選一隻全世代傳說神獸大魔王！（Gen 1 ~ Gen 9）</h2>
             <button id="btnBossProjector" class="btn-dark btn-sm">
               <svg class="icon icon-sm"><use href="#ic-screen"/></svg>打開大螢幕投影
             </button>
@@ -468,18 +468,23 @@
     <div class="projector-top">
       <div class="projector-title" id="projTitle">全班世界 BOSS 討伐戰</div>
       <div class="btn-row">
+        <button id="btnProjUlt" class="btn-blue">⚡ 施放神獸大絕招</button>
         <button id="btnProjSwitchMode" class="btn-amber">切換：搶答 / BOSS 畫面</button>
         <button id="btnProjClose" class="btn-red">關閉投影幕</button>
       </div>
     </div>
     <div id="projBossView" class="projector-stage">
       <div class="projector-box" id="projBossBox">
-        <div style="font-size:20px;color:#fde047;font-weight:700" id="projBossSubtitle">全班一起連點或搖晃掌機，合體打倒大魔王！</div>
-        <div class="projector-boss-icon" id="projBossIcon">🔮</div>
-        <div style="font-size:32px;font-weight:900" id="projBossName">超夢降臨教室！</div>
-        <div class="projector-hp">
-          <div class="projector-hp-fill" id="projHpFill" style="width:100%"></div>
-          <div class="projector-hp-text" id="projHpText">HP 6,000 / 6,000</div>
+        <canvas id="projVfxCanvas" class="proj-vfx-canvas" width="760" height="460"></canvas>
+        <div style="position:relative;z-index:2">
+          <div style="font-size:19px;color:#fde047;font-weight:700" id="projBossSubtitle">全班一起連點或搖晃掌機，合體打倒傳說神獸！</div>
+          <img class="projector-boss-art" id="projBossArt" src="./assets/bosses/150.png" alt="傳說神獸 BOSS">
+          <div style="font-size:32px;font-weight:900" id="projBossName">基因覺醒・超夢</div>
+          <div class="proj-callout" id="projBossCallout" style="display:none"></div>
+          <div class="projector-hp">
+            <div class="projector-hp-fill" id="projHpFill" style="width:100%"></div>
+            <div class="projector-hp-text" id="projHpText">HP 6,000 / 6,000</div>
+          </div>
         </div>
       </div>
       <div class="projector-side">
@@ -496,6 +501,6 @@
     </div>
   </div>
 
-  <script type="module" src="./hub.js?v=4"></script>
+  <script type="module" src="./hub.js?v=6"></script>
 </body>
 </html>

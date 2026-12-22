@@ -736,28 +736,84 @@ label.field {
 .bar-3 { background: #10b981; }
 
 /* ============================================================================
-   TAB 4: BIG BOSS BATTLE
+   TAB 4: LEGENDARY 9-GOD BOSS GALLERY & CINEMA PROJECTOR
    ============================================================================ */
 .boss-cards {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
   margin-bottom: 18px;
 }
 .boss-pick {
   flex-direction: column;
-  padding: 14px 8px;
-  border-radius: 15px;
+  align-items: center;
+  padding: 14px 12px 13px;
+  border-radius: 16px;
   background: var(--surface-soft);
   border: 1.5px solid var(--border);
   text-align: center;
+  position: relative;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.boss-pick:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  box-shadow: var(--shadow);
 }
 .boss-pick.selected {
-  border-color: var(--red);
-  background: var(--red-soft);
-  box-shadow: 0 4px 12px rgba(224, 60, 60, 0.14);
+  border-color: var(--boss-accent, var(--red));
+  background: #ffffff;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--boss-accent, #e03c3c) 22%, transparent), var(--shadow);
 }
-.boss-icon { font-size: 30px; line-height: 1.1; }
+.boss-gen-pill {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #161f32;
+  color: #fde047;
+}
+.boss-stars {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  font-size: 10.5px;
+  color: #f59e0b;
+  letter-spacing: -1px;
+}
+.boss-art-wrap {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--boss-accent, #6366f1) 20%, #ffffff) 0%, #f5f3ef 72%);
+  display: grid;
+  place-items: center;
+  margin: 12px 0 6px;
+}
+.boss-art-img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.22));
+}
+.boss-type-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 4px 0 6px;
+}
+.boss-type-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--boss-accent, #6366f1) 14%, #ffffff);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--boss-accent, #6366f1) 32%, transparent);
+}
 .boss-hp-track {
   height: 32px;
   background: #161f32;
@@ -994,8 +1050,38 @@ details.adv-box[open] summary { margin-bottom: 14px; color: var(--ink); }
   position: relative;
   overflow: hidden;
 }
-.projector-boss-icon { font-size: 120px; line-height: 1.1; margin: 14px 0; transition: transform 0.1s ease; }
-.projector-boss-icon.hit { transform: scale(1.14) rotate(-4deg); }
+.projector-boss-art {
+  width: 248px;
+  height: 248px;
+  object-fit: contain;
+  margin: 10px auto 6px;
+  display: block;
+  filter: drop-shadow(0 0 32px var(--boss-accent, rgba(168, 85, 247, 0.7))) drop-shadow(0 16px 28px rgba(0, 0, 0, 0.6));
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+.projector-boss-art.hit {
+  transform: scale(1.09) rotate(-3deg);
+  filter: brightness(1.55) drop-shadow(0 0 44px #fde047);
+}
+.proj-vfx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+.proj-callout {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  color: #fde047;
+  font-size: 16px;
+  font-weight: 800;
+}
 .projector-hp {
   height: 46px;
   background: rgba(10, 15, 30, 0.9);

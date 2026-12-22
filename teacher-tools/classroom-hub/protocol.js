@@ -107,11 +107,69 @@ export const MISSION_PRESETS = Object.freeze([
 ]);
 
 export const BOSS_PRESETS = Object.freeze([
-  { species: 150, name: '超夢・極限覺醒', title: '超夢降臨教室！', hp: 6000, reward: 80, accent: '#a855f7', emoji: '🔮' },
-  { species: 6,   name: '噴火龍・烈焰霸主', title: '烈焰噴火龍來襲！', hp: 5000, reward: 60, accent: '#ef4444', emoji: '🔥' },
-  { species: 130, name: '暴鯉龍・怒濤海皇', title: '怒濤暴鯉龍現身！', hp: 5000, reward: 60, accent: '#3b82f6', emoji: '🌊' },
-  { species: 149, name: '快龍・天空守護神', title: '天空守護快龍登場！', hp: 5500, reward: 70, accent: '#f59e0b', emoji: '🐉' },
-  { species: 94,  name: '耿鬼・暗影魔術師', title: '暗影耿鬼搗蛋中！', hp: 4500, reward: 55, accent: '#6366f1', emoji: '👻' },
+  {
+    species: 150, gen: 'Gen 1', name: '超夢', subtitle: '基因覺醒・超夢',
+    title: '基因覺醒超夢降臨！', types: ['超能力'], stars: '★★★★☆',
+    signatureMove: '精神擊破', hp: 6000, reward: 80,
+    art: './assets/bosses/150.png', accent: '#a855f7',
+    arenaBg: 'radial-gradient(circle at 35% 25%, #3b1768 0%, #110b29 68%, #070514 100%)',
+  },
+  {
+    species: 151, gen: 'Gen 1', name: '夢幻', subtitle: '奇蹟幻獸・夢幻（獎勵王）',
+    title: '奇蹟幻獸夢幻現身！', types: ['超能力', '幻獸'], stars: '★★★☆☆',
+    signatureMove: '星光創世波', hp: 4500, reward: 120,
+    art: './assets/bosses/151.png', accent: '#f472b6',
+    arenaBg: 'radial-gradient(circle at 35% 25%, #5c1a49 0%, #190c2b 68%, #090616 100%)',
+  },
+  {
+    species: 384, gen: 'Gen 3', name: '烈空坐', subtitle: '天空龍神・烈空坐',
+    title: '天空龍神烈空坐來襲！', types: ['龍', '飛行'], stars: '★★★★★',
+    signatureMove: '畫龍點睛', hp: 7500, reward: 95,
+    art: './assets/bosses/384.png', accent: '#10b981',
+    arenaBg: 'radial-gradient(circle at 35% 25%, #0d4a3a 0%, #071e22 68%, #040d12 100%)',
+  },
+  {
+    species: 493, gen: 'Gen 4', name: '阿爾宙斯', subtitle: '創世之神・阿爾宙斯',
+    title: '創世神阿爾宙斯降臨！', types: ['創世神'], stars: '★★★★★',
+    signatureMove: '制裁光礫', hp: 9000, reward: 130,
+    art: './assets/bosses/493.png', accent: '#facc15',
+    arenaBg: 'radial-gradient(circle at 35% 25%, #4b3912 0%, #181426 68%, #090812 100%)',
+  },
+  {
+    species: 718, gen: 'Gen 6', name: '基格爾德', subtitle: '完全體・基格爾德 100%',
+    title: '完全體基格爾德覺醒！', types: ['龍', '地面'], stars: '★★★★★',
+    signatureMove: '核心懲罰者', hp: 7500, reward: 100,
+    art: './assets/bosses/718.png', accent: '#22c55e',
+    arenaBg: 'radial-gradient(circle at 35% 25%, #0f3f26 0%, #0a181c 68%, #050a0d 100%)',
+  },
+  {
+    species: 888, gen: 'Gen 8', name: '蒼響', subtitle: '蒼穹劍王・蒼響',
+    title: '劍之王蒼響拔劍登場！', types: ['妖精', '鋼'], stars: '★★★★★',
+    signatureMove: '巨獸斬', hp: 7000, reward: 95,
+    art: './assets/bosses/888.png', accent: '#38bdf8',
+    arenaBg: 'radial-gradient(circle at 35% 25%, #0e3a6e 0%, #0a1530 68%, #050a18 100%)',
+  },
+  {
+    species: 890, gen: 'Gen 8', name: '無極汰那', subtitle: '極巨魔王・無極汰那',
+    title: '極巨魔王無極汰那襲來！', types: ['毒', '龍'], stars: '★★★★★',
+    signatureMove: '極巨砲', hp: 8500, reward: 115,
+    art: './assets/bosses/890.png', accent: '#f43f5e',
+    arenaBg: 'radial-gradient(circle at 35% 25%, #5c1031 0%, #180924 68%, #090412 100%)',
+  },
+  {
+    species: 1007, gen: 'Gen 9', name: '故勒頓', subtitle: '太古羽王・故勒頓',
+    title: '太古神獸故勒頓現身！', types: ['格鬥', '龍'], stars: '★★★★★',
+    signatureMove: '全開猛撞', hp: 7200, reward: 95,
+    art: './assets/bosses/1007.png', accent: '#ef4444',
+    arenaBg: 'radial-gradient(circle at 35% 25%, #661717 0%, #1e0b16 68%, #0d050a 100%)',
+  },
+  {
+    species: 1008, gen: 'Gen 9', name: '密勒頓', subtitle: '未來雷龍・密勒頓',
+    title: '未來雷龍密勒頓降臨！', types: ['電', '龍'], stars: '★★★★★',
+    signatureMove: '閃電猛衝', hp: 7200, reward: 95,
+    art: './assets/bosses/1008.png', accent: '#6366f1',
+    arenaBg: 'radial-gradient(circle at 35% 25%, #24216e 0%, #0c1030 68%, #050718 100%)',
+  },
 ]);
 
 export const SPECIES_NAME = Object.freeze({
