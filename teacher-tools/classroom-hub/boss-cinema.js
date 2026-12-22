@@ -136,6 +136,8 @@ export class BossCinemaEngine {
     this.watchPartnerTimer = 0;
     this.watchSpark = 0;
     this.watchSparkColor = '#fde047';
+    this._hitBuf = document.createElement('canvas');
+    this._hitCtx = this._hitBuf.getContext('2d');
   }
 
   setBoss(speciesId, curHp = 6000, maxHp = 6000, phase = 1, bossId = 0) {
@@ -446,8 +448,24 @@ export class BossCinemaEngine {
     ctx.scale(flipH ? -sqX : sqX, sqY);
     if (u || this.hpPct <= 50) pxCircle(ctx, 0, -dh*0.48, Math.max(dw, dh)*0.48, prof.color + (u ? '42' : '22'));
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(img, sx, 0, cw, ch, Math.round(-dw/2), Math.round(-dh), dw, dh);
-    if (this.bossHitFlash > 0) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.fillRect(Math.round(-dw/2), Math.round(-dh), dw, dh); }
+    if (this.bossHitFlash > 0 && this._hitBuf && this._hitCtx) {
+      if (this._hitBuf.width !== cw || this._hitBuf.height !== ch) {
+        this._hitBuf.width = cw;
+        this._hitBuf.height = ch;
+      }
+      const hc = this._hitCtx;
+      hc.globalCompositeOperation = 'source-over';
+      hc.clearRect(0, 0, cw, ch);
+      hc.imageSmoothingEnabled = false;
+      hc.drawImage(img, sx, 0, cw, ch, 0, 0, cw, ch);
+      hc.globalCompositeOperation = 'source-atop';
+      hc.fillStyle = 'rgba(255,255,255,0.72)';
+      hc.fillRect(0, 0, cw, ch);
+      hc.globalCompositeOperation = 'source-over';
+      ctx.drawImage(this._hitBuf, 0, 0, cw, ch, Math.round(-dw/2), Math.round(-dh), dw, dh);
+    } else {
+      ctx.drawImage(img, sx, 0, cw, ch, Math.round(-dw/2), Math.round(-dh), dw, dh);
+    }
     ctx.restore();
 
     if (this.bossDizzy > 0) {

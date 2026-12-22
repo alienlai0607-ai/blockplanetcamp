@@ -8,7 +8,7 @@ import {
 } from './protocol.js';
 import { UsbClassroomGateway } from './usb-gateway.js';
 import { ClassroomSimulator } from './simulator.js';
-import { BossCinemaEngine } from './boss-cinema.js?v=7';
+import { BossCinemaEngine } from './boss-cinema.js?v=8';
 
 const $ = id => document.getElementById(id);
 const cinema = new BossCinemaEngine();
