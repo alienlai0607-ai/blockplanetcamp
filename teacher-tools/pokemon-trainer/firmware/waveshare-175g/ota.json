@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "board": "waveshare-175g",
-  "version": "1.18-WSdev24-boss-2500ms",
+  "version": "1.18-WSdev25-questbook-iphone",
   "url": "https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/game.bin",
-  "bytes": 2981216,
-  "sha256": "21c33bb68c248381d176189dcca8207be5fdca75a1f79f01eb83c95b40eb3f69",
-  "notes": "2.5 秒黃金戰鬥絕招節奏＋方案 C 老師教室控制台（ESP-NOW 零網路基地台＋Wi-Fi 雲端同步）：內建 Gen 1~9 九大傳說神獸高解析像素投影 BOSS 戰、75 招獨立特效、封鎖定時 RTC、雙重備援解鎖、任務與搶答！"
+  "bytes": 3021696,
+  "sha256": "5483f6cc3c86f32cc2e8a3f158dcc53fb579067d21a13aba86b98d0d11c3e8cf",
+  "notes": "全新「冒險任務書（6 格每日課表＋4 階段進化進度條＋A/B/C 老師認證蓋章動畫）」＋「戶外 iPhone 隨身老師基地台（SoftAP + ESP-NOW CH6 同步＋圓屏 Wi-Fi QR 碼掃描即控全班）」＋2.5 秒黃金絕招節奏與九大神獸投影 BOSS 戰！"
 }

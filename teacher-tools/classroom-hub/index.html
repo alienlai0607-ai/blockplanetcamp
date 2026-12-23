@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BlockPoke 1.75G 老師控制台</title>
-  <link rel="stylesheet" href="./hub.css?v=10">
+  <link rel="stylesheet" href="./hub.css?v=11">
 </head>
 <body>
   <svg style="display:none" aria-hidden="true">
@@ -42,8 +42,9 @@
           <span class="nav-btn-left"><svg class="icon"><use href="#ic-home"/></svg>上課控場</span>
           <span class="nav-badge" id="navOnlinePill">0 人</span>
         </button>
-        <button class="nav-btn" data-tab="mission" data-title="派發任務" data-sub="五日營隊課表每一項皆可自由修改，一鍵派發給全班挑戰">
+        <button class="nav-btn" data-tab="mission" data-title="派發任務與老師認證" data-sub="五日冒險任務書可自由修改，一鍵同步全班，並即時審核舉手過關">
           <span class="nav-btn-left"><svg class="icon"><use href="#ic-flag"/></svg>派發任務</span>
+          <span class="nav-badge" id="navHandPill" style="display:none;background:#ef4444;color:#fff">🙋 0</span>
           <span class="nav-badge" id="navMissionPill" style="display:none">0%</span>
         </button>
         <button class="nav-btn" data-tab="quiz" data-title="課堂搶答" data-sub="全班在圓屏直接按 A / B / C / D 搶答">
@@ -208,6 +209,22 @@
           </div>
         </div>
 
+        <!-- Raised-Hand Teacher Approval Queue (Way B!) -->
+        <div id="handRaiseCard" class="card hand-raise-card is-empty">
+          <div class="card-head">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <h2 class="card-title">🙋 待審核准區（舉手認證名單）</h2>
+              <span id="handRaiseCount" class="hand-count-pill">0 人等待</span>
+            </div>
+            <button id="btnApproveAllHands" type="button" class="btn-green btn-sm" style="display:none">✓ 全班一鍵通過發獎</button>
+          </div>
+          <div id="handRaiseList" class="hand-raise-list">
+            <div class="hand-empty-hint">
+              當小朋友完成「👩‍🏫 老師確認」類型的任務並按下圓屏「🙋 舉手請確認」，名單會立刻跳出來！也可以用老師 NFC 蓋章卡（<code>BP-STAMP</code>）或助教 4 碼密語現場過關。
+            </div>
+          </div>
+        </div>
+
         <!-- Multi-Day Editable Camp Mission Planner -->
         <div class="card">
           <div class="card-head mission-planner-head">
@@ -239,6 +256,7 @@
                 <span id="dayMetaCount" class="day-meta-count">4 項任務</span>
               </div>
               <div class="btn-row">
+                <button id="btnSyncDayBook" type="button" class="btn-purple btn-sm" title="一次把這一天最多 6 項任務全部送到全班掌機的「冒險任務書」">📤 同步本日全部任務到全班任務書</button>
                 <button id="btnEditDayMeta" type="button" class="btn-soft btn-sm">✏️ 改這天名稱／主題</button>
                 <button id="btnDeleteDay" type="button" class="btn-soft btn-sm" style="display:none">🗑️ 刪除此天</button>
               </div>
@@ -410,7 +428,7 @@
         </div>
 
         <div class="card" style="margin-top:18px">
-          <div class="card-head"><h2 class="card-title">🛡️ 緊急解鎖方式（免電腦也能解開）</h2></div>
+          <div class="card-head"><h2 class="card-title">🛡️ 老師現場必備神器（緊急解鎖・NFC 蓋章・戶外 iPhone 控場）</h2></div>
           <div class="unlock-cards">
             <div class="unlock-card">
               <strong>方法 1：老師專屬 NFC 解鎖卡</strong>
@@ -419,6 +437,14 @@
             <div class="unlock-card">
               <strong>方法 2：螢幕隱藏 4 位密碼</strong>
               在鎖定畫面上方「上課專心模式」快速連點 5 下，輸入密碼 <code id="pinBadgeEcho">2468</code> 就能解鎖。
+            </div>
+            <div class="unlock-card">
+              <strong>🏅 老師專屬 NFC 任務蓋章卡</strong>
+              寫一張純文字為 <code>BP-STAMP</code> 的 NFC 卡！檢查完小朋友作品後輕碰掌機背面，立刻觸發紅金蠟封印章動畫並發獎＋回報排行榜。
+            </div>
+            <div class="unlock-card">
+              <strong>📱 戶外免電腦：iPhone 隨身老師基地台</strong>
+              在老師機「Wi-Fi 對時」按「📱 iPhone 基地台」，iPhone 相機掃描圓屏 QR 碼連上 <code>BlockPoke-Teacher</code>，免裝 App、免網路、單手控全班！
             </div>
           </div>
 
@@ -577,6 +603,14 @@
             <div id="edKindHint" class="field-helper"></div>
           </div>
 
+          <div id="edPinWrap" class="field pin-verify-box" style="display:none">
+            <span>🔑 方式 C：此任務的 4 碼通關密語（助教／關主輸入，免電腦免 NFC 也能驗收）</span>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <input id="edPinCode" type="text" maxlength="4" pattern="[0-9]{4}" value="2468" style="max-width:130px;font-weight:800;letter-spacing:2px;text-align:center">
+              <span class="field-helper" style="margin:0">同時支援方式 A（感應 <code>BP-STAMP</code> 卡）與方式 B（學生舉手後台一鍵核准）！</span>
+            </div>
+          </div>
+
           <div class="grid-2">
             <label class="field">
               <span id="edTargetLabel">目標次數 / 步數</span>
@@ -634,6 +668,6 @@
     </div>
   </div>
 
-  <script type="module" src="./hub.js?v=10"></script>
+  <script type="module" src="./hub.js?v=11"></script>
 </body>
 </html>

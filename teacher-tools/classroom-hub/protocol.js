@@ -19,12 +19,14 @@ export const CMD = Object.freeze({
   BOSS_START: 8,
   BOSS_SYNC: 9,
   SET_CLASS: 10,
+  MISSION_APPROVE: 11,
 
   RSP_STATUS: 101,
   RSP_MISSION_DONE: 102,
   RSP_QUIZ_ANS: 103,
   RSP_BOSS_HIT: 104,
   RSP_ACK: 105,
+  RSP_HAND_RAISE: 106,
 });
 
 export const FLAG = Object.freeze({
@@ -45,6 +47,7 @@ export const MISSION_KIND = Object.freeze({
   BATTLE: 3,
   NFC: 4,
   CHECKIN: 5,
+  TEACHER_VERIFY: 6,
 });
 
 export const MISSION_KIND_LABEL = Object.freeze({
@@ -54,6 +57,7 @@ export const MISSION_KIND_LABEL = Object.freeze({
   3: '對戰勝場',
   4: 'NFC 尋寶',
   5: '課堂打卡',
+  6: '老師確認',
 });
 
 export const REWARD_KIND = Object.freeze({
@@ -306,6 +310,8 @@ export function decodePacket(bytes) {
         dailySteps: pv.getUint32(18, true),
         trainerName: readUtf8(payload, 22, 24) || '訓練家',
         petName: readUtf8(payload, 46, 24) || '夥伴',
+        activeQuests: pkt.aux & 0x0f,
+        doneQuests: (pkt.aux >> 4) & 0x0f,
       };
       break;
     }
@@ -343,6 +349,16 @@ export function decodePacket(bytes) {
         ackedCmd: payload[0],
         ackedSeq: pv.getUint32(1, true),
         ok: payload[5] !== 0,
+      };
+      break;
+    }
+    case CMD.RSP_HAND_RAISE: {
+      pkt.parsed = {
+        missionId: pv.getUint32(0, true),
+        slotIdx: payload[4],
+        trainerName: readUtf8(payload, 5, 24) || '訓練家',
+        petName: readUtf8(payload, 29, 24) || '夥伴',
+        missionTitle: readUtf8(payload, 53, 40) || '特別任務',
       };
       break;
     }
@@ -387,7 +403,11 @@ export function buildMute({ classId = 1, seq = 1, targetMac = null, muted = true
   return encodePacket({ classId, cmd: CMD.MUTE, flags, seq, targetMac, payload: pl });
 }
 
-export function buildMission({ classId = 1, seq = 1, missionId, kind = MISSION_KIND.CHECKIN, target = 1, rewardKind = REWARD_KIND.ENERGY, rewardAmount = 50, expireEpoch = 0, title = '', desc = '' } = {}) {
+export function buildMission({
+  classId = 1, seq = 1, missionId, kind = MISSION_KIND.CHECKIN, target = 1,
+  rewardKind = REWARD_KIND.ENERGY, rewardAmount = 50, expireEpoch = 0,
+  title = '', desc = '', slotIdx = 0, dayNum = 0, clearOthers = false, pinCode = 0,
+} = {}) {
   const pl = new Uint8Array(PAYLOAD_BYTES);
   const dv = new DataView(pl.buffer);
   dv.setUint32(0, missionId >>> 0, true);
@@ -398,7 +418,22 @@ export function buildMission({ classId = 1, seq = 1, missionId, kind = MISSION_K
   dv.setUint32(10, expireEpoch >>> 0, true);
   writeUtf8(pl, 14, 40, title);
   writeUtf8(pl, 54, 48, desc);
-  return encodePacket({ classId, cmd: CMD.MISSION, seq, payload: pl });
+  if (pinCode > 0 && pinCode <= 9999) dv.setUint16(102, pinCode & 0xffff, true);
+  const aux = (slotIdx & 0x0f) | ((dayNum & 0x0f) << 4) | (clearOthers ? 0x0100 : 0);
+  return encodePacket({ classId, cmd: CMD.MISSION, seq, aux, payload: pl });
+}
+
+export function buildMissionApprove({
+  classId = 1, seq = 1, targetMac = null, missionId = 0, approve = true, method = 1, note = '',
+} = {}) {
+  const pl = new Uint8Array(PAYLOAD_BYTES);
+  const dv = new DataView(pl.buffer);
+  dv.setUint32(0, missionId >>> 0, true);
+  pl[4] = approve ? 1 : 0;
+  pl[5] = method & 0xff;
+  writeUtf8(pl, 6, 48, note);
+  const flags = targetMac ? FLAG.TARGETED : 0;
+  return encodePacket({ classId, cmd: CMD.MISSION_APPROVE, flags, seq, targetMac, payload: pl });
 }
 
 export function buildAnnounce({ classId = 1, seq = 1, durationSec = 15, title = '老師廣播', body = '' } = {}) {
@@ -482,5 +517,6 @@ export function buildClassroomJson({
     rewardAmount: mission ? mission.rewardAmount : 50,
     missionTitle: mission ? mission.title : '',
     missionDesc: mission ? mission.desc : '',
+    pinCode: mission ? (mission.pinCode || 0) : 0,
   };
 }

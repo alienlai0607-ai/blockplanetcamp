@@ -2,7 +2,7 @@
 // Runs through the EXACT same 128-byte BPC1 binary protocol as physical BlockPoke 1.75G hardware!
 
 import {
-  CMD, FLAG, LOCK_MODE, PAYLOAD_BYTES,
+  CMD, FLAG, LOCK_MODE, MISSION_KIND, PAYLOAD_BYTES,
   encodePacket, decodePacket, formatMac,
 } from './protocol.js';
 
@@ -22,12 +22,18 @@ const ROSTER = [
 ];
 
 const enc = new TextEncoder();
+const dec = new TextDecoder('utf-8', { fatal: false });
 function writeStr(buf, off, cap, text) {
   buf.fill(0, off, off + cap);
   const raw = enc.encode(text);
   let n = Math.min(raw.length, cap - 1);
   while (n > 0 && (raw[n] & 0xc0) === 0x80) n--;
   buf.set(raw.subarray(0, n), off);
+}
+function readStr(buf, off, cap) {
+  let end = off;
+  while (end < off + cap && buf[end] !== 0) end++;
+  return dec.decode(buf.subarray(off, end));
 }
 
 export class ClassroomSimulator {
@@ -56,6 +62,7 @@ export class ClassroomSimulator {
       missionTarget: 0,
       missionProgress: 0,
       missionDone: false,
+      quests: new Map(),
       bossId: 0,
       bossActive: false,
     }));
@@ -95,9 +102,35 @@ export class ClassroomSimulator {
     dv.setUint32(18, st.steps, true);
     writeStr(pl, 22, 24, st.trainer);
     writeStr(pl, 46, 24, st.pet);
-    const wire = encodePacket({ classId: st.classId, cmd: CMD.RSP_STATUS, payload: pl });
+    let activeQ = 0, doneQ = 0;
+    for (const q of st.quests.values()) { activeQ++; if (q.done) doneQ++; }
+    const aux = (Math.min(15, activeQ) & 0x0f) | ((Math.min(15, doneQ) & 0x0f) << 4);
+    const wire = encodePacket({ classId: st.classId, cmd: CMD.RSP_STATUS, aux, payload: pl });
     const decoded = decodePacket(wire);
     if (decoded) this.onPacket(st.mac, decoded);
+  }
+
+  emitMissionDone(st, mid, elapsedSec = 5) {
+    const pl = new Uint8Array(PAYLOAD_BYTES);
+    const d2 = new DataView(pl.buffer);
+    d2.setUint32(0, mid >>> 0, true);
+    d2.setUint32(4, elapsedSec >>> 0, true);
+    writeStr(pl, 8, 24, st.trainer);
+    writeStr(pl, 32, 24, st.pet);
+    const wire = encodePacket({ classId: st.classId, cmd: CMD.RSP_MISSION_DONE, payload: pl });
+    this.onPacket(st.mac, decodePacket(wire));
+  }
+
+  emitHandRaise(st, q) {
+    const pl = new Uint8Array(PAYLOAD_BYTES);
+    const d2 = new DataView(pl.buffer);
+    d2.setUint32(0, q.mid >>> 0, true);
+    pl[4] = q.slotIdx & 0xff;
+    writeStr(pl, 5, 24, st.trainer);
+    writeStr(pl, 29, 24, st.pet);
+    writeStr(pl, 53, 40, q.title || '老師特別任務');
+    const wire = encodePacket({ classId: st.classId, cmd: CMD.RSP_HAND_RAISE, payload: pl });
+    this.onPacket(st.mac, decodePacket(wire));
   }
 
   receiveDownlink(bytes) {
@@ -139,35 +172,87 @@ export class ClassroomSimulator {
       }
       case CMD.MISSION: {
         const mid = dv.getUint32(0, true);
+        const kind = pkt.payload[4];
         const target = Math.max(1, dv.getUint16(5, true));
+        const slotIdx = pkt.aux & 0x0f;
+        const clearOthers = Boolean(pkt.aux & 0x0100);
+        const title = readStr(pkt.payload, 14, 40) || '今日任務';
         targets.forEach((st, idx) => {
-          st.missionId = mid;
-          st.missionTarget = mid ? target : 0;
-          st.missionProgress = 0;
-          st.missionDone = false;
+          if (clearOthers || mid === 0) st.quests.clear();
+          if (mid === 0) {
+            st.missionId = 0; st.missionTarget = 0; st.missionProgress = 0; st.missionDone = false;
+            this.schedule(() => this.emitStatus(st), 80 + idx * 30);
+            return;
+          }
+          const q = { mid, slotIdx, kind, target, progress: 0, done: false, handRaised: false, title, startedAt: Date.now() };
+          st.quests.set(mid, q);
+          if (slotIdx === 0 || !st.missionId || clearOthers) {
+            st.missionId = mid;
+            st.missionTarget = target;
+            st.missionProgress = 0;
+            st.missionDone = false;
+          }
           this.schedule(() => this.emitStatus(st), 80 + idx * 30);
-          if (mid) {
-            const delayMs = 2200 + Math.floor(Math.random() * 7500);
+
+          if (kind === MISSION_KIND.TEACHER_VERIFY) {
+            // Simulated students complete physical work and raise hand to wait for teacher approval!
+            if (idx < 8) {
+              const delayMs = 1200 + idx * 420 + Math.floor(Math.random() * 700);
+              this.schedule(() => {
+                const cur = st.quests.get(mid);
+                if (!cur || cur.done || st.locked) return;
+                cur.handRaised = true;
+                this.emitHandRaise(st, cur);
+              }, delayMs);
+            }
+          } else {
+            const delayMs = 1900 + Math.floor(Math.random() * 6200);
             this.schedule(() => {
-              if (st.missionId !== mid || st.locked) return;
-              st.missionProgress = Math.max(1, Math.floor(target / 2));
+              const cur = st.quests.get(mid);
+              if (!cur || cur.done || st.locked) return;
+              cur.progress = Math.max(1, Math.floor(target / 2));
+              if (st.missionId === mid) st.missionProgress = cur.progress;
               this.emitStatus(st);
             }, Math.floor(delayMs * 0.45));
             this.schedule(() => {
-              if (st.missionId !== mid || st.locked) return;
-              st.missionProgress = target;
-              st.missionDone = true;
+              const cur = st.quests.get(mid);
+              if (!cur || cur.done || st.locked) return;
+              cur.progress = target;
+              cur.done = true;
+              if (st.missionId === mid) { st.missionProgress = target; st.missionDone = true; }
               st.energy += 40;
               this.emitStatus(st);
-              const pl = new Uint8Array(PAYLOAD_BYTES);
-              const d2 = new DataView(pl.buffer);
-              d2.setUint32(0, mid, true);
-              d2.setUint32(4, Math.round(delayMs / 1000), true);
-              writeStr(pl, 8, 24, st.trainer);
-              writeStr(pl, 32, 24, st.pet);
-              const wire = encodePacket({ classId: st.classId, cmd: CMD.RSP_MISSION_DONE, payload: pl });
-              this.onPacket(st.mac, decodePacket(wire));
+              this.emitMissionDone(st, mid, Math.round(delayMs / 1000));
             }, delayMs);
+          }
+        });
+        break;
+      }
+      case CMD.MISSION_APPROVE: {
+        const mid = dv.getUint32(0, true);
+        const approve = pkt.payload[4] !== 0;
+        targets.forEach((st, idx) => {
+          let q = mid ? st.quests.get(mid) : null;
+          if (!q && !mid) {
+            for (const cand of st.quests.values()) {
+              if (!cand.done && cand.kind === MISSION_KIND.TEACHER_VERIFY) { q = cand; break; }
+            }
+          }
+          if (!q || q.done) return;
+          if (approve) {
+            q.done = true;
+            q.handRaised = false;
+            q.progress = q.target;
+            if (st.missionId === q.mid) { st.missionProgress = q.target; st.missionDone = true; }
+            st.energy += 50;
+            const elapsed = Math.max(1, Math.round((Date.now() - q.startedAt) / 1000));
+            this.schedule(() => {
+              this.emitStatus(st);
+              this.emitMissionDone(st, q.mid, elapsed);
+            }, 60 + idx * 35);
+          } else {
+            q.handRaised = false;
+            this.schedule(() => this.emitStatus(st), 60 + idx * 35);
           }
         });
         break;

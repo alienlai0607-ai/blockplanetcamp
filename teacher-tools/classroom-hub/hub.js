@@ -2,12 +2,12 @@
 import {
   CMD, LOCK_MODE, MISSION_KIND, MISSION_KIND_LABEL, REWARD_KIND, REWARD_KIND_LABEL,
   SKILL_BOOKS, BOSS_PRESETS, SPECIES_NAME,
-  localWallEpoch, buildPing, buildLock, buildMute, buildMission,
+  localWallEpoch, buildPing, buildLock, buildMute, buildMission, buildMissionApprove,
   buildAnnounce, buildAirdrop, buildQuiz, buildBoss, buildSetClass,
   buildClassroomJson,
-} from './protocol.js';
+} from './protocol.js?v=11';
 import { UsbClassroomGateway } from './usb-gateway.js';
-import { ClassroomSimulator } from './simulator.js';
+import { ClassroomSimulator } from './simulator.js?v=11';
 import { BossCinemaEngine } from './boss-cinema.js?v=9';
 import {
   MISSION_KIND_META, MAX_TITLE_BYTES, MAX_DESC_BYTES,
@@ -15,7 +15,7 @@ import {
   makeDefaultCampDays, sanitizeMissionItem,
   loadMissionSchedule, saveMissionSchedule,
   exportMissionScheduleJson, importMissionScheduleJson,
-} from './mission-store.js?v=10';
+} from './mission-store.js?v=11';
 
 const $ = id => document.getElementById(id);
 const cinema = new BossCinemaEngine();
@@ -37,6 +37,8 @@ const state = {
   editingMission: null,
   mission: null,
   missionWinners: [],
+  syncedBookMissions: new Map(),
+  handRaises: new Map(),
   quizCorrectIdx: 1,
   quiz: null,
   boss: {
@@ -122,22 +124,51 @@ function handleUplink(mac, pkt) {
       dailySteps: d.dailySteps,
       trainerName: d.trainerName,
       petName: d.petName,
+      activeQuests: d.activeQuests || 0,
+      doneQuests: d.doneQuests || 0,
     });
     renderRoster();
     cinema.syncStudents(state.students);
     renderActiveMissionBanner();
     renderSummary();
     refreshDropTargets();
+  } else if (pkt.cmd === CMD.RSP_HAND_RAISE) {
+    const key = `${mac}:${d.missionId}`;
+    state.handRaises.set(key, {
+      key,
+      mac,
+      missionId: d.missionId,
+      slotIdx: d.slotIdx,
+      trainerName: d.trainerName,
+      petName: d.petName,
+      missionTitle: d.missionTitle,
+      at: Date.now(),
+    });
+    notify(`🙋 ${d.trainerName} 舉手請求老師認證「${d.missionTitle}」！`);
+    renderHandRaises();
+    renderSummary();
   } else if (pkt.cmd === CMD.RSP_MISSION_DONE) {
-    if (state.mission && d.missionId === state.mission.missionId) {
-      if (!state.missionWinners.some(w => w.mac === mac)) {
+    // Auto-clear raised hand if completed via NFC BP-STAMP, Hub approve, or 4-digit PIN!
+    const hKey = `${mac}:${d.missionId}`;
+    if (state.handRaises.has(hKey)) {
+      state.handRaises.delete(hKey);
+      renderHandRaises();
+    }
+    const matchedMission = (state.mission && d.missionId === state.mission.missionId)
+      ? state.mission
+      : state.syncedBookMissions.get(d.missionId);
+    if (matchedMission) {
+      const winnerKey = `${mac}:${d.missionId}`;
+      if (!state.missionWinners.some(w => `${w.mac}:${w.missionId || 0}` === winnerKey)) {
         state.missionWinners.push({
           mac,
+          missionId: d.missionId,
+          missionTitle: matchedMission.title || '',
           trainerName: d.trainerName,
           petName: d.petName,
           elapsedSec: d.elapsedSec,
         });
-        notify(`🎉 ${d.trainerName} 完成任務囉！（花費 ${d.elapsedSec} 秒）`);
+        notify(`🎉 ${d.trainerName} 完成任務「${matchedMission.title}」囉！（花費 ${d.elapsedSec} 秒）`);
         renderMissionLeaderboard();
         renderActiveMissionBanner();
         renderSummary();
@@ -218,6 +249,15 @@ function renderSummary() {
   lockShort.style.color = state.locked ? 'var(--red)' : 'var(--green)';
 
   // Sidebar pills
+  const hp = $('navHandPill');
+  if (hp) {
+    if (state.handRaises.size > 0) {
+      hp.style.display = 'inline-block';
+      hp.textContent = `🙋 ${state.handRaises.size}`;
+    } else {
+      hp.style.display = 'none';
+    }
+  }
   const mp = $('navMissionPill');
   if (state.mission) {
     const done = Math.max(
@@ -389,7 +429,7 @@ function renderRoster() {
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         ${s.locked ? '<span class="pill lock">已鎖定</span>' : '<span class="pill">使用中</span>'}
-        ${s.missionDone ? '<span class="pill done">任務已完成</span>' : ''}
+        ${s.activeQuests > 0 ? `<span class="pill done">📖 任務書 ${s.doneQuests}/${s.activeQuests}</span>` : (s.missionDone ? '<span class="pill done">任務已完成</span>' : '')}
       </div>
       <div class="student-btns">
         <button class="btn-sm ${s.locked ? 'btn-green' : 'btn-red'}" data-act="toggle-lock" data-mac="${s.mac}">${s.locked ? '幫他解鎖' : '單獨鎖住'}</button>
@@ -409,6 +449,35 @@ function refreshDropTargets() {
   if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
 }
 
+function renderHandRaises() {
+  const card = $('handRaiseCard');
+  const listEl = $('handRaiseList');
+  const cntEl = $('handRaiseCount');
+  const allBtn = $('btnApproveAllHands');
+  if (!card || !listEl) return;
+  const items = [...state.handRaises.values()].sort((a, b) => a.at - b.at);
+  card.classList.toggle('is-empty', items.length === 0);
+  cntEl.textContent = items.length ? `${items.length} 人舉手等待認證！` : '0 人等待';
+  allBtn.style.display = items.length ? 'inline-flex' : 'none';
+  if (!items.length) {
+    listEl.innerHTML = `<div class="hand-empty-hint">當小朋友完成「👩‍🏫 老師確認」類型的任務並按下圓屏「🙋 舉手請確認」，名單會立刻跳出來！也可以用老師 NFC 蓋章卡（<code>BP-STAMP</code>）或助教 4 碼密語現場過關。</div>`;
+    return;
+  }
+  listEl.innerHTML = items.map(h => `
+    <div class="hand-row">
+      <div class="avatar">${escapeHtml((h.trainerName || '小').slice(0, 1))}</div>
+      <div class="hand-row-info">
+        <div class="hand-row-name">${escapeHtml(h.trainerName)} <span class="student-sub">（${escapeHtml(h.petName)}）</span></div>
+        <div class="hand-row-quest">🏅 ${escapeHtml(h.missionTitle)}</div>
+      </div>
+      <div class="btn-row" style="gap:6px;flex-wrap:nowrap">
+        <button type="button" class="btn-green btn-sm" data-hand-act="approve" data-hand-key="${escapeHtml(h.key)}">✓ 通過發獎</button>
+        <button type="button" class="btn-soft btn-sm" data-hand-act="reject" data-hand-key="${escapeHtml(h.key)}">↩ 退回</button>
+      </div>
+    </div>
+  `).join('');
+}
+
 function renderMissionLeaderboard() {
   const ul = $('missionLeaderboard');
   $('missionRankCount').textContent = `${state.missionWinners.length} 人完成`;
@@ -421,7 +490,7 @@ function renderMissionLeaderboard() {
         <div style="display:flex;align-items:center;gap:10px">
           <span class="rank-badge">${medals[i] || (i + 1)}</span>
           <strong>${escapeHtml(w.trainerName)}</strong>
-          <span class="student-sub">${escapeHtml(w.petName)}</span>
+          <span class="student-sub">${escapeHtml(w.petName)}${w.missionTitle ? ` ・ ${escapeHtml(w.missionTitle)}` : ''}</span>
         </div>
         <span class="pill done">${w.elapsedSec} 秒完成</span>
       </li>
@@ -585,6 +654,7 @@ function renderMissionCards() {
           <div class="mission-specs">
             <span class="spec-chip">🎯 ${escapeHtml(targetText)}</span>
             <span class="reward-chip">🎁 ${escapeHtml(rewardText)}</span>
+            ${m.kind === MISSION_KIND.TEACHER_VERIFY ? `<span class="spec-chip">🔑 密語 ${m.pinCode || 2468}</span>` : ''}
           </div>
         </div>
         <div class="mission-foot">
@@ -788,15 +858,17 @@ async function startSimMode() {
   await sendRollCall();
 }
 
-async function sendMissionObj({ id = '', title, desc, kind, target, rewardKind, rewardAmount, durationMin = 0 }) {
+async function sendMissionObj({ id = '', title, desc, kind, target, rewardKind, rewardAmount, durationMin = 0, pinCode = 0 }) {
   const expireEpoch = durationMin > 0 ? (localWallEpoch() + Math.round(durationMin) * 60) : 0;
   const m = {
     missionId: Math.floor(Date.now() / 1000) & 0x7fffffff,
     sourceId: id,
-    title, desc, kind, target, rewardKind, rewardAmount, expireEpoch, durationMin,
+    title, desc, kind, target, rewardKind, rewardAmount, expireEpoch, durationMin, pinCode,
+    slotIdx: 0, dayNum: state.selectedDayIdx + 1, clearOthers: false,
   };
   state.mission = m;
   state.missionWinners = [];
+  state.syncedBookMissions.set(m.missionId, m);
   const pkt = buildMission({ classId: state.classId, seq: nextSeq(), ...m });
   if (await dispatchDownlink(pkt, { repeat: 3 })) {
     if (id) state.sentMissionIds.add(id);
@@ -805,6 +877,97 @@ async function sendMissionObj({ id = '', title, desc, kind, target, rewardKind, 
     renderMissionPlanner();
     renderSummary();
   }
+}
+
+async function syncDayToQuestBook() {
+  const day = state.campDays[state.selectedDayIdx];
+  if (!day || !day.missions.length) {
+    notify('這一天還沒有任務可以同步喔！');
+    return;
+  }
+  const slice = day.missions.slice(0, 6);
+  const baseId = Math.floor(Date.now() / 1000) & 0x7fffff00;
+  const dayNum = state.selectedDayIdx + 1;
+  state.missionWinners = [];
+  state.syncedBookMissions.clear();
+  state.handRaises.clear();
+  renderHandRaises();
+
+  let firstMission = null;
+  for (let i = 0; i < slice.length; i++) {
+    const src = slice[i];
+    const expireEpoch = src.durationMin > 0 ? (localWallEpoch() + Math.round(src.durationMin) * 60) : 0;
+    const m = {
+      missionId: baseId + i + 1,
+      sourceId: src.id,
+      title: src.title,
+      desc: src.desc,
+      kind: src.kind,
+      target: src.target,
+      rewardKind: src.rewardKind,
+      rewardAmount: src.rewardAmount,
+      expireEpoch,
+      durationMin: src.durationMin || 0,
+      pinCode: src.pinCode || 2468,
+      slotIdx: i,
+      dayNum,
+      clearOthers: i === 0,
+    };
+    if (!firstMission) firstMission = m;
+    state.syncedBookMissions.set(m.missionId, m);
+    const pkt = buildMission({ classId: state.classId, seq: nextSeq(), ...m });
+    const ok = await dispatchDownlink(pkt, { repeat: 2 });
+    if (!ok) return;
+    if (src.id) state.sentMissionIds.add(src.id);
+    if (i + 1 < slice.length) await new Promise(r => setTimeout(r, 90));
+  }
+  state.mission = firstMission;
+  notify(`📖 已把「${day.label}」共 ${slice.length} 項任務同步到全班冒險任務書！`);
+  renderMissionLeaderboard();
+  renderMissionPlanner();
+  renderSummary();
+}
+
+async function handleHandDecision(key, approve) {
+  const h = state.handRaises.get(key);
+  if (!h) return;
+  const pkt = buildMissionApprove({
+    classId: state.classId,
+    seq: nextSeq(),
+    targetMac: h.mac,
+    missionId: h.missionId,
+    approve,
+    method: 1,
+    note: approve ? '老師核准過關！' : '請再確認一下作品後再舉手喔！',
+  });
+  if (await dispatchDownlink(pkt, { repeat: 3 })) {
+    state.handRaises.delete(key);
+    notify(approve ? `✓ 已核准 ${h.trainerName}「${h.missionTitle}」，自動發放獎勵！` : `↩ 已退回 ${h.trainerName} 的舉手申請並傳送提醒。`);
+    renderHandRaises();
+    renderSummary();
+  }
+}
+
+async function approveAllHands() {
+  const items = [...state.handRaises.values()];
+  if (!items.length) return;
+  const uniqueMids = [...new Set(items.map(x => x.missionId))];
+  for (const mid of uniqueMids) {
+    const pkt = buildMissionApprove({
+      classId: state.classId,
+      seq: nextSeq(),
+      targetMac: null,
+      missionId: mid,
+      approve: true,
+      method: 1,
+    });
+    await dispatchDownlink(pkt, { repeat: 3 });
+  }
+  const n = items.length;
+  state.handRaises.clear();
+  notify(`✓ 已一鍵核准全班 ${n} 位舉手小朋友過關並自動發獎！`);
+  renderHandRaises();
+  renderSummary();
 }
 
 async function resendActiveMission() {
@@ -844,6 +1007,7 @@ function initUI() {
   const KIND_ORDER = [
     MISSION_KIND.CHECKIN, MISSION_KIND.STEPS, MISSION_KIND.FEED,
     MISSION_KIND.BATH, MISSION_KIND.BATTLE, MISSION_KIND.NFC,
+    MISSION_KIND.TEACHER_VERIFY,
   ];
   const REWARD_OPTIONS = [
     { kind: REWARD_KIND.ENERGY, icon: '⚡', label: '探索能量' },
@@ -891,9 +1055,11 @@ function initUI() {
       return `<button type="button" class="pick-pill${k === kind ? ' selected' : ''}" data-pick-kind="${k}">${km.icon} ${km.label}</button>`;
     }).join('');
     $('edKindHint').textContent = meta.hint;
+    const pinWrap = $('edPinWrap');
+    if (pinWrap) pinWrap.style.display = kind === MISSION_KIND.TEACHER_VERIFY ? 'flex' : 'none';
     $('edTargetLabel').textContent = `目標數量（單位：${meta.unit}）`;
     const quickTargets = kind === MISSION_KIND.STEPS ? [100, 150, 250, 400, 600]
-      : kind === MISSION_KIND.CHECKIN ? [1]
+      : (kind === MISSION_KIND.CHECKIN || kind === MISSION_KIND.TEACHER_VERIFY) ? [1]
       : [1, 2, 3, 5];
     $('edTargetQuick').innerHTML = quickTargets.map(n =>
       `<button type="button" class="qchip" data-qtarget="${n}">${n} ${meta.unit}</button>`
@@ -970,6 +1136,7 @@ function initUI() {
     $('edDesc').value = base.desc;
     $('edTarget').value = String(base.target);
     $('edDuration').value = String(base.durationMin || 0);
+    if ($('edPinCode')) $('edPinCode').value = String(base.pinCode || 2468).padStart(4, '0');
     if (base.rewardKind === REWARD_KIND.BOOK) {
       $('edRewardBook').value = String(base.rewardAmount || 0);
       $('edRewardAmount').value = '50';
@@ -997,6 +1164,7 @@ function initUI() {
       durationMin: $('edDuration').value,
       rewardKind: rk,
       rewardAmount: rk === REWARD_KIND.BOOK ? $('edRewardBook').value : $('edRewardAmount').value,
+      pinCode: $('edPinCode') ? Number($('edPinCode').value.replace(/\D/g, '')) || 2468 : 2468,
     }, ed.draft.id);
 
     if (ed.isNew) {
@@ -1106,7 +1274,14 @@ function initUI() {
     }
   });
 
-  // Top planner actions: Add / Export / Import / Reset / Active controls
+  // Top planner actions: Sync Day Book / Hand Approvals / Add / Export / Import / Reset / Active controls
+  $('btnSyncDayBook').addEventListener('click', syncDayToQuestBook);
+  $('btnApproveAllHands').addEventListener('click', approveAllHands);
+  $('handRaiseList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-hand-act]');
+    if (!btn) return;
+    handleHandDecision(btn.dataset.handKey, btn.dataset.handAct === 'approve');
+  });
   $('btnAddMission').addEventListener('click', () => openMissionEditor({ dayIdx: state.selectedDayIdx, isNew: true }));
   $('btnExportMissions').addEventListener('click', () => {
     const blob = new Blob([exportMissionScheduleJson(state.campDays)], { type: 'application/json' });
@@ -1522,6 +1697,7 @@ function initUI() {
 
   setInterval(renderLockStatus, 1000);
   renderMissionPlanner();
+  renderHandRaises();
   renderMissionLeaderboard();
   renderQuizBars();
   renderLockStatus();
