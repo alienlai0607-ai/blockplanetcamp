@@ -259,7 +259,15 @@ export function mountDevicePanel({getArtwork,download,toast}){
   $('firmwareClose').addEventListener('click',closeFirmware);
   $('firmwareDialog').addEventListener('cancel',event=>{event.preventDefault();if(!firmwareBusy)closeFirmware();});
   $('firmwareSuccessOk')?.addEventListener('click',()=>$('firmwareSuccessDialog')?.close());
-  for(const id of ['confirmStopWatch','confirmBackup','confirmErase','firmwareMode','fastFlashMode'])$(id)?.addEventListener('change',flashControls);
+  for(const id of ['confirmStopWatch','confirmBackup','confirmErase','firmwareMode','fastFlashMode'])$(id)?.addEventListener('change',()=>{
+    flashControls();
+    if(id==='confirmStopWatch'&&$('confirmStopWatch').checked&&$('firmwareStatus').classList.contains('error')&&$('firmwareStatus').textContent.includes('請先勾選')){
+      firmwareStatus('✅ 已確認設備為 BlockPoke 1.75G！現在點擊上方綠色按鈕即可開始寫入。','success');
+    }
+    if(id==='confirmErase'&&$('confirmErase').checked&&$('firmwareStatus').classList.contains('error')&&$('firmwareStatus').textContent.includes('首次安裝')){
+      firmwareStatus('✅ 已確認首次安裝！現在點擊上方綠色按鈕即可開始寫入。','success');
+    }
+  });
 
   const phases={
     connecting:'正在辨識 BlockPoke 1.75G（自動進入下載模式）…',
