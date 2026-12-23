@@ -260,11 +260,15 @@ function renderSummary() {
   }
   const mp = $('navMissionPill');
   if (state.mission) {
-    const done = Math.max(
-      state.missionWinners.length,
-      [...state.students.values()].filter(s => s.missionId === state.mission.missionId && s.missionDone).length
-    );
-    const pct = count ? Math.round((done * 100) / count) : 0;
+    const bookCount = Math.max(1, state.syncedBookMissions.size);
+    const totalExpected = count * bookCount;
+    const done = bookCount > 1
+      ? state.missionWinners.length
+      : Math.max(
+          state.missionWinners.filter(w => !w.missionId || w.missionId === state.mission.missionId).length,
+          [...state.students.values()].filter(s => s.missionId === state.mission.missionId && s.missionDone).length
+        );
+    const pct = totalExpected ? Math.min(100, Math.round((done * 100) / totalExpected)) : 0;
     mp.style.display = 'inline-block';
     mp.textContent = `${pct}%`;
   } else {
@@ -535,11 +539,12 @@ function renderActiveMissionBanner() {
 
   const meta = MISSION_KIND_META[m.kind] || MISSION_KIND_META[MISSION_KIND.CHECKIN];
   const rewardStr = formatRewardText(m.rewardKind, m.rewardAmount);
-  const doneSet = new Set(state.missionWinners.map(w => w.mac));
+  const matchingWinners = state.missionWinners.filter(w => !w.missionId || w.missionId === m.missionId);
+  const doneSet = new Set(matchingWinners.map(w => w.mac));
   for (const s of state.students.values()) {
     if (s.missionId === m.missionId && s.missionDone) doneSet.add(s.mac);
   }
-  const done = Math.max(state.missionWinners.length, doneSet.size);
+  const done = Math.max(matchingWinners.length, doneSet.size);
   const pct = total ? Math.min(100, Math.round((done * 100) / total)) : 0;
 
   card.className = 'active-mission-card';
