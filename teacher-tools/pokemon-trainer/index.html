@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f2e4"><meta name="description" content="一格一格畫出想像，打造你的專屬 BlockPoke 1.75G 寶可夢夥伴、世界、點心、8-Bit 神曲與 Scratch 原創小遊戲！">
   <title>我的寶可夢創作工坊 · BlockPoke 1.75G · 布拉克星球</title><link rel="icon" type="image/png" sizes="64x64" href="./assets/tab-planet.png"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=orbit1"><link rel="stylesheet" href="./style.css?v=20261116-custom-food1">
-  <link rel="stylesheet" href="./studio.css?v=20261214-clean2">
+  <link rel="stylesheet" href="./studio.css?v=20261223-flashfix1">
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -368,22 +368,53 @@
     <li>75 招獨立像素特效（2.5 秒黃金節奏）、九大傳說神獸投影 BOSS 戰、自製遊戲卡匣與 Wi-Fi OTA</li>
    </ul>
   </details>
-  <label class="field-label" for="firmwareMode">更新模式</label>
-  <select id="firmwareMode" class="field-input"><option value="update">更新系統（保留存檔與作品）</option><option value="install">首次安裝（清除並初始化）</option></select>
-  <label class="usb-check"><input type="checkbox" id="confirmStopWatch"><span id="boardConfirmation">我確認設備型號為 BlockPoke 1.75G。</span></label>
-  <div id="firstInstallNotice" class="usb-warning" hidden><p>首次安裝會清除原機資料；執行前系統會先建立完整備份。</p><label class="usb-check"><input type="checkbox" id="confirmErase">確認進行首次安裝並清除原有資料。</label></div>
-  <button id="firmwareConnect" class="button secondary full" disabled>連接並備份裝置</button>
-  <p id="firmwareStatus" class="usb-status" role="status" aria-live="polite">請先勾選確認並連接裝置。</p>
+  <div class="fw-step-card">
+   <label class="field-label" for="firmwareMode">步驟 1：選擇更新方式</label>
+   <select id="firmwareMode" class="field-input"><option value="update">更新系統（保留存檔與作品・推薦）</option><option value="install">首次安裝（原廠新機／清除並初始化）</option></select>
+   <label class="usb-check fw-confirm-box" id="confirmBoardBox"><input type="checkbox" id="confirmStopWatch"><span id="boardConfirmation">我確認手上的設備是 BlockPoke 1.75G。</span></label>
+   <div id="firstInstallNotice" class="usb-warning" hidden><p>首次安裝會清除原機資料（原廠新機請用此模式）。</p><label class="usb-check"><input type="checkbox" id="confirmErase">確認進行首次安裝並清除原有資料。</label></div>
+   <label class="usb-check fw-fast-toggle"><input type="checkbox" id="fastFlashMode" checked><span>⚡ <strong>快速一鍵寫入</strong>（約 25 秒，跳過 16 MB 慢速備份，仍做 MD5 安全校驗）</span></label>
+  </div>
+
+  <div id="quickFlashSection" class="fw-action-box">
+   <button id="firmwareQuickFlash" class="button cta-sync full fw-hero-btn">🚀 一鍵連接並寫入系統</button>
+   <p class="fw-micro-tip">小秘訣：若自動連線未回應，請先拔線 → <strong>按住側邊 BOOT 鍵再插上 USB</strong>（1 秒後放開）再點上方按鈕。</p>
+  </div>
+
+  <div id="fullBackupSection" class="fw-backup-section" hidden>
+   <button id="firmwareConnect" class="button secondary full" disabled>步驟 2：連接並備份裝置（16 MB）</button>
+   <button id="firmwareBackup" class="button secondary full" disabled>步驟 3：下載 16 MB 還原備份</button>
+   <label class="usb-check"><input type="checkbox" id="confirmBackup" disabled>已確認備份檔下載完成。</label>
+   <button id="firmwareInstall" class="button primary full" disabled>步驟 4：寫入系統</button>
+  </div>
+
+  <p id="firmwareStatus" class="usb-status" role="status" aria-live="polite">請先勾選上方「確認設備為 BlockPoke 1.75G」，即可點按鈕寫入系統。</p>
+  <div id="firmwareRecoveryBox" class="fw-recovery-box" hidden></div>
   <progress id="firmwareProgress" max="1" value="0" aria-label="系統更新進度" hidden></progress>
-  <button id="firmwareBackup" class="button secondary full" disabled>下載 16 MB 還原備份</button>
-  <label class="usb-check"><input type="checkbox" id="confirmBackup" disabled>已確認備份檔下載完成。</label>
-  <button id="firmwareInstall" class="button primary full" disabled>寫入系統</button>
-  <button id="firmwareDownloadLog" class="text-button" disabled>下載診斷記錄</button>
-  <details class="firmware-help"><summary>無法連線或下載模式說明</summary><p><span id="boardDownloadHelp">BlockPoke 1.75G：先拔下 USB，按住機身側邊 BOOT 鍵再接上 USB，約 1 秒後放開 BOOT；若裝有電池，先關機再按住 BOOT 開機。</span></p><button id="firmwarePreviousBackup" class="text-button">下載本機最近備份</button><p><a id="firmwareOtaBin" href="./firmware/waveshare-175g/game.bin" download="BlockPoke-1.75G-firmware.bin">OTA 韌體檔 (.bin)</a> · <a id="firmwareSource" href="./firmware/waveshare-175g/source.zip">原始碼</a> · <a id="firmwareCredits" href="./firmware/waveshare-175g/TamaPoke-CREDITS.md">致謝</a> · <a href="./vendor/NOTICE.md">授權</a></p></details>
-  <details class="firmware-help"><summary>連線日誌</summary><pre id="firmwareLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">尚未連接。</pre></details>
+
+  <div class="fw-footer-links">
+   <button id="firmwareDownloadLog" class="text-button" disabled>下載診斷記錄</button>
+   <button id="firmwarePreviousBackup" class="text-button">下載本機最近備份</button>
+  </div>
+  <details class="firmware-help"><summary>無法連線或下載模式教學（BOOT 鍵操作）</summary><p><span id="boardDownloadHelp">BlockPoke 1.75G：先拔下 USB，按住機身側邊 BOOT 鍵再接上 USB，約 1 秒後放開 BOOT；若裝有電池，先關機再按住 BOOT 開機。</span></p><p>請確認使用的是<strong>可傳輸資料的 USB-C 傳輸線</strong>（純充電線電腦會找不到裝置），並先關閉其他開啟本網站、老師廣播台或 Arduino 的分頁。</p><p><a id="firmwareOtaBin" href="./firmware/waveshare-175g/game.bin" download="BlockPoke-1.75G-firmware.bin">OTA 韌體檔 (.bin)</a> · <a id="firmwareSource" href="./firmware/waveshare-175g/source.zip">原始碼</a> · <a id="firmwareCredits" href="./firmware/waveshare-175g/TamaPoke-CREDITS.md">致謝</a> · <a href="./vendor/NOTICE.md">授權</a></p></details>
+  <details id="firmwareLogDetails" class="firmware-help"><summary>連線診斷日誌</summary><pre id="firmwareLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">尚未連接。</pre></details>
+ </div>
+</dialog>
+
+<dialog id="firmwareSuccessDialog" class="fw-success-dialog" aria-labelledby="firmwareSuccessTitle">
+ <div class="fw-success-card">
+  <div class="fw-success-badge" aria-hidden="true">✓</div>
+  <h2 id="firmwareSuccessTitle" class="fw-success-title">寫入成功！</h2>
+  <p id="firmwareSuccessVersion" class="fw-success-version">BlockPoke 1.75G 最新系統</p>
+  <ul id="firmwareSuccessChecks" class="fw-success-checks">
+   <li>✔ 韌體寫入與 MD5 安全校驗全部通過</li>
+   <li>✔ 遊戲存檔與自繪作品完整保留</li>
+  </ul>
+  <p class="fw-success-note">掌機正在自動重新開機！<br>若畫面暫時維持黑屏，請短按側邊電源鍵（或重新插拔 USB）即可啟動最新系統。</p>
+  <button id="firmwareSuccessOk" type="button" class="button cta-sync full fw-hero-btn">太棒了，關閉視窗</button>
  </div>
 </dialog>
 <noscript><div class="noscript">請開啟瀏覽器的 JavaScript。</div></noscript>
-<script type="module" src="./app.js?v=20261222-xiaobu32v2"></script>
+<script type="module" src="./app.js?v=20261223-flashfix1"></script>
 <script type="module" src="./studio.js?v=20261214-clean1"></script>
 </body></html>

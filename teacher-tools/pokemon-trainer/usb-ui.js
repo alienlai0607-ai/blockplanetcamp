@@ -1,6 +1,6 @@
-import {boardProfile} from './boards.js?v=20261211-blockpoke1';
-import {ArtworkConnection} from './usb.js?v=10';
-import {FirmwareInstaller,latestBackup} from './firmware.js?v=5';
+import {boardProfile} from './boards.js?v=20261223-flashfix1';
+import {ArtworkConnection} from './usb.js?v=20261223-flashfix1';
+import {FirmwareInstaller,latestBackup} from './firmware.js?v=20261223-flashfix1';
 
 const DEFAULT_OTA_URL='https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/ota.json';
 
@@ -20,12 +20,13 @@ export function mountDevicePanel({getArtwork,download,toast}){
   }catch{}
 
   const selectedBoard=()=>boardProfile($('firmwareBoard').value||'waveshare-175g');
+  const isFastMode=()=>!!$('fastFlashMode')?.checked;
   function showBoard(){
     const board=selectedBoard();
     const isPokki=board.id==='waveshare-175g';
     $('boardConfirmation').textContent=`我確認手上的設備是 ${board.name}。`;
     $('firmwareVersion').textContent=isPokki
-      ?'BlockPoke 1.75G 最新旗艦版（75 招獨立特效・六大玩法・Wi-Fi 無線更新）'
+      ?'BlockPoke 1.75G 最新旗艦版（任務書・iPhone 老師台・雙晶片 NFC・75 招獨立特效）'
       :`${board.name} 專用更新`;
     if($('waveshareHighlights'))$('waveshareHighlights').hidden=!isPokki;
     $('boardDownloadHelp').textContent=board.help;
@@ -34,11 +35,93 @@ export function mountDevicePanel({getArtwork,download,toast}){
     if($('firmwareOtaBin'))$('firmwareOtaBin').href=`./firmware/${board.directory}/game.bin`;
   }
   showBoard();
-  $('firmwareBoard').addEventListener('change',()=>{if(firmwareBusy||installer?.ready)return;$('confirmStopWatch').checked=false;backup=null;downloaded=false;$('confirmBackup').checked=false;$('confirmErase').checked=false;$('firmwareProgress').hidden=true;firmwareStatus('請勾選確認設備，連接後會先備份與校驗。');showBoard();flashControls();});
-  function diagnostic(message){diagnosticLines.push(`${new Date().toISOString()} ${String(message).slice(0,600)}`);diagnosticLines=diagnosticLines.slice(-120);$('firmwareLog').textContent=diagnosticLines.join('\n');$('firmwareDownloadLog').disabled=firmwareBusy||!diagnosticLines.length;}
-  const status=(text,error=false)=>{$('usbStatus').textContent=text;$('usbStatus').classList.toggle('error',error);};
+
+  function pulseAttention(el){
+    if(!el)return;
+    el.classList.remove('attention');
+    void el.offsetWidth;
+    el.classList.add('attention');
+    el.scrollIntoView?.({behavior:'smooth',block:'center'});
+    setTimeout(()=>el.classList.remove('attention'),1600);
+  }
+
+  function clearRecovery(){
+    const box=$('firmwareRecoveryBox');
+    if(box){box.hidden=true;box.replaceChildren();}
+  }
+
+  function diagnostic(message){
+    diagnosticLines.push(`${new Date().toISOString()} ${String(message).slice(0,600)}`);
+    diagnosticLines=diagnosticLines.slice(-120);
+    $('firmwareLog').textContent=diagnosticLines.join('\n');
+    $('firmwareDownloadLog').disabled=firmwareBusy||!diagnosticLines.length;
+  }
+
+  const status=(text,state=false)=>{
+    const el=$('usbStatus');
+    el.textContent=text;
+    el.classList.toggle('error',state===true||state==='error');
+    el.classList.toggle('success',state==='success');
+  };
   const storageHelp=detail=>/^1\.18-SWdev11-/.test(detail?.fw||'')?'作品尚未寫入。請按左側「安裝／更新 BlockPoke 1.75G 系統」更新到最新版再重新傳送。':'作品儲存區未通過安全檢查，已停止寫入。請保留完整 USB 備份供檢查。';
-  const firmwareStatus=(text,error=false)=>{$('firmwareStatus').textContent=text;$('firmwareStatus').classList.toggle('error',error);};
+  const firmwareStatus=(text,state=false)=>{
+    const el=$('firmwareStatus');
+    el.textContent=text;
+    el.classList.toggle('error',state===true||state==='error');
+    el.classList.toggle('success',state==='success');
+    if(state!==true&&state!=='error')clearRecovery();
+  };
+
+  function showFirmwareSuccess({version,mode,boardName}){
+    const summary=`🎉 寫入成功！${boardName} 最新系統（${version}）已寫入並通過校驗！`;
+    firmwareStatus(summary,'success');
+    toast(`🎉 ${boardName} 系統寫入成功！`);
+    const dlg=$('firmwareSuccessDialog');
+    if(dlg){
+      if($('firmwareSuccessTitle'))$('firmwareSuccessTitle').textContent='寫入成功！';
+      if($('firmwareSuccessVersion'))$('firmwareSuccessVersion').textContent=`${boardName} · ${version}`;
+      const list=$('firmwareSuccessChecks');
+      if(list){
+        list.replaceChildren();
+        const items=[
+          '✔ 韌體寫入與 MD5 安全校驗全部通過',
+          mode==='install'?'✔ 全新系統初始化完成':'✔ 遊戲存檔與自繪作品完整保留',
+        ];
+        for(const text of items){
+          const li=document.createElement('li');li.textContent=text;list.append(li);
+        }
+      }
+      if(!dlg.open)dlg.showModal();
+    }
+  }
+
+  function showFirmwareError(error){
+    if(error?.name==='NotFoundError'){
+      firmwareStatus('已取消選擇 USB 裝置。如果選單沒看到裝置，請確認使用的是「可傳資料的 USB-C 傳輸線」且已接上電腦。',true);
+      return;
+    }
+    diagnostic(error?.message||String(error));
+    if($('firmwareLogDetails'))$('firmwareLogDetails').open=true;
+    firmwareStatus(error?.message||'寫入未完成，請確認連線後再試。',true);
+    if(error?.code==='PARTITION_MISMATCH'&&$('firmwareRecoveryBox')){
+      const box=$('firmwareRecoveryBox');
+      box.replaceChildren();
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='button primary full';
+      btn.textContent='一鍵切換為「首次安裝（清除並初始化）」模式';
+      btn.addEventListener('click',()=>{
+        $('firmwareMode').value='install';
+        clearRecovery();
+        flashControls();
+        pulseAttention($('firstInstallNotice'));
+        firmwareStatus('已切換為「首次安裝」模式！請勾選確認清除原機資料後，再點一次寫入按鈕。');
+      });
+      box.append(btn);
+      box.hidden=false;
+    }
+  }
+
   function controls(){
     const caps=info?.capabilities?.split(',')||[];
     $('usbConnect').disabled=!supported||busy||!!connection||firmwareBusy;
@@ -48,9 +131,12 @@ export function mountDevicePanel({getArtwork,download,toast}){
     $('usbDisconnect').hidden=!connection;$('usbDisconnect').disabled=busy;
     $('usbCancel').hidden=!busy;$('openFirmware').disabled=busy||firmwareBusy;
   }
+
   function flashControls(){
-    $('firmwareConnect').disabled=!supported||firmwareBusy||!!installer?.ready||!$('confirmStopWatch').checked;
-    $('firmwareInstall').disabled=firmwareBusy||!installer?.ready||!downloaded||!$('confirmBackup').checked||($('firmwareMode').value==='install'&&!$('confirmErase').checked);
+    const fast=isFastMode(),isInstall=$('firmwareMode').value==='install';
+    const boardChecked=$('confirmStopWatch').checked;
+    $('firmwareConnect').disabled=!supported||firmwareBusy||!!installer?.ready||!boardChecked;
+    $('firmwareInstall').disabled=firmwareBusy||!installer?.ready||!downloaded||!$('confirmBackup').checked||(isInstall&&!$('confirmErase').checked);
     $('firmwareBackup').disabled=!backup||firmwareBusy;
     $('firmwarePreviousBackup').disabled=firmwareBusy;
     $('firmwareDownloadLog').disabled=firmwareBusy||!diagnosticLines.length;
@@ -60,8 +146,28 @@ export function mountDevicePanel({getArtwork,download,toast}){
     $('confirmStopWatch').disabled=firmwareBusy||!!installer?.ready;
     $('confirmBackup').disabled=firmwareBusy||!downloaded;
     $('confirmErase').disabled=firmwareBusy;
-    $('firstInstallNotice').hidden=$('firmwareMode').value!=='install';
+    $('firstInstallNotice').hidden=!isInstall;
+    if($('confirmBoardBox'))$('confirmBoardBox').classList.toggle('checked',boardChecked);
+    if($('fastFlashMode'))$('fastFlashMode').disabled=firmwareBusy||!!installer?.ready;
+    if($('quickFlashSection'))$('quickFlashSection').hidden=!fast;
+    if($('fullBackupSection'))$('fullBackupSection').hidden=fast;
+    if($('firmwareQuickFlash')){
+      $('firmwareQuickFlash').disabled=!supported||firmwareBusy;
+      $('firmwareQuickFlash').textContent=firmwareBusy
+        ?'正在寫入系統，請勿拔線…'
+        :(isInstall?'🚀 一鍵連接並首次安裝系統':'🚀 一鍵連接並寫入系統（保留存檔）');
+    }
   }
+
+  $('firmwareBoard').addEventListener('change',()=>{
+    if(firmwareBusy||installer?.ready)return;
+    $('confirmStopWatch').checked=false;backup=null;downloaded=false;
+    $('confirmBackup').checked=false;$('confirmErase').checked=false;
+    $('firmwareProgress').hidden=true;
+    firmwareStatus('請勾選確認設備後開始寫入系統。');
+    showBoard();flashControls();
+  });
+
   $('usbConnect').addEventListener('click',async()=>{
     if(busy||connection||firmwareBusy||!supported)return;
     busy=true;controls();status('請在瀏覽器視窗選擇你的 BlockPoke 1.75G（USB Serial）。');
@@ -98,7 +204,7 @@ export function mountDevicePanel({getArtwork,download,toast}){
         try{info.bgmode=await current.setBgMode(wantMode);}catch{}
       }
       const modeName=(info.bgmode||wantMode)==='full'?'全螢幕基地':'窗景融合';
-      status(`作品已寫入並校驗成功！家裡背景已套用「${modeName}」，點窗戶或小鎮可隨時切換。原有進度完整保留。`);toast(`作品已同步到 BlockPoke 1.75G（${modeName}）！`);
+      status(`🎉 作品已寫入並校驗成功！家裡背景已套用「${modeName}」，點窗戶或小鎮可隨時切換。原有進度完整保留。`,'success');toast(`作品已同步到 BlockPoke 1.75G（${modeName}）！`);
     }catch(error){$('usbProgress').hidden=true;if(error.code==='storage_blocked'){if(info)info.storage='blocked';status(storageHelp(info),true);}else status(error.message,true);}
     finally{busy=false;controller=null;controls();}
   });
@@ -115,7 +221,7 @@ export function mountDevicePanel({getArtwork,download,toast}){
     try{
       await connection.syncTime(new Date());
       toast('台灣真實時間已同步到 BlockPoke 1.75G！');
-      status('已將目前台灣真實時間寫入 BlockPoke 1.75G 硬體時鐘。');
+      status('已將目前台灣真實時間寫入 BlockPoke 1.75G 硬體時鐘。','success');
     }catch(error){status(error.message,true);}
     finally{busy=false;controls();}
   });
@@ -127,10 +233,11 @@ export function mountDevicePanel({getArtwork,download,toast}){
     try{
       await connection.setWifiConfig({ssid,pass,otaUrl});
       toast('Wi-Fi 與無線更新設定已存進 BlockPoke 1.75G！');
-      status(`已寫入 Wi-Fi「${ssid}」！現在可在掌機點「秘密基地 → 好友作客 → Wi-Fi 更新」使用。`);
+      status(`已寫入 Wi-Fi「${ssid}」！現在可在掌機點「秘密基地 → 好友作客 → Wi-Fi 更新」使用。`,'success');
     }catch(error){status(error.message,true);}
     finally{busy=false;controls();}
   });
+
   $('openFirmware').addEventListener('click',async()=>{
     if(busy||firmwareBusy)return;
     if(info?.board){
@@ -140,24 +247,97 @@ export function mountDevicePanel({getArtwork,download,toast}){
       $('firmwareBoard').value=info.board;$('confirmStopWatch').checked=false;showBoard();
     }
     const old=connection;connection=null;info=null;await old?.close();controls();
+    clearRecovery();
     $('firmwareDialog').showModal();flashControls();
   });
-  async function closeFirmware(){if(firmwareBusy)return;await installer?.close();installer=null;backup=null;downloaded=false;$('confirmBackup').checked=false;$('firmwareDialog').close();controls();flashControls();}
+  async function closeFirmware(){
+    if(firmwareBusy)return;
+    await installer?.close();installer=null;backup=null;downloaded=false;
+    $('confirmBackup').checked=false;clearRecovery();
+    $('firmwareDialog').close();controls();flashControls();
+  }
   $('firmwareClose').addEventListener('click',closeFirmware);
   $('firmwareDialog').addEventListener('cancel',event=>{event.preventDefault();if(!firmwareBusy)closeFirmware();});
-  for(const id of ['confirmStopWatch','confirmBackup','confirmErase','firmwareMode'])$(id).addEventListener('change',flashControls);
-  const phases={connecting:'正在辨識 BlockPoke 1.75G…',backup:'正在讀取並備份原系統…',recovering:'USB 讀取中斷，正在重新連接並校驗已讀資料，請保持接線…',checkingBackup:'16 MB 已讀完，正在校驗備份…',ready:'備份已校驗並保存。請下載備份，確認後開始寫入。',writing:'正在寫入最新系統，請勿拔線或關閉分頁…',verifying:'正在讀回校驗系統…',verified:'系統寫入與讀回校驗完成！',failed:'更新未完成。請保留備份，重新進入下載模式後再試。'};
+  $('firmwareSuccessOk')?.addEventListener('click',()=>$('firmwareSuccessDialog')?.close());
+  for(const id of ['confirmStopWatch','confirmBackup','confirmErase','firmwareMode','fastFlashMode'])$(id)?.addEventListener('change',flashControls);
+
+  const phases={
+    connecting:'正在辨識 BlockPoke 1.75G（自動進入下載模式）…',
+    checking:'正在檢查晶片型號與分割設定…',
+    backup:'正在讀取並備份原系統…',
+    recovering:'USB 讀取中斷，正在重新連接並校驗已讀資料，請保持接線…',
+    checkingBackup:'16 MB 已讀完，正在校驗備份…',
+    ready:'設備已檢查完成，準備寫入最新系統…',
+    writing:'正在寫入最新系統，請勿拔線或關閉分頁…',
+    verifying:'正在進行 MD5 安全校驗…',
+    verified:'🎉 寫入成功！系統校驗全部通過！',
+    failed:'寫入未完成。請查看下方診斷訊息，依說明進入下載模式後再試。'
+  };
+
+  function makeProgressHandler(){
+    let lastStep='';
+    return (phase,p)=>{
+      const pct=Math.floor(Math.max(0,Math.min(1,p))*100);
+      const showPct=['backup','writing','verifying'].includes(phase);
+      firmwareStatus((phases[phase]||phase)+(showPct?` ${pct}%`:''),phase==='verified'?'success':false);
+      $('firmwareProgress').hidden=false;$('firmwareProgress').value=p;
+      const step=`${phase} ${Math.floor(p*10)*10}%`;
+      if(step!==lastStep){diagnostic(step);lastStep=step;}
+    };
+  }
+
+  // Fast 1-click connect + verify + flash + MD5 verify + hard reset + 「寫入成功！」 popup
+  $('firmwareQuickFlash')?.addEventListener('click',async()=>{
+    if(firmwareBusy)return;
+    if(!supported){firmwareStatus('請使用電腦版 Chrome 或 Edge 開啟本網站進行 USB 寫入。',true);return;}
+    if(!$('confirmStopWatch').checked){
+      pulseAttention($('confirmBoardBox'));
+      firmwareStatus('👉 請先勾選上方「我確認手上的設備是 BlockPoke 1.75G」，再按一次寫入按鈕！',true);
+      return;
+    }
+    const mode=$('firmwareMode').value;
+    if(mode==='install'&&!$('confirmErase').checked){
+      pulseAttention($('firstInstallNotice'));
+      firmwareStatus('👉 首次安裝會清除原機資料，請先勾選「確認進行首次安裝並清除原有資料」！',true);
+      return;
+    }
+    firmwareBusy=true;downloaded=false;backup=null;clearRecovery();
+    diagnosticLines=[];diagnostic('USB quick-flash 4 · '+mode);
+    $('firmwareProgress').hidden=true;$('firmwareProgress').value=0;
+    flashControls();controls();
+    try{
+      firmwareStatus('請在瀏覽器上方視窗選擇你的 BlockPoke 1.75G（USB Serial）…');
+      const port=await navigator.serial.requestPort();
+      installer=new FirmwareInstaller({board:selectedBoard().id,log:diagnostic,progress:makeProgressHandler()});
+      await installer.connect(port,{mode,boardConfirmed:true,fast:true});
+      const result=await installer.install({eraseConfirmed:$('confirmErase').checked});
+      $('firmwareProgress').value=1;
+      showFirmwareSuccess({version:result.version,mode,boardName:selectedBoard().name});
+    }catch(error){
+      await installer?.close();
+      showFirmwareError(error);
+    }finally{
+      installer=null;firmwareBusy=false;flashControls();controls();
+    }
+  });
+
+  // Full 16 MB backup mode (advanced / factory recovery)
   $('firmwareConnect').addEventListener('click',async()=>{
     if(firmwareBusy||installer?.ready||!supported||!$('confirmStopWatch').checked)return;
-    firmwareBusy=true;downloaded=false;backup=null;$('confirmBackup').checked=false;diagnosticLines=[];diagnostic('USB installer read-fix 3 · '+$('firmwareMode').value);$('firmwareProgress').hidden=true;$('firmwareProgress').value=0;flashControls();controls();
+    firmwareBusy=true;downloaded=false;backup=null;$('confirmBackup').checked=false;clearRecovery();
+    diagnosticLines=[];diagnostic('USB installer full-backup 4 · '+$('firmwareMode').value);
+    $('firmwareProgress').hidden=true;$('firmwareProgress').value=0;
+    flashControls();controls();
     try{
       const port=await navigator.serial.requestPort();
-      let lastStep='';
-      installer=new FirmwareInstaller({board:selectedBoard().id,log:diagnostic,progress:(phase,p)=>{firmwareStatus(phases[phase]+(['backup','writing','verifying'].includes(phase)?` ${Math.floor(p*100)}%`:''));$('firmwareProgress').hidden=false;$('firmwareProgress').value=p;const step=`${phase} ${Math.floor(p*10)*10}%`;if(step!==lastStep){diagnostic(step);lastStep=step;}}});
-      backup=await installer.connect(port,{mode:$('firmwareMode').value,boardConfirmed:$('confirmStopWatch').checked});
+      installer=new FirmwareInstaller({board:selectedBoard().id,log:diagnostic,progress:makeProgressHandler()});
+      backup=await installer.connect(port,{mode:$('firmwareMode').value,boardConfirmed:$('confirmStopWatch').checked,fast:false});
       $('firmwareVersion').textContent=`已就緒 · 即將寫入 ${selectedBoard().name} 最新旗艦版`;
-    }catch(error){diagnostic(error.message);await installer?.close();installer=null;firmwareStatus(error.name==='NotFoundError'?'已取消選擇設備。':error.message,true);}
-    finally{firmwareBusy=false;flashControls();controls();}
+      firmwareStatus('16 MB 備份已校驗完成！請依序點擊「下載 16 MB 還原備份」、勾選確認，再按「寫入系統」。');
+    }catch(error){
+      await installer?.close();installer=null;
+      showFirmwareError(error);
+    }finally{firmwareBusy=false;flashControls();controls();}
   });
   function downloadBackup(record){
     const stamp=record.createdAt.replace(/[^0-9]/g,'').slice(0,14),name=`${boardProfile(record.board).backupName}-backup-${stamp}`;
@@ -171,10 +351,16 @@ export function mountDevicePanel({getArtwork,download,toast}){
   });
   $('firmwareDownloadLog').addEventListener('click',()=>{if(firmwareBusy||!diagnosticLines.length)return;download(new Blob([diagnosticLines.join('\n')],{type:'text/plain;charset=utf-8'}),selectedBoard().backupName+'-USB-diagnostic.txt');});
   $('firmwareInstall').addEventListener('click',async()=>{
-    if($('firmwareInstall').disabled)return;firmwareBusy=true;flashControls();controls();
-    try{const result=await installer.install({backupSaved:downloaded&&$('confirmBackup').checked,eraseConfirmed:$('confirmErase').checked});firmwareStatus(`${selectedBoard().name} 最新系統已寫入並通過校驗！請待重新開機後，關閉視窗按「連接 BlockPoke 1.75G」驗證。`);}
-    catch(error){diagnostic(error.message);firmwareStatus(error.message+' 若停在黑畫面，請依下方說明重新進入下載模式再試。',true);}
-    finally{firmwareBusy=false;flashControls();controls();}
+    if($('firmwareInstall').disabled)return;
+    const mode=$('firmwareMode').value;
+    firmwareBusy=true;clearRecovery();flashControls();controls();
+    try{
+      const result=await installer.install({backupSaved:downloaded&&$('confirmBackup').checked,eraseConfirmed:$('confirmErase').checked});
+      $('firmwareProgress').value=1;
+      showFirmwareSuccess({version:result.version,mode,boardName:selectedBoard().name});
+    }catch(error){
+      showFirmwareError(error);
+    }finally{installer=null;firmwareBusy=false;flashControls();controls();}
   });
   window.addEventListener('beforeunload',event=>{if(busy||firmwareBusy){event.preventDefault();event.returnValue='';}});
   if(!supported)status('繪圖與積木仍可使用；USB 寫入請用電腦版 Chrome 或 Edge 開啟本網站。');

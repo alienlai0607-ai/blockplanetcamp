@@ -6,7 +6,7 @@ import {PALETTE, STORAGE_KEY, MAX_PROJECTS, MAX_FRAMES, STAT_KEYS, STAT_LABELS, 
 import {DEVICE,SCENES,COMPANION_PROTOTYPES,encodeDevice,decodeDevice,drawDevice,drawCozyHome,drawFeedPreview,drawPosterCard,spritePlacement,deviceWarnings,timeAtHour,rgb565,color565,FALLBACK} from './device.js?v=20261214-clean2';
 import {magicAnimateFrames,JINGLE_NOTES,JINGLE_PRESETS,playChiptuneNote,loadJingle,saveJingle,drawCartridgeCover,drawClassPokedexPoster} from './studio-extras.js?v=20261222-xiaobu32v2';
 import {AnimationPlayer} from './playback.js?v=4';
-import {mountDevicePanel} from './usb-ui.js?v=20261211-blockpoke1';
+import {mountDevicePanel} from './usb-ui.js?v=20261223-flashfix1';
 
 import {TRAINER_KEY,makeTrainer,upgradeTrainerExample,readTrainer,serializeTrainer,trainerName,drawTrainerIntro} from './trainer.js?v=2';
 
