@@ -12,6 +12,11 @@ import {
   buildAirdrop, buildQuiz, buildBoss, buildSetClass, buildClassroomJson,
 } from '../../classroom-hub/protocol.js';
 import { ClassroomSimulator } from '../../classroom-hub/simulator.js';
+import {
+  MAX_TITLE_BYTES, MAX_DESC_BYTES, utf8ByteLength, trimToUtf8Bytes,
+  makeDefaultCampDays, loadMissionSchedule, saveMissionSchedule,
+  exportMissionScheduleJson, importMissionScheduleJson, formatRewardText,
+} from '../../classroom-hub/mission-store.js';
 
 const FW_DIR = '/Users/laibaihan/Documents/ChatGPT/blockpoke/Handoff.nosync/BlockPoke-AI-Handoff-20261209/firmware/TamaPoke_Waveshare175G_dev/firmware/TamaPoke';
 
@@ -249,4 +254,57 @@ test('12-student live simulator responds to PING and LOCK over real BPC1 packets
   await new Promise(r => setTimeout(r, 600));
   assert.ok([...seen.values()].every(s => s.locked === true));
   sim.stop();
+});
+
+test('editable 5-day camp mission schedule fits BPC1 UTF-8 limits, persists edits, and round-trips JSON export/import', () => {
+  const defaults = makeDefaultCampDays();
+  assert.equal(defaults.length, 5);
+  for (const day of defaults) {
+    assert.ok(day.missions.length >= 4, `${day.label} should have at least 4 preset missions`);
+    for (const m of day.missions) {
+      assert.ok(utf8ByteLength(m.title) <= MAX_TITLE_BYTES, `Title too long in bytes: ${m.title}`);
+      assert.ok(utf8ByteLength(m.desc) <= MAX_DESC_BYTES, `Desc too long in bytes: ${m.desc}`);
+      // Must encode cleanly into a 128B BPC1 packet without throwing
+      const pkt = buildMission({ classId: 1, seq: 1, missionId: 101, ...m });
+      assert.equal(pkt.length, WIRE_BYTES);
+    }
+  }
+
+  // Simulate editing Day 1 name/theme + editing an item + adding Day 6 + saving to localStorage mock
+  const mem = new Map();
+  const mockStorage = {
+    getItem: k => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+  };
+  const edited = makeDefaultCampDays();
+  edited[0].label = '第一天上午';
+  edited[0].theme = '暖身相見歡';
+  edited[0].missions[0].title = '營隊超級報到打卡';
+  edited[0].missions[0].rewardKind = REWARD_KIND.BOOK;
+  edited[0].missions[0].rewardAmount = 10;
+  edited[0].missions[0].durationMin = 15;
+  edited.push({ id: 'day-6', label: 'Day 6', theme: '彩蛋加碼日', missions: [] });
+
+  saveMissionSchedule(edited, mockStorage);
+  const reloaded = loadMissionSchedule(mockStorage);
+  assert.equal(reloaded.length, 6);
+  assert.equal(reloaded[0].label, '第一天上午');
+  assert.equal(reloaded[0].theme, '暖身相見歡');
+  assert.equal(reloaded[0].missions[0].title, '營隊超級報到打卡');
+  assert.equal(reloaded[0].missions[0].rewardKind, REWARD_KIND.BOOK);
+  assert.equal(reloaded[0].missions[0].rewardAmount, 10);
+  assert.equal(reloaded[0].missions[0].durationMin, 15);
+  assert.match(formatRewardText(REWARD_KIND.BOOK, 10), /TM11 流星群/);
+
+  // Export & re-import round trip
+  const json = exportMissionScheduleJson(reloaded);
+  const imported = importMissionScheduleJson(json);
+  assert.equal(imported.length, 6);
+  assert.equal(imported[0].missions[0].title, '營隊超級報到打卡');
+  assert.throws(() => importMissionScheduleJson('{}'));
+
+  // Multi-byte UTF-8 trimming never splits a Chinese character
+  const trimmed = trimToUtf8Bytes('超長的一句繁體中文任務標題測試測試測試', MAX_TITLE_BYTES);
+  assert.ok(utf8ByteLength(trimmed) <= MAX_TITLE_BYTES);
+  assert.ok(!trimmed.includes('\uFFFD'));
 });

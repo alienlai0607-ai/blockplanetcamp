@@ -1,7 +1,7 @@
 // BlockPoke 1.75G Teacher Classroom Hub — Clean Beginner-Friendly Pro Controller
 import {
-  CMD, LOCK_MODE, MISSION_KIND_LABEL, REWARD_KIND, REWARD_KIND_LABEL,
-  SKILL_BOOKS, MISSION_PRESETS, BOSS_PRESETS, SPECIES_NAME,
+  CMD, LOCK_MODE, MISSION_KIND, MISSION_KIND_LABEL, REWARD_KIND, REWARD_KIND_LABEL,
+  SKILL_BOOKS, BOSS_PRESETS, SPECIES_NAME,
   localWallEpoch, buildPing, buildLock, buildMute, buildMission,
   buildAnnounce, buildAirdrop, buildQuiz, buildBoss, buildSetClass,
   buildClassroomJson,
@@ -9,6 +9,13 @@ import {
 import { UsbClassroomGateway } from './usb-gateway.js';
 import { ClassroomSimulator } from './simulator.js';
 import { BossCinemaEngine } from './boss-cinema.js?v=9';
+import {
+  MISSION_KIND_META, MAX_TITLE_BYTES, MAX_DESC_BYTES,
+  utf8ByteLength, formatRewardText, formatTargetText,
+  makeDefaultCampDays, sanitizeMissionItem,
+  loadMissionSchedule, saveMissionSchedule,
+  exportMissionScheduleJson, importMissionScheduleJson,
+} from './mission-store.js?v=10';
 
 const $ = id => document.getElementById(id);
 const cinema = new BossCinemaEngine();
@@ -24,6 +31,10 @@ const state = {
   muted: false,
   lastPopup: null,
   students: new Map(),
+  campDays: loadMissionSchedule(),
+  selectedDayIdx: 0,
+  sentMissionIds: new Set(),
+  editingMission: null,
   mission: null,
   missionWinners: [],
   quizCorrectIdx: 1,
@@ -114,6 +125,7 @@ function handleUplink(mac, pkt) {
     });
     renderRoster();
     cinema.syncStudents(state.students);
+    renderActiveMissionBanner();
     renderSummary();
     refreshDropTargets();
   } else if (pkt.cmd === CMD.RSP_MISSION_DONE) {
@@ -127,6 +139,7 @@ function handleUplink(mac, pkt) {
         });
         notify(`🎉 ${d.trainerName} 完成任務囉！（花費 ${d.elapsedSec} 秒）`);
         renderMissionLeaderboard();
+        renderActiveMissionBanner();
         renderSummary();
       }
     }
@@ -227,6 +240,7 @@ function renderSummary() {
   }
 
   renderPlanCJson();
+  renderActiveMissionBanner();
   renderWatchPreview();
 }
 
@@ -239,6 +253,7 @@ function renderLockStatus() {
     strip.className = 'status-strip';
     txt.textContent = '目前狀態：全班自由活動中';
     timer.textContent = '';
+    if (state.mission && state.mission.expireEpoch > 0) renderActiveMissionBanner();
     renderWatchPreview();
     return;
   }
@@ -319,12 +334,32 @@ function renderWatchPreview() {
     return;
   }
 
+  if (state.mission) {
+    const m = state.mission;
+    const meta = MISSION_KIND_META[m.kind] || MISSION_KIND_META[MISSION_KIND.CHECKIN];
+    let timerText = '';
+    if (m.expireEpoch > 0) {
+      const rem = Math.max(0, m.expireEpoch - localWallEpoch());
+      const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+      const ss = String(rem % 60).padStart(2, '0');
+      timerText = rem > 0 ? `・剩 ${mm}:${ss}` : '・已截止';
+    }
+    scr.className = 'watch-screen mode-mission';
+    scr.innerHTML = `
+      <span class="watch-pill">${meta.icon} 今日任務${timerText}</span>
+      <div class="watch-title" style="font-size:13.5px;color:#fde047">${escapeHtml(m.title)}</div>
+      <div class="watch-sub">${escapeHtml(m.desc || formatTargetText(m.kind, m.target))}</div>
+      <div style="margin-top:7px;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(250,204,21,0.18);color:#fde68a">🎁 ${escapeHtml(formatRewardText(m.rewardKind, m.rewardAmount))}</div>
+    `;
+    return;
+  }
+
   scr.className = 'watch-screen mode-home';
   scr.innerHTML = `
     <span class="watch-pill">${state.muted ? '自由活動・靜音' : '自由活動'}</span>
     <div style="font-size:12px;font-weight:800;opacity:0.75">${hhmm}</div>
-    <div class="watch-big" style="font-size:21px;margin-top:4px">${state.mission ? '任務進行中' : '開心冒險中'}</div>
-    <div class="watch-title">${state.mission ? escapeHtml(state.mission.title) : '夥伴陪伴遊玩中'}</div>
+    <div class="watch-big" style="font-size:21px;margin-top:4px">開心冒險中</div>
+    <div class="watch-title">夥伴陪伴遊玩中</div>
     <div class="watch-sub">隨時可接收老師通知</div>
   `;
 }
@@ -377,20 +412,202 @@ function refreshDropTargets() {
 function renderMissionLeaderboard() {
   const ul = $('missionLeaderboard');
   $('missionRankCount').textContent = `${state.missionWinners.length} 人完成`;
+  const medals = ['🥇', '🥈', '🥉'];
   if (!state.missionWinners.length) {
     ul.innerHTML = '<li class="empty-state">派發任務後，完成的小朋友會自動出現在這裡！</li>';
+  } else {
+    ul.innerHTML = state.missionWinners.map((w, i) => `
+      <li class="rank-row">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="rank-badge">${medals[i] || (i + 1)}</span>
+          <strong>${escapeHtml(w.trainerName)}</strong>
+          <span class="student-sub">${escapeHtml(w.petName)}</span>
+        </div>
+        <span class="pill done">${w.elapsedSec} 秒完成</span>
+      </li>
+    `).join('');
+  }
+  const projRank = $('projMissionRankList');
+  if (projRank) {
+    projRank.innerHTML = state.missionWinners.length
+      ? state.missionWinners.slice(0, 8).map((w, i) => `
+        <li><span>${medals[i] || `#${i + 1}`} ${escapeHtml(w.trainerName)}</span><span style="color:#6ee7b7">${w.elapsedSec} 秒</span></li>
+      `).join('')
+      : '<li><span>等待第一位完賽訓練家…</span><span>--</span></li>';
+  }
+}
+
+function renderActiveMissionBanner() {
+  const card = $('activeMissionCard');
+  if (!card) return;
+  const m = state.mission;
+  const total = state.students.size;
+  if (!m) {
+    card.className = 'active-mission-card is-idle';
+    $('amStatusBadge').textContent = '尚未派發任務';
+    $('amTimerBadge').style.display = 'none';
+    $('amRewardBadge').style.display = 'none';
+    $('amTitle').textContent = '從下方挑一張每日任務卡片，按「派給全班」即可開始！';
+    $('amDesc').textContent = '每一天的名稱、每一項任務標題、說明、類型、目標次數、限時與獎勵通通都可以修改並自動保存。';
+    $('btnResendMission').style.display = 'none';
+    $('btnClearMission').style.display = 'none';
+    $('amProgressWrap').style.display = 'none';
+
+    if ($('projMissionTitle')) {
+      $('projMissionBadge').textContent = '準備發佈班級任務';
+      $('projMissionTitle').textContent = '尚未派發任務';
+      $('projMissionDesc').textContent = '老師從每日任務課表選一項派給全班，這裡就會即時同步進度！';
+      $('projMissionReward').textContent = '🎁 完成任務自動領獎';
+      $('projMissionFill').style.width = '0%';
+      $('projMissionPct').textContent = '已完成 0 / 0 人 (0%)';
+    }
     return;
   }
-  ul.innerHTML = state.missionWinners.map((w, i) => `
-    <li class="rank-row">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="rank-badge">${i + 1}</span>
-        <strong>${escapeHtml(w.trainerName)}</strong>
-        <span class="student-sub">${escapeHtml(w.petName)}</span>
+
+  const meta = MISSION_KIND_META[m.kind] || MISSION_KIND_META[MISSION_KIND.CHECKIN];
+  const rewardStr = formatRewardText(m.rewardKind, m.rewardAmount);
+  const doneSet = new Set(state.missionWinners.map(w => w.mac));
+  for (const s of state.students.values()) {
+    if (s.missionId === m.missionId && s.missionDone) doneSet.add(s.mac);
+  }
+  const done = Math.max(state.missionWinners.length, doneSet.size);
+  const pct = total ? Math.min(100, Math.round((done * 100) / total)) : 0;
+
+  card.className = 'active-mission-card';
+  $('amStatusBadge').textContent = `${meta.icon} 進行中・${formatTargetText(m.kind, m.target)}`;
+  const tBadge = $('amTimerBadge');
+  let timerProjSuffix = '';
+  if (m.expireEpoch > 0) {
+    const rem = Math.max(0, m.expireEpoch - localWallEpoch());
+    const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+    const ss = String(rem % 60).padStart(2, '0');
+    tBadge.style.display = 'inline-flex';
+    tBadge.textContent = rem > 0 ? `⏱️ 剩餘 ${mm}:${ss}` : '⏱️ 限時已截止';
+    timerProjSuffix = rem > 0 ? ` ｜ ⏱️ 剩餘 ${mm}:${ss}` : ' ｜ ⏱️ 限時已截止';
+  } else {
+    tBadge.style.display = 'none';
+  }
+  $('amRewardBadge').style.display = 'inline-flex';
+  $('amRewardBadge').textContent = `🎁 ${rewardStr}`;
+  $('amTitle').textContent = m.title;
+  $('amDesc').textContent = m.desc || meta.hint;
+  $('btnResendMission').style.display = 'inline-flex';
+  $('btnClearMission').style.display = 'inline-flex';
+  $('amProgressWrap').style.display = 'block';
+  $('amProgressLabel').textContent = total ? `已完成 ${done} / ${total} 位小朋友` : `已完成 ${done} 人（點名後可看全班比例）`;
+  $('amProgressPct').textContent = `${pct}%`;
+  $('amProgressFill').style.width = `${pct}%`;
+
+  const students = [...state.students.values()].sort((a, b) => a.trainerName.localeCompare(b.trainerName, 'zh-Hant'));
+  const winnerMap = new Map(state.missionWinners.map(w => [w.mac, w]));
+  $('missionStudentChips').innerHTML = students.map(s => {
+    const isDone = doneSet.has(s.mac);
+    if (isDone) {
+      const w = winnerMap.get(s.mac);
+      return `<span class="am-chip done">✓ ${escapeHtml(s.trainerName)}${w ? ` ${w.elapsedSec}秒` : ''}</span>`;
+    }
+    const prog = s.missionId === m.missionId && s.missionProgress > 0 ? ` ${s.missionProgress}/${s.missionTarget || m.target}` : '';
+    return `<span class="am-chip${prog ? ' wip' : ''}">${escapeHtml(s.trainerName)}${prog}</span>`;
+  }).join('');
+
+  if ($('projMissionTitle')) {
+    $('projMissionBadge').textContent = `${meta.icon} ${formatTargetText(m.kind, m.target)}${timerProjSuffix}`;
+    $('projMissionTitle').textContent = m.title;
+    $('projMissionDesc').textContent = m.desc || meta.hint;
+    $('projMissionReward').textContent = `🎁 完成獎勵：${rewardStr}`;
+    $('projMissionFill').style.width = `${pct}%`;
+    $('projMissionPct').textContent = `已完成 ${done} / ${total || done} 人 (${pct}%)`;
+  }
+}
+
+function persistCampDays(msg = '') {
+  saveMissionSchedule(state.campDays);
+  const hhmm = new Date().toTimeString().slice(0, 5);
+  const hint = $('missionSaveHint');
+  if (hint) hint.textContent = `✓ 已自動儲存 (${hhmm})`;
+  if (msg) notify(msg);
+}
+
+function renderDayTabs() {
+  if (state.selectedDayIdx >= state.campDays.length) {
+    state.selectedDayIdx = Math.max(0, state.campDays.length - 1);
+  }
+  $('dayTabBar').innerHTML = state.campDays.map((d, i) => `
+    <button type="button" class="day-tab${i === state.selectedDayIdx ? ' active' : ''}" data-day-idx="${i}">
+      <div class="day-tab-top">
+        <span>${escapeHtml(d.label)}</span>
+        <span class="day-tab-cnt">${d.missions.length}</span>
       </div>
-      <span class="pill done">${w.elapsedSec} 秒完成</span>
-    </li>
+      <div class="day-tab-sub">${escapeHtml(d.theme || '點「改這天名稱」編輯')}</div>
+    </button>
   `).join('');
+
+  const curDay = state.campDays[state.selectedDayIdx];
+  $('dayMetaLabel').textContent = curDay.label;
+  $('dayMetaTheme').textContent = curDay.theme || '（尚未填寫主題）';
+  $('dayMetaCount').textContent = `共 ${curDay.missions.length} 項任務`;
+  $('btnDeleteDay').style.display = state.campDays.length > 1 ? 'inline-flex' : 'none';
+  $('dayMetaView').style.display = 'flex';
+  $('dayMetaEdit').style.display = 'none';
+}
+
+function renderMissionCards() {
+  const day = state.campDays[state.selectedDayIdx];
+  const container = $('missionMenu');
+  if (!day || !day.missions.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        這一天還沒有任務喔！
+        <div style="margin-top:10px"><button type="button" class="btn-blue btn-sm" data-empty-add="1">＋ 新增「${escapeHtml(day?.label || '今日')}」第一個任務</button></div>
+      </div>`;
+    return;
+  }
+  const activeSourceId = state.mission?.sourceId || '';
+  container.innerHTML = day.missions.map((m, idx) => {
+    const meta = MISSION_KIND_META[m.kind] || MISSION_KIND_META[MISSION_KIND.CHECKIN];
+    const isRunning = activeSourceId && activeSourceId === m.id;
+    const isSent = state.sentMissionIds.has(m.id);
+    const rewardText = formatRewardText(m.rewardKind, m.rewardAmount);
+    const targetText = formatTargetText(m.kind, m.target);
+    return `
+      <div class="mission-item${isRunning ? ' is-running' : ''}" style="--mk-color:${meta.color};--mk-soft:${meta.soft}">
+        <div>
+          <div class="mission-top-row">
+            <div class="mission-tags-left">
+              <span class="mission-kind-pill">${meta.icon} ${meta.label}</span>
+              <span class="mission-tag">${escapeHtml(m.slot)}</span>
+              ${m.durationMin > 0 ? `<span class="mission-tag">⏱️ ${m.durationMin} 分</span>` : ''}
+            </div>
+            ${isRunning ? '<span class="mission-state-pill live">● 進行中</span>' : (isSent ? '<span class="mission-state-pill">✓ 已派過</span>' : '')}
+          </div>
+          <div class="mission-title">${escapeHtml(m.title)}</div>
+          <div class="mission-desc">${escapeHtml(m.desc || meta.hint)}</div>
+          <div class="mission-specs">
+            <span class="spec-chip">🎯 ${escapeHtml(targetText)}</span>
+            <span class="reward-chip">🎁 ${escapeHtml(rewardText)}</span>
+          </div>
+        </div>
+        <div class="mission-foot">
+          <div class="mission-mini-tools">
+            <button type="button" class="mini-icon-btn" data-m-act="edit" data-m-idx="${idx}">✏️ 修改</button>
+            <button type="button" class="mini-icon-btn" data-m-act="up" data-m-idx="${idx}" title="往前移" ${idx === 0 ? 'disabled style="opacity:0.35;cursor:default"' : ''}>↑</button>
+            <button type="button" class="mini-icon-btn" data-m-act="down" data-m-idx="${idx}" title="往後移" ${idx === day.missions.length - 1 ? 'disabled style="opacity:0.35;cursor:default"' : ''}>↓</button>
+            <button type="button" class="mini-icon-btn" data-m-act="dup" data-m-idx="${idx}" title="複製這張任務">📋</button>
+            <button type="button" class="mini-icon-btn danger" data-m-act="del" data-m-idx="${idx}" title="刪除這張任務">🗑️</button>
+          </div>
+          <button type="button" class="${isRunning ? 'btn-green' : 'btn-blue'} btn-sm" data-m-act="send" data-m-idx="${idx}">
+            ${isRunning ? '📡 補發一次' : '🚀 派給全班'}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderMissionPlanner() {
+  renderDayTabs();
+  renderMissionCards();
+  renderActiveMissionBanner();
 }
 
 function renderQuizBars() {
@@ -534,10 +751,20 @@ function openProjector(view) {
   state.projectorView = view;
   $('projBossView').style.display = view === 'boss' ? 'grid' : 'none';
   $('projQuizView').style.display = view === 'quiz' ? 'grid' : 'none';
-  $('projTitle').textContent = view === 'boss' ? '全班世界 BOSS 討伐戰' : '課堂即時搶答結果';
+  $('projMissionView').style.display = view === 'mission' ? 'grid' : 'none';
+  $('btnProjNextBeh').style.display = view === 'boss' ? 'inline-flex' : 'none';
+  $('btnProjUlt').style.display = view === 'boss' ? 'inline-flex' : 'none';
+  $('projTitle').textContent = view === 'boss' ? '全班世界 BOSS 討伐戰'
+    : view === 'mission' ? '全班每日任務即時排行榜'
+    : '課堂即時搶答結果';
+  if (view !== 'boss') {
+    $('projectorOverlay').style.background = 'radial-gradient(circle at 35% 25%, #1e3a8a 0%, #0b1024 68%, #060914 100%)';
+  }
   $('projectorOverlay').classList.add('open');
   renderBossPanel();
   renderQuizBars();
+  renderActiveMissionBanner();
+  renderMissionLeaderboard();
 }
 
 // ---- Actions ----
@@ -561,18 +788,30 @@ async function startSimMode() {
   await sendRollCall();
 }
 
-async function sendMissionObj({ title, desc, kind, target, rewardKind, rewardAmount }) {
+async function sendMissionObj({ id = '', title, desc, kind, target, rewardKind, rewardAmount, durationMin = 0 }) {
+  const expireEpoch = durationMin > 0 ? (localWallEpoch() + Math.round(durationMin) * 60) : 0;
   const m = {
     missionId: Math.floor(Date.now() / 1000) & 0x7fffffff,
-    title, desc, kind, target, rewardKind, rewardAmount,
+    sourceId: id,
+    title, desc, kind, target, rewardKind, rewardAmount, expireEpoch, durationMin,
   };
   state.mission = m;
   state.missionWinners = [];
   const pkt = buildMission({ classId: state.classId, seq: nextSeq(), ...m });
   if (await dispatchDownlink(pkt, { repeat: 3 })) {
-    notify(`已派發任務「${m.title}」給全班！`);
+    if (id) state.sentMissionIds.add(id);
+    notify(`🚀 已派發任務「${m.title}」給全班！${durationMin > 0 ? `（限時 ${durationMin} 分鐘）` : ''}`);
     renderMissionLeaderboard();
+    renderMissionPlanner();
     renderSummary();
+  }
+}
+
+async function resendActiveMission() {
+  if (!state.mission) return;
+  const pkt = buildMission({ classId: state.classId, seq: nextSeq(), ...state.mission });
+  if (await dispatchDownlink(pkt, { repeat: 2 })) {
+    notify(`📡 已再補發一次「${state.mission.title}」給剛開機或漏收的同學！`);
   }
 }
 
@@ -592,61 +831,389 @@ function initUI() {
 
   // Skill book dropdowns
   const bookOpts = SKILL_BOOKS.map(b => `<option value="${b.idx}">${b.code} ${b.name}</option>`).join('');
-  $('msRewardBook').innerHTML = bookOpts;
+  $('edRewardBook').innerHTML = bookOpts;
   $('dropBook').innerHTML = bookOpts;
   const toggleBook = (kEl, aEl, bEl) => {
     const isBook = Number(kEl.value) === REWARD_KIND.BOOK;
     bEl.style.display = isBook ? 'block' : 'none';
     aEl.style.display = isBook ? 'none' : 'block';
   };
-  $('msRewardKind').addEventListener('change', () => toggleBook($('msRewardKind'), $('msRewardAmount'), $('msRewardBook')));
   $('dropKind').addEventListener('change', () => toggleBook($('dropKind'), $('dropAmount'), $('dropBook')));
 
-  // 1-Click Mission Menu Cards
-  $('missionMenu').innerHTML = MISSION_PRESETS.map((p, i) => {
-    const rewardText = p.rewardKind === REWARD_KIND.ENERGY ? `+${p.rewardAmount} 能量`
-      : p.rewardKind === REWARD_KIND.BOOK ? `送技能書`
-      : p.rewardKind === REWARD_KIND.EGG ? `送神秘蛋`
-      : `體力心情全滿`;
-    return `
-      <div class="mission-item">
-        <div>
-          <span class="mission-tag">${p.tag}</span>
-          <div class="mission-title">${p.title}</div>
-          <div class="mission-desc">${p.desc}</div>
-        </div>
-        <div class="mission-foot">
-          <span class="reward-chip">獎勵：${rewardText}</span>
-          <button class="btn-blue btn-sm" data-quick-mission="${i}">馬上派給全班</button>
-        </div>
-      </div>
+  // ---- Editable Multi-Day Mission Planner & Editor Modal ----
+  const KIND_ORDER = [
+    MISSION_KIND.CHECKIN, MISSION_KIND.STEPS, MISSION_KIND.FEED,
+    MISSION_KIND.BATH, MISSION_KIND.BATTLE, MISSION_KIND.NFC,
+  ];
+  const REWARD_OPTIONS = [
+    { kind: REWARD_KIND.ENERGY, icon: '⚡', label: '探索能量' },
+    { kind: REWARD_KIND.BOOK, icon: '📘', label: '技能書秘笈' },
+    { kind: REWARD_KIND.EGG, icon: '🥚', label: '神秘蛋盲盒' },
+    { kind: REWARD_KIND.FULLHEAL, icon: '💚', label: '體力心情全滿' },
+  ];
+
+  const syncEditorPreview = () => {
+    const ed = state.editingMission;
+    if (!ed) return;
+    const title = $('edTitle').value;
+    const desc = $('edDesc').value;
+    const tb = utf8ByteLength(title);
+    const db = utf8ByteLength(desc);
+    const tbEl = $('edTitleBytes');
+    tbEl.textContent = `${tb} / ${MAX_TITLE_BYTES} bytes`;
+    tbEl.classList.toggle('warn', tb > MAX_TITLE_BYTES);
+    const dbEl = $('edDescBytes');
+    dbEl.textContent = `${db} / ${MAX_DESC_BYTES} bytes`;
+    dbEl.classList.toggle('warn', db > MAX_DESC_BYTES);
+
+    const kind = ed.draft.kind;
+    const target = Math.max(1, Number($('edTarget').value) || 1);
+    const durationMin = Math.max(0, Number($('edDuration').value) || 0);
+    const rk = ed.draft.rewardKind;
+    const rAmt = rk === REWARD_KIND.BOOK ? Number($('edRewardBook').value) : Number($('edRewardAmount').value);
+    const meta = MISSION_KIND_META[kind] || MISSION_KIND_META[MISSION_KIND.CHECKIN];
+    $('edWatchPreview').innerHTML = `
+      <span class="watch-pill">${meta.icon} 今日任務${durationMin > 0 ? `・${durationMin}分` : ''}</span>
+      <div class="watch-title" style="font-size:12.5px;color:#fde047">${escapeHtml(title.trim() || '請輸入任務名稱')}</div>
+      <div class="watch-sub">${escapeHtml(desc.trim() || formatTargetText(kind, target))}</div>
+      <div style="margin-top:6px;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(250,204,21,0.18);color:#fde68a">🎁 ${escapeHtml(formatRewardText(rk, rAmt))}</div>
     `;
-  }).join('');
-  $('missionMenu').addEventListener('click', e => {
-    const btn = e.target.closest('[data-quick-mission]');
+  };
+
+  const renderEditorPickers = () => {
+    const ed = state.editingMission;
+    if (!ed) return;
+    const kind = ed.draft.kind;
+    const meta = MISSION_KIND_META[kind] || MISSION_KIND_META[MISSION_KIND.CHECKIN];
+
+    $('edKindPicker').innerHTML = KIND_ORDER.map(k => {
+      const km = MISSION_KIND_META[k];
+      return `<button type="button" class="pick-pill${k === kind ? ' selected' : ''}" data-pick-kind="${k}">${km.icon} ${km.label}</button>`;
+    }).join('');
+    $('edKindHint').textContent = meta.hint;
+    $('edTargetLabel').textContent = `目標數量（單位：${meta.unit}）`;
+    const quickTargets = kind === MISSION_KIND.STEPS ? [100, 150, 250, 400, 600]
+      : kind === MISSION_KIND.CHECKIN ? [1]
+      : [1, 2, 3, 5];
+    $('edTargetQuick').innerHTML = quickTargets.map(n =>
+      `<button type="button" class="qchip" data-qtarget="${n}">${n} ${meta.unit}</button>`
+    ).join('');
+
+    const rk = ed.draft.rewardKind;
+    $('edRewardPicker').innerHTML = REWARD_OPTIONS.map(r =>
+      `<button type="button" class="pick-pill${r.kind === rk ? ' selected' : ''}" data-pick-reward="${r.kind}">${r.icon} ${r.label}</button>`
+    ).join('');
+
+    const amtEl = $('edRewardAmount');
+    const bookEl = $('edRewardBook');
+    const quickEl = $('edRewardQuick');
+    const noteEl = $('edRewardNote');
+    if (rk === REWARD_KIND.BOOK) {
+      $('edRewardDetailLabel').textContent = '選擇要贈送的技能書秘笈（TM01 ~ TM24）';
+      amtEl.style.display = 'none';
+      bookEl.style.display = 'block';
+      quickEl.innerHTML = '';
+      noteEl.style.display = 'none';
+    } else if (rk === REWARD_KIND.FULLHEAL) {
+      $('edRewardDetailLabel').textContent = '自動補滿狀態';
+      amtEl.style.display = 'none';
+      bookEl.style.display = 'none';
+      quickEl.innerHTML = '';
+      noteEl.style.display = 'block';
+    } else if (rk === REWARD_KIND.EGG) {
+      $('edRewardDetailLabel').textContent = '神秘蛋盲盒數量（1 ~ 20 顆）';
+      amtEl.style.display = 'block';
+      amtEl.min = '1'; amtEl.max = '20';
+      bookEl.style.display = 'none';
+      noteEl.style.display = 'none';
+      quickEl.innerHTML = [1, 2, 3, 5].map(n => `<button type="button" class="qchip" data-qreward="${n}">${n} 顆</button>`).join('');
+    } else {
+      $('edRewardDetailLabel').textContent = '探索能量數量（5 ~ 500）';
+      amtEl.style.display = 'block';
+      amtEl.min = '5'; amtEl.max = '500';
+      bookEl.style.display = 'none';
+      noteEl.style.display = 'none';
+      quickEl.innerHTML = [30, 50, 80, 100, 150].map(n => `<button type="button" class="qchip" data-qreward="${n}">+${n}</button>`).join('');
+    }
+    syncEditorPreview();
+  };
+
+  const closeMissionEditor = () => {
+    state.editingMission = null;
+    $('missionEditorModal').classList.remove('open');
+  };
+
+  const openMissionEditor = ({ dayIdx = state.selectedDayIdx, missionIdx = -1, isNew = false }) => {
+    const day = state.campDays[dayIdx] || state.campDays[0];
+    const base = (!isNew && day.missions[missionIdx])
+      ? { ...day.missions[missionIdx] }
+      : {
+          id: `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          slot: `${day.label} 自訂任務`,
+          title: '教室尋寶大挑戰',
+          desc: '完成任務就能領大獎！',
+          kind: MISSION_KIND.CHECKIN,
+          target: 1,
+          rewardKind: REWARD_KIND.ENERGY,
+          rewardAmount: 50,
+          durationMin: 0,
+        };
+    state.editingMission = { dayIdx, missionIdx, isNew, draft: base };
+
+    $('missionEditorHeading').textContent = isNew ? '＋ 新增每日任務' : `✏️ 編輯「${base.title}」`;
+    $('edDayIdx').innerHTML = state.campDays.map((d, i) =>
+      `<option value="${i}">${escapeHtml(d.label)}${d.theme ? `・${escapeHtml(d.theme)}` : ''}</option>`
+    ).join('');
+    $('edDayIdx').value = String(dayIdx);
+    $('edSlot').value = base.slot;
+    $('edTitle').value = base.title;
+    $('edDesc').value = base.desc;
+    $('edTarget').value = String(base.target);
+    $('edDuration').value = String(base.durationMin || 0);
+    if (base.rewardKind === REWARD_KIND.BOOK) {
+      $('edRewardBook').value = String(base.rewardAmount || 0);
+      $('edRewardAmount').value = '50';
+    } else {
+      $('edRewardAmount').value = String(base.rewardAmount || 50);
+    }
+    $('btnDeleteInModal').style.display = isNew ? 'none' : 'inline-flex';
+    renderEditorPickers();
+    $('missionEditorModal').classList.add('open');
+    $('edTitle').focus();
+  };
+
+  const saveMissionFromEditor = async ({ andSend = false } = {}) => {
+    const ed = state.editingMission;
+    if (!ed) return;
+    const targetDayIdx = Math.max(0, Math.min(state.campDays.length - 1, Number($('edDayIdx').value) || 0));
+    const rk = ed.draft.rewardKind;
+    const clean = sanitizeMissionItem({
+      id: ed.draft.id,
+      slot: $('edSlot').value,
+      title: $('edTitle').value,
+      desc: $('edDesc').value,
+      kind: ed.draft.kind,
+      target: $('edTarget').value,
+      durationMin: $('edDuration').value,
+      rewardKind: rk,
+      rewardAmount: rk === REWARD_KIND.BOOK ? $('edRewardBook').value : $('edRewardAmount').value,
+    }, ed.draft.id);
+
+    if (ed.isNew) {
+      state.campDays[targetDayIdx].missions.push(clean);
+    } else if (targetDayIdx === ed.dayIdx) {
+      state.campDays[ed.dayIdx].missions[ed.missionIdx] = clean;
+    } else {
+      state.campDays[ed.dayIdx].missions.splice(ed.missionIdx, 1);
+      state.campDays[targetDayIdx].missions.push(clean);
+    }
+    state.selectedDayIdx = targetDayIdx;
+    persistCampDays(ed.isNew ? `已新增任務「${clean.title}」到 ${state.campDays[targetDayIdx].label}！` : `已更新任務「${clean.title}」！`);
+    closeMissionEditor();
+    renderMissionPlanner();
+    if (andSend) await sendMissionObj(clean);
+  };
+
+  // Day tab & Day metadata editing events
+  $('dayTabBar').addEventListener('click', e => {
+    const btn = e.target.closest('[data-day-idx]');
     if (!btn) return;
-    const p = MISSION_PRESETS[Number(btn.dataset.quickMission)];
-    sendMissionObj(p);
+    state.selectedDayIdx = Number(btn.dataset.dayIdx);
+    renderMissionPlanner();
   });
-  $('btnSendCustomMission').addEventListener('click', () => {
-    const rewardKind = Number($('msRewardKind').value);
-    const rewardAmount = rewardKind === REWARD_KIND.BOOK ? Number($('msRewardBook').value) : (Number($('msRewardAmount').value) || 50);
-    sendMissionObj({
-      title: $('msTitle').value.trim() || '老師的新任務',
-      desc: $('msDesc').value.trim(),
-      kind: Number($('msKind').value),
-      target: Math.max(1, Number($('msTarget').value) || 1),
-      rewardKind,
-      rewardAmount,
+  $('btnAddDay').addEventListener('click', () => {
+    const n = state.campDays.length + 1;
+    if (n > 14) { alert('最多可建立 14 天營隊課表喔！'); return; }
+    state.campDays.push({
+      id: `day-${Date.now().toString(36)}`,
+      label: `Day ${n}`,
+      theme: `第 ${n} 天自訂課程`,
+      missions: [],
     });
+    state.selectedDayIdx = state.campDays.length - 1;
+    persistCampDays(`已新增「Day ${n}」課表分頁！`);
+    renderMissionPlanner();
   });
+  $('btnEditDayMeta').addEventListener('click', () => {
+    const d = state.campDays[state.selectedDayIdx];
+    $('editDayLabel').value = d.label;
+    $('editDayTheme').value = d.theme;
+    $('dayMetaView').style.display = 'none';
+    $('dayMetaEdit').style.display = 'grid';
+    $('editDayLabel').focus();
+  });
+  $('btnCancelDayMeta').addEventListener('click', () => {
+    $('dayMetaView').style.display = 'flex';
+    $('dayMetaEdit').style.display = 'none';
+  });
+  $('btnSaveDayMeta').addEventListener('click', () => {
+    const d = state.campDays[state.selectedDayIdx];
+    d.label = $('editDayLabel').value.trim().slice(0, 14) || d.label;
+    d.theme = $('editDayTheme').value.trim().slice(0, 28);
+    persistCampDays(`已更新「${d.label}」名稱與主題！`);
+    renderMissionPlanner();
+  });
+  $('btnDeleteDay').addEventListener('click', () => {
+    if (state.campDays.length <= 1) return;
+    const d = state.campDays[state.selectedDayIdx];
+    if (!confirm(`確定要刪除「${d.label}」以及這天底下的 ${d.missions.length} 項任務嗎？`)) return;
+    state.campDays.splice(state.selectedDayIdx, 1);
+    state.selectedDayIdx = Math.max(0, state.selectedDayIdx - 1);
+    persistCampDays(`已刪除「${d.label}」。`);
+    renderMissionPlanner();
+  });
+
+  // Mission cards click delegation (Send / Edit / Reorder / Duplicate / Delete)
+  $('missionMenu').addEventListener('click', async e => {
+    if (e.target.closest('[data-empty-add]')) {
+      openMissionEditor({ dayIdx: state.selectedDayIdx, isNew: true });
+      return;
+    }
+    const btn = e.target.closest('[data-m-act]');
+    if (!btn) return;
+    const day = state.campDays[state.selectedDayIdx];
+    const idx = Number(btn.dataset.mIdx);
+    const m = day?.missions[idx];
+    if (!m) return;
+    const act = btn.dataset.mAct;
+    if (act === 'send') {
+      if (state.mission && state.mission.sourceId === m.id) await resendActiveMission();
+      else await sendMissionObj(m);
+    } else if (act === 'edit') {
+      openMissionEditor({ dayIdx: state.selectedDayIdx, missionIdx: idx, isNew: false });
+    } else if (act === 'up' && idx > 0) {
+      [day.missions[idx - 1], day.missions[idx]] = [day.missions[idx], day.missions[idx - 1]];
+      persistCampDays();
+      renderMissionCards();
+    } else if (act === 'down' && idx < day.missions.length - 1) {
+      [day.missions[idx + 1], day.missions[idx]] = [day.missions[idx], day.missions[idx + 1]];
+      persistCampDays();
+      renderMissionCards();
+    } else if (act === 'dup') {
+      const copy = {
+        ...m,
+        id: `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        slot: m.slot,
+      };
+      day.missions.splice(idx + 1, 0, copy);
+      persistCampDays(`已複製任務「${m.title}」，點「✏️ 修改」即可微調！`);
+      renderMissionPlanner();
+    } else if (act === 'del') {
+      if (!confirm(`確定要刪除任務「${m.title}」嗎？`)) return;
+      day.missions.splice(idx, 1);
+      persistCampDays(`已刪除任務「${m.title}」。`);
+      renderMissionPlanner();
+    }
+  });
+
+  // Top planner actions: Add / Export / Import / Reset / Active controls
+  $('btnAddMission').addEventListener('click', () => openMissionEditor({ dayIdx: state.selectedDayIdx, isNew: true }));
+  $('btnExportMissions').addEventListener('click', () => {
+    const blob = new Blob([exportMissionScheduleJson(state.campDays)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'blockpoke-camp-missions.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    notify('已匯出每日任務課表（blockpoke-camp-missions.json）！');
+  });
+  $('btnImportMissions').addEventListener('click', () => $('missionImportFile').click());
+  $('missionImportFile').addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      state.campDays = importMissionScheduleJson(text);
+      state.selectedDayIdx = 0;
+      persistCampDays(`已成功匯入「${file.name}」（共 ${state.campDays.length} 天課表）！`);
+      renderMissionPlanner();
+    } catch (err) {
+      alert(`匯入失敗：${err.message || err}`);
+    }
+  });
+  $('btnResetMissions').addEventListener('click', () => {
+    if (!confirm('確定要還原成出廠預設的 5 天營隊任務課表嗎？\n（建議先按「匯出課表」備份您修改過的內容）')) return;
+    state.campDays = makeDefaultCampDays();
+    state.selectedDayIdx = 0;
+    persistCampDays('已還原為預設 5 天營隊任務課表。');
+    renderMissionPlanner();
+  });
+  $('btnResendMission').addEventListener('click', resendActiveMission);
+  $('btnMissionProjector').addEventListener('click', () => openProjector('mission'));
   $('btnClearMission').addEventListener('click', async () => {
     state.mission = null;
     state.missionWinners = [];
     await dispatchDownlink(buildMission({ classId: state.classId, seq: nextSeq(), missionId: 0 }), { repeat: 2 });
     notify('已結束目前的班級任務。');
     renderMissionLeaderboard();
+    renderMissionPlanner();
     renderSummary();
+  });
+
+  // Mission Editor Modal events
+  $('edKindPicker').addEventListener('click', e => {
+    const btn = e.target.closest('[data-pick-kind]');
+    if (!btn || !state.editingMission) return;
+    const nextKind = Number(btn.dataset.pickKind);
+    const prevKind = state.editingMission.draft.kind;
+    state.editingMission.draft.kind = nextKind;
+    if (prevKind !== nextKind) {
+      const meta = MISSION_KIND_META[nextKind];
+      if (meta) $('edTarget').value = String(meta.defaultTarget);
+    }
+    renderEditorPickers();
+  });
+  $('edRewardPicker').addEventListener('click', e => {
+    const btn = e.target.closest('[data-pick-reward]');
+    if (!btn || !state.editingMission) return;
+    const nextRk = Number(btn.dataset.pickReward);
+    state.editingMission.draft.rewardKind = nextRk;
+    if (nextRk === REWARD_KIND.EGG && Number($('edRewardAmount').value) > 20) $('edRewardAmount').value = '2';
+    if (nextRk === REWARD_KIND.ENERGY && Number($('edRewardAmount').value) < 10) $('edRewardAmount').value = '50';
+    renderEditorPickers();
+  });
+  $('edTargetQuick').addEventListener('click', e => {
+    const btn = e.target.closest('[data-qtarget]');
+    if (!btn) return;
+    $('edTarget').value = btn.dataset.qtarget;
+    syncEditorPreview();
+  });
+  $('edDurationQuick').addEventListener('click', e => {
+    const btn = e.target.closest('[data-dur]');
+    if (!btn) return;
+    $('edDuration').value = btn.dataset.dur;
+    syncEditorPreview();
+  });
+  $('edRewardQuick').addEventListener('click', e => {
+    const btn = e.target.closest('[data-qreward]');
+    if (!btn) return;
+    $('edRewardAmount').value = btn.dataset.qreward;
+    syncEditorPreview();
+  });
+  ['edTitle', 'edDesc', 'edTarget', 'edDuration', 'edRewardAmount', 'edRewardBook'].forEach(id => {
+    $(id).addEventListener('input', syncEditorPreview);
+    $(id).addEventListener('change', syncEditorPreview);
+  });
+  $('btnCloseMissionEditor').addEventListener('click', closeMissionEditor);
+  $('btnCancelMissionEditor').addEventListener('click', closeMissionEditor);
+  $('missionEditorModal').addEventListener('click', e => {
+    if (e.target === $('missionEditorModal')) closeMissionEditor();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('missionEditorModal').classList.contains('open')) closeMissionEditor();
+  });
+  $('btnSaveMissionEditor').addEventListener('click', () => saveMissionFromEditor({ andSend: false }));
+  $('btnSaveAndSendMission').addEventListener('click', () => saveMissionFromEditor({ andSend: true }));
+  $('btnDeleteInModal').addEventListener('click', () => {
+    const ed = state.editingMission;
+    if (!ed || ed.isNew) return;
+    const m = state.campDays[ed.dayIdx]?.missions[ed.missionIdx];
+    if (!m || !confirm(`確定要刪除任務「${m.title}」嗎？`)) return;
+    state.campDays[ed.dayIdx].missions.splice(ed.missionIdx, 1);
+    persistCampDays(`已刪除任務「${m.title}」。`);
+    closeMissionEditor();
+    renderMissionPlanner();
   });
 
   // Boss Cards (9 Gen 1-9 Legendary Bosses with Official Art!)
@@ -941,15 +1508,21 @@ function initUI() {
   });
 
   // Projector controls
-  $('btnProjector').addEventListener('click', () => openProjector(state.quiz ? 'quiz' : 'boss'));
+  $('btnProjector').addEventListener('click', () => openProjector(state.quiz ? 'quiz' : (state.mission && !state.boss.active ? 'mission' : 'boss')));
   $('btnBossProjector').addEventListener('click', () => openProjector('boss'));
   $('btnQuizProjector').addEventListener('click', () => openProjector('quiz'));
   $('btnProjNextBeh').addEventListener('click', () => cinema.nextBehavior());
   $('btnProjUlt').addEventListener('click', triggerProjectorUltimate);
-  $('btnProjSwitchMode').addEventListener('click', () => openProjector(state.projectorView === 'boss' ? 'quiz' : 'boss'));
+  $('btnProjSwitchMode').addEventListener('click', () => {
+    const order = ['boss', 'mission', 'quiz'];
+    const next = order[(order.indexOf(state.projectorView) + 1) % order.length];
+    openProjector(next);
+  });
   $('btnProjClose').addEventListener('click', () => $('projectorOverlay').classList.remove('open'));
 
   setInterval(renderLockStatus, 1000);
+  renderMissionPlanner();
+  renderMissionLeaderboard();
   renderQuizBars();
   renderLockStatus();
   renderSummary();

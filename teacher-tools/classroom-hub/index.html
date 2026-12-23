@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BlockPoke 1.75G 老師控制台</title>
-  <link rel="stylesheet" href="./hub.css?v=7">
+  <link rel="stylesheet" href="./hub.css?v=10">
 </head>
 <body>
   <svg style="display:none" aria-hidden="true">
@@ -42,7 +42,7 @@
           <span class="nav-btn-left"><svg class="icon"><use href="#ic-home"/></svg>上課控場</span>
           <span class="nav-badge" id="navOnlinePill">0 人</span>
         </button>
-        <button class="nav-btn" data-tab="mission" data-title="派發任務" data-sub="選一個好玩的小任務，一鍵派給全班挑戰">
+        <button class="nav-btn" data-tab="mission" data-title="派發任務" data-sub="五日營隊課表每一項皆可自由修改，一鍵派發給全班挑戰">
           <span class="nav-btn-left"><svg class="icon"><use href="#ic-flag"/></svg>派發任務</span>
           <span class="nav-badge" id="navMissionPill" style="display:none">0%</span>
         </button>
@@ -178,68 +178,86 @@
         </div>
       </section>
 
-      <!-- ================= TAB 2: 派發任務 ================= -->
+      <!-- ================= TAB 2: 派發任務（五日可編輯營隊課表） ================= -->
       <section id="tab-mission" class="tab-panel">
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">點一下就派給全班！</h2>
-            <button id="btnClearMission" class="btn-soft btn-sm">結束目前任務</button>
+        <!-- Live Active Mission Tracker -->
+        <div id="activeMissionCard" class="active-mission-card is-idle">
+          <div class="am-top">
+            <div>
+              <div class="am-badges">
+                <span id="amStatusBadge" class="am-pill">尚未派發任務</span>
+                <span id="amTimerBadge" class="am-pill am-pill-timer" style="display:none"></span>
+                <span id="amRewardBadge" class="am-pill am-pill-reward" style="display:none"></span>
+              </div>
+              <div id="amTitle" class="am-title">從下方挑一張每日任務卡片，按「派給全班」即可開始！</div>
+              <div id="amDesc" class="am-desc">每一天的名稱、每一項任務標題、說明、類型、目標次數、限時與獎勵通通都可以修改並自動保存。</div>
+            </div>
+            <div class="btn-row">
+              <button id="btnResendMission" class="btn-soft btn-sm" style="display:none" title="給剛開機或漏收的同學補發，不會重置已完成進度">📡 補發一次</button>
+              <button id="btnMissionProjector" class="btn-dark btn-sm"><svg class="icon icon-sm"><use href="#ic-screen"/></svg>投影任務榜</button>
+              <button id="btnClearMission" class="btn-soft btn-sm" style="display:none">⏹️ 結束任務</button>
+            </div>
           </div>
-          <div id="missionMenu" class="mission-menu"></div>
+          <div id="amProgressWrap" style="display:none">
+            <div class="am-prog-row">
+              <span id="amProgressLabel">已完成 0 / 0 人</span>
+              <span id="amProgressPct">0%</span>
+            </div>
+            <div class="am-prog-track"><div id="amProgressFill" class="am-prog-fill" style="width:0%"></div></div>
+            <div id="missionStudentChips" class="am-chips"></div>
+          </div>
+        </div>
 
-          <!-- Progressive Disclosure: Custom Mission Builder -->
-          <details class="adv-box">
-            <summary>＋ 想自己出題？點這裡展開「自訂任務」</summary>
-            <div class="grid-2" style="margin-bottom:12px">
-              <label class="field">
-                任務名稱
-                <input id="msTitle" type="text" maxlength="18" value="教室尋寶大挑戰">
-              </label>
-              <label class="field">
-                小朋友要完成什麼？
-                <select id="msKind">
-                  <option value="5">在圓屏按一下打卡</option>
-                  <option value="0">走路計步</option>
-                  <option value="1">餵夥伴吃點心</option>
-                  <option value="2">幫夥伴洗澡</option>
-                  <option value="3">贏得對戰</option>
-                  <option value="4">感應 NFC 任務卡</option>
-                </select>
-              </label>
+        <!-- Multi-Day Editable Camp Mission Planner -->
+        <div class="card">
+          <div class="card-head mission-planner-head">
+            <div class="mission-head-left">
+              <h2 class="card-title">📅 每日任務課表</h2>
+              <span id="missionSaveHint" class="save-chip">✓ 修改自動儲存</span>
             </div>
-            <div class="grid-2" style="margin-bottom:12px">
-              <label class="field">
-                一句話說明
-                <input id="msDesc" type="text" maxlength="22" value="完成任務就能領大獎！">
-              </label>
-              <label class="field">
-                目標次數 / 步數
-                <input id="msTarget" type="number" min="1" max="5000" value="1">
-              </label>
+            <div class="btn-row">
+              <button id="btnAddMission" class="btn-blue btn-sm">＋ 新增任務</button>
+              <button id="btnExportMissions" class="btn-soft btn-sm" title="把所有天數與自訂任務匯出成檔案，方便帶到別台電腦">💾 匯出課表</button>
+              <button id="btnImportMissions" class="btn-soft btn-sm">📂 匯入</button>
+              <input id="missionImportFile" type="file" accept=".json,application/json" style="display:none">
+              <button id="btnResetMissions" class="btn-soft btn-sm" title="還原為出廠預設 5 天營隊課表">↺ 還原預設</button>
             </div>
-            <div class="grid-2" style="margin-bottom:14px">
-              <label class="field">
-                完成送什麼獎勵？
-                <select id="msRewardKind">
-                  <option value="0">探索能量</option>
-                  <option value="1">技能書秘笈</option>
-                  <option value="2">神秘蛋盲盒</option>
-                  <option value="3">體力心情全滿</option>
-                </select>
-              </label>
-              <label class="field">
-                獎勵數量 / 選擇技能書
-                <input id="msRewardAmount" type="number" min="1" max="500" value="50">
-                <select id="msRewardBook" style="display:none"></select>
-              </label>
+          </div>
+
+          <!-- Day 1 ~ Day N Tabs -->
+          <div class="day-tabs-wrap">
+            <div id="dayTabBar" class="day-tab-bar" role="tablist"></div>
+            <button id="btnAddDay" type="button" class="day-add-btn" title="新增一天課表">＋ 新增一天</button>
+          </div>
+
+          <!-- Active Day Editable Header -->
+          <div id="dayMetaBar" class="day-meta-bar">
+            <div id="dayMetaView" class="day-meta-view">
+              <div>
+                <span id="dayMetaLabel" class="day-meta-label">Day 1</span>
+                <span id="dayMetaTheme" class="day-meta-theme">開營啟程・認識夥伴</span>
+                <span id="dayMetaCount" class="day-meta-count">4 項任務</span>
+              </div>
+              <div class="btn-row">
+                <button id="btnEditDayMeta" type="button" class="btn-soft btn-sm">✏️ 改這天名稱／主題</button>
+                <button id="btnDeleteDay" type="button" class="btn-soft btn-sm" style="display:none">🗑️ 刪除此天</button>
+              </div>
             </div>
-            <button id="btnSendCustomMission" class="btn-blue">派發這個自訂任務給全班</button>
-          </details>
+            <div id="dayMetaEdit" class="day-meta-edit" style="display:none">
+              <input id="editDayLabel" type="text" maxlength="14" placeholder="例如：Day 1 或 第一天">
+              <input id="editDayTheme" type="text" maxlength="28" placeholder="這天的主題（例如：開營啟程・認識夥伴）">
+              <button id="btnSaveDayMeta" type="button" class="btn-blue btn-sm">儲存</button>
+              <button id="btnCancelDayMeta" type="button" class="btn-soft btn-sm">取消</button>
+            </div>
+          </div>
+
+          <!-- Editable Mission Cards Grid -->
+          <div id="missionMenu" class="mission-menu"></div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title">誰最快完成？（即時排行榜）</h2>
+            <h2 class="card-title">🏆 誰最快完成？（即時排行榜）</h2>
             <span id="missionRankCount" class="card-hint">0 人完成</span>
           </div>
           <ul id="missionLeaderboard" class="rank-list">
@@ -470,7 +488,7 @@
       <div class="btn-row">
         <button id="btnProjNextBeh" class="btn-soft">🎭 切換神獸動作</button>
         <button id="btnProjUlt" class="btn-blue">⚡ 施放神獸大絕招</button>
-        <button id="btnProjSwitchMode" class="btn-amber">切換：搶答 / BOSS 畫面</button>
+        <button id="btnProjSwitchMode" class="btn-amber">切換：BOSS / 任務榜 / 搶答</button>
         <button id="btnProjClose" class="btn-red">關閉投影幕</button>
       </div>
     </div>
@@ -501,8 +519,121 @@
         <div class="quiz-bars" id="projQuizBars" style="color:#1a2233;max-width:780px;margin:0 auto"></div>
       </div>
     </div>
+    <div id="projMissionView" class="projector-stage" style="display:none">
+      <div class="projector-box">
+        <div style="font-size:19px;color:#fde047;font-weight:800" id="projMissionBadge">今日班級任務進行中</div>
+        <div style="font-size:38px;font-weight:900;margin:12px 0 8px" id="projMissionTitle">尚未派發任務</div>
+        <div style="font-size:18px;color:#cbd5e1;margin-bottom:16px" id="projMissionDesc">請從老師後台選擇一張任務派給全班！</div>
+        <div class="proj-callout" id="projMissionReward" style="margin-bottom:14px">🎁 完成領獎勵</div>
+        <div class="projector-hp">
+          <div class="projector-hp-fill" id="projMissionFill" style="width:0%;background:linear-gradient(90deg,#10b981,#38bdf8)"></div>
+          <div class="projector-hp-text" id="projMissionPct">已完成 0 / 0 人 (0%)</div>
+        </div>
+      </div>
+      <div class="projector-side">
+        <h3>🏆 最速完成英雄榜</h3>
+        <ol class="projector-mvp" id="projMissionRankList"></ol>
+      </div>
+    </div>
   </div>
 
-  <script type="module" src="./hub.js?v=9"></script>
+  <!-- MISSION EDITOR MODAL (EDIT EVERY FIELD OF ANY DAY'S MISSION!) -->
+  <div id="missionEditorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="missionEditorHeading">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h2 id="missionEditorHeading">✏️ 編輯每日任務</h2>
+          <p class="modal-sub">修改後自動保存到這台電腦，立刻可以派給全班掌機</p>
+        </div>
+        <button id="btnCloseMissionEditor" type="button" class="btn-soft btn-sm" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body-grid">
+        <div class="modal-form">
+          <div class="grid-2">
+            <label class="field">
+              放到哪一天？
+              <select id="edDayIdx"></select>
+            </label>
+            <label class="field">
+              時段／標籤（方便老師看）
+              <input id="edSlot" type="text" maxlength="20" placeholder="例如：09:00 早晨開場">
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label-row"><span>任務名稱（會顯示在小朋友圓屏）</span><span id="edTitleBytes" class="byte-meter">0 / 39 bytes</span></span>
+            <input id="edTitle" type="text" maxlength="24" placeholder="例如：訓練家報到打卡！">
+          </label>
+
+          <label class="field">
+            <span class="field-label-row"><span>一句話說明（任務提示內容）</span><span id="edDescBytes" class="byte-meter">0 / 47 bytes</span></span>
+            <input id="edDesc" type="text" maxlength="32" placeholder="例如：點選圓屏立即打卡領能量！">
+          </label>
+
+          <div class="field">
+            <span>小朋友要完成什麼類型的挑戰？</span>
+            <div id="edKindPicker" class="kind-picker"></div>
+            <div id="edKindHint" class="field-helper"></div>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span id="edTargetLabel">目標次數 / 步數</span>
+              <input id="edTarget" type="number" min="1" max="5000" value="1">
+              <div id="edTargetQuick" class="quick-chips"></div>
+            </label>
+            <label class="field">
+              限時挑戰（0 = 不限時）
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="edDuration" type="number" min="0" max="180" value="0">
+                <span style="font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap">分鐘</span>
+              </div>
+              <div id="edDurationQuick" class="quick-chips">
+                <button type="button" class="qchip" data-dur="0">不限時</button>
+                <button type="button" class="qchip" data-dur="5">5分</button>
+                <button type="button" class="qchip" data-dur="10">10分</button>
+                <button type="button" class="qchip" data-dur="15">15分</button>
+                <button type="button" class="qchip" data-dur="20">20分</button>
+              </div>
+            </label>
+          </div>
+
+          <div class="field">
+            <span>完成後自動發送什麼獎勵？</span>
+            <div id="edRewardPicker" class="reward-picker"></div>
+          </div>
+
+          <div id="edRewardDetailRow" class="field">
+            <span id="edRewardDetailLabel">獎勵數量</span>
+            <input id="edRewardAmount" type="number" min="1" max="500" value="50">
+            <select id="edRewardBook" style="display:none"></select>
+            <div id="edRewardQuick" class="quick-chips"></div>
+            <div id="edRewardNote" class="field-helper" style="display:none">完成任務後，小朋友夥伴的體力與心情會直接補滿 100%！</div>
+          </div>
+        </div>
+
+        <!-- Live Mini Round Watch Preview inside Editor -->
+        <div class="modal-preview-col">
+          <div class="modal-preview-title">掌機圓屏實際顯示預覽</div>
+          <div class="watch-bezel watch-bezel-sm">
+            <div id="edWatchPreview" class="watch-screen mode-mission"></div>
+          </div>
+          <div class="modal-preview-note">
+            中文字受限硬體 128B 封包，標題最多約 13 個中文字、說明最多約 15 個中文字，即時預覽無誤就可直接派發！
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="btnDeleteInModal" type="button" class="btn-soft" style="margin-right:auto;color:var(--red);display:none">🗑️ 刪除此任務</button>
+        <button id="btnCancelMissionEditor" type="button" class="btn-soft">取消</button>
+        <button id="btnSaveMissionEditor" type="button" class="btn-dark">💾 儲存修改</button>
+        <button id="btnSaveAndSendMission" type="button" class="btn-blue">🚀 儲存並立即派給全班</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./hub.js?v=10"></script>
 </body>
 </html>
