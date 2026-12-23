@@ -1,0 +1,57 @@
+/* Each grid cell is one finished card. Its photo frame stays centered
+   even when the last sheet only contains one, two or three photos. */
+.paper {
+  position: relative;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  place-items: center;
+  padding: 0;
+  gap: 0;
+}
+.paper .photo-slot {
+  width: calc(100% * 127 / 148.5);
+  height: calc(100% * 88.9 / 105);
+  overflow: hidden;
+}
+.paper .photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-position: center;
+}
+
+/* Borders print even when the browser omits background graphics. */
+.paper.with-guides::before,
+.paper.with-guides::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  color: #939dab;
+}
+.paper.with-guides::before {
+  inset: 0 auto 0 50%;
+  border-left: 1px dashed currentColor;
+  transform: translateX(-50%);
+}
+.paper.with-guides::after {
+  inset: 50% 0 auto 0;
+  border-top: 1px dashed currentColor;
+  transform: translateY(-50%);
+}
+@media print {
+  .printed-page .paper {
+    width: 297mm;
+    height: 210mm;
+    grid-template: repeat(2, 105mm) / repeat(2, 148.5mm);
+  }
+  .printed-page .photo-slot {
+    width: 127mm;
+    height: 88.9mm;
+  }
+  .paper.with-guides::before,
+  .paper.with-guides::after {
+    color: #b3b3b3;
+  }
+  .paper.with-guides::before { border-left-width: 0.15mm; }
+  .paper.with-guides::after { border-top-width: 0.15mm; }
+}
