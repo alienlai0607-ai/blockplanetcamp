@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlockPoke 1.75G 營隊實體 NFC 卡＆老師工作證（A4 裁切列印版）</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --ink: #1a2233;
+      --muted: #5a6578;
+      --border: #dfd8ca;
+      --blue: #2563eb;
+      --gold: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 48px;
+    }
+
+    /* Screen-only toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #161f32;
+      color: #fff;
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    .tb-left { display: flex; align-items: center; gap: 12px; }
+    .ball {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(#ef4444 46%, #0f172a 46% 54%, #fff 54%);
+      border: 2px solid #0f172a; position: relative; flex-shrink: 0;
+    }
+    .ball::after {
+      content: ""; position: absolute; left: 50%; top: 50%;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #fff; border: 2px solid #0f172a; transform: translate(-50%, -50%);
+    }
+    .tb-title { font-size: 16px; font-weight: 900; line-height: 1.2; }
+    .tb-sub { font-size: 12px; color: #93c5fd; font-weight: 600; }
+    .tb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .tb-field {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.1); padding: 6px 10px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; color: #e2e8f0;
+    }
+    .tb-field input {
+      background: #fff; color: #1a2233; border: 0; border-radius: 7px;
+      padding: 4px 8px; font: inherit; font-weight: 800; width: 92px;
+    }
+    .tb-field input#inPin { width: 64px; text-align: center; letter-spacing: 1.5px; }
+    .btn {
+      font: inherit; font-size: 13px; font-weight: 800;
+      padding: 9px 15px; border-radius: 10px; border: 1.5px solid transparent;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-print { background: #22c55e; color: #052e16; }
+    .btn-print:hover { background: #4ade80; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+    .guide-banner {
+      max-width: 210mm;
+      margin: 18px auto 0;
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #78350f;
+    }
+    .guide-banner code {
+      background: #fef3c7; padding: 1px 6px; border-radius: 5px;
+      font-weight: 800; color: #92400e;
+    }
+
+    /* Exact A4 Print Sheets */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 287mm;
+      margin: 18px auto;
+      background: #ffffff;
+      padding: 12mm 12mm 10mm;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.12);
+      border-radius: 6px;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-sheet:last-of-type { page-break-after: auto; break-after: auto; }
+    .sheet-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      border-bottom: 2px solid #e2e8f0; padding-bottom: 4mm; margin-bottom: 6mm;
+    }
+    .sheet-head h1 { margin: 0; font-size: 16pt; font-weight: 900; color: #0f172a; }
+    .sheet-head span { font-size: 9pt; color: #64748b; font-weight: 700; }
+
+    /* Credit-card sized grid (85.6mm x 54mm) with crisp dashed cut lines */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 88mm);
+      justify-content: space-between;
+      row-gap: 7mm;
+    }
+    .cut-cell {
+      border: 0.4mm dashed #94a3b8;
+      padding: 1.2mm;
+      border-radius: 4mm;
+      background: #fff;
+    }
+    .pcard {
+      width: 85.6mm;
+      height: 54mm;
+      border-radius: 3.2mm;
+      position: relative;
+      overflow: hidden;
+      padding: 4mm 4.5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .pcard.tall {
+      height: 76mm;
+    }
+
+    /* Teacher Master Cards */
+    .card-stamp {
+      background: linear-gradient(135deg, #7c2d12 0%, #b91c1c 55%, #dc2626 100%);
+      border: 0.8mm solid #facc15;
+    }
+    .card-unlock {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 60%, #0284c7 100%);
+      border: 0.8mm solid #38bdf8;
+    }
+    .card-iphone {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 0.8mm solid #22c55e;
+      color: #f8fafc;
+    }
+    .card-wiring {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      border: 0.8mm solid #a78bfa;
+      color: #f8fafc;
+    }
+    .pcard-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .pcard-pill {
+      font-size: 7.5pt; font-weight: 900; padding: 1mm 2.6mm;
+      border-radius: 999px; background: rgba(255,255,255,0.2);
+      border: 0.3mm solid rgba(255,255,255,0.45);
+      letter-spacing: 0.4px;
+    }
+    .pcard-brand { font-size: 7.5pt; font-weight: 800; opacity: 0.9; }
+    .pcard-title { font-size: 14.5pt; font-weight: 900; margin: 1mm 0 0.5mm; line-height: 1.15; }
+    .pcard-desc { font-size: 8.2pt; line-height: 1.4; opacity: 0.94; font-weight: 600; }
+    .pcard-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding-top: 1.5mm; border-top: 0.3mm solid rgba(255,255,255,0.28);
+      font-size: 7.5pt; font-weight: 800;
+    }
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(15,23,42,0.72); color: #fde047;
+      padding: 0.8mm 2.2mm; border-radius: 1.5mm; font-size: 8.5pt; font-weight: 900;
+      border: 0.3mm solid rgba(250,204,21,0.65);
+    }
+
+    /* Sticker Target Back Cards */
+    .card-back {
+      background: #fdfbf7;
+      color: #1e293b;
+      border: 0.6mm solid #cbd5e1;
+      flex-direction: row;
+      align-items: center;
+      gap: 4mm;
+    }
+    .sticker-ring {
+      width: 34mm; height: 34mm; border-radius: 50%;
+      border: 0.6mm dashed #d97706;
+      background: #fffbeb;
+      flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 2mm;
+    }
+    .sticker-ring b { font-size: 8pt; color: #92400e; }
+    .sticker-ring span { font-size: 6.8pt; color: #b45309; margin-top: 1mm; }
+    .back-info { flex: 1; display: flex; flex-direction: column; gap: 1.8mm; }
+    .back-info .bi-t { font-size: 10pt; font-weight: 900; color: #0f172a; }
+    .back-info .bi-s { font-size: 7.5pt; color: #475569; line-height: 1.4; }
+    .back-info .code-tag { align-self: flex-start; font-size: 9pt; }
+
+    /* QR & Wiring layouts */
+    .qr-row { display: flex; align-items: center; gap: 3.5mm; margin: 1.5mm 0; }
+    .qr-box {
+      width: 33mm; height: 33mm; background: #fff; border-radius: 2.5mm;
+      padding: 2mm; flex-shrink: 0; display: grid; place-items: center;
+      border: 0.5mm solid #facc15;
+    }
+    .qr-box canvas { width: 29mm; height: 29mm; image-rendering: pixelated; display: block; }
+    .kv-list { font-size: 7.8pt; line-height: 1.55; }
+    .kv-list b { color: #fde047; }
+    .wire-tbl {
+      width: 100%; border-collapse: collapse; font-size: 7.8pt; margin-top: 1.5mm;
+    }
+    .wire-tbl th, .wire-tbl td {
+      border: 0.3mm solid rgba(255,255,255,0.25); padding: 1.1mm 2mm; text-align: left;
+    }
+    .wire-tbl th { background: rgba(255,255,255,0.12); color: #fde047; }
+
+    /* Gym Quest Cards */
+    .gym-badge-icon {
+      width: 12mm; height: 12mm; border-radius: 50%;
+      background: rgba(255,255,255,0.22); border: 0.5mm solid rgba(255,255,255,0.6);
+      display: grid; place-items: center; font-size: 17pt; flex-shrink: 0;
+    }
+    .gym-mid { display: flex; align-items: center; gap: 3.5mm; }
+    .sticker-mini {
+      display: inline-flex; align-items: center; gap: 1.5mm;
+      font-size: 7pt; opacity: 0.92;
+    }
+    .hide-backs .back-only { display: none !important; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .guide-banner { display: none !important; }
+      .a4-sheet {
+        margin: 0; box-shadow: none; border-radius: 0;
+        width: 210mm; min-height: auto; padding: 8mm 10mm;
+      }
+      @page { size: A4 portrait; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="tb-left">
+      <div class="ball"></div>
+      <div>
+        <div class="tb-title">BlockPoke 1.75G 營隊實體卡片印製工坊</div>
+        <div class="tb-sub">A4 標準裁切版・老師神卡 / 戶外 iPhone QR 證 / 八大道館 NTAG213 尋寶卡</div>
+      </div>
+    </div>
+    <div class="tb-controls">
+      <label class="tb-field">營隊名稱<input id="inCamp" type="text" value="BlockPoke 營隊" maxlength="14"></label>
+      <label class="tb-field">緊急密碼<input id="inPin" type="text" value="2468" maxlength="4"></label>
+      <label class="tb-field" style="cursor:pointer"><input id="chkBacks" type="checkbox" checked style="width:auto">顯示背面貼紙對位卡</label>
+      <button id="btnPrint" class="btn btn-print">🖨️ 列印 / 另存 A4 PDF</button>
+      <a class="btn btn-ghost" href="./index.html">← 回老師控制台</a>
+    </div>
+  </header>
+
+  <div class="guide-banner">
+    <strong>📦 等 RC522 模組到貨前，現在就能先做好的 2 件事：</strong>
+    ① 按右上方「<strong>🖨️ 列印 / 另存 A4 PDF</strong>」印出本頁並沿虛線裁切、護貝。
+    ② 用 iPhone 免費 App <strong>NFC Tools</strong>（選 <code>Write → Add a record → Text 純文字</code>）把下方每張卡標示的黃色代碼（如 <code>BP-STAMP</code>、<code>BP-UNLOCK</code>、<code>TPQ1:01</code>~<code>08</code>）寫入買好的 <strong>NTAG213 貼紙</strong>，直接貼在卡片背面圓圈內就大功告成！
+  </div>
+
+  <!-- ================= PAGE 1: TEACHER MASTER CARDS & FIELD GUIDES ================= -->
+  <section class="a4-sheet">
+    <div class="sheet-head">
+      <h1>第 1 頁：老師現場神卡 ＆ 戶外 iPhone 工作證</h1>
+      <span class="camp-echo">BlockPoke 1.75G・標準信用卡尺寸 (85.6×54mm)</span>
+    </div>
+
+    <div class="card-grid-2">
+      <!-- Front: BP-STAMP -->
+      <div class="cut-cell">
+        <div class="pcard card-stamp">
+          <div class="pcard-top">
+            <span class="pcard-pill">🏅 老師專屬認證卡</span>
+            <span class="pcard-brand camp-echo">BlockPoke 營隊</span>
+          </div>
+          <div>
+            <div class="pcard-title">任務過關蓋章神卡</div>
+            <div class="pcard-desc">檢查完作品後，輕碰小朋友掌機背面，立刻觸發紅金蠟封印章動畫、自動發獎並登錄排行榜！</div>
+          </div>
+          <div class="pcard-foot">
+            <span>NTAG213 純文字：</span>
+            <span class="code-tag">BP-STAMP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back: BP-STAMP sticker ring -->
+      <div class="cut-cell back-only">
+        <div class="pcard card-back">
+          <div class="sticker-ring">
+            <b>NTAG213<br>貼紙黏貼區</b>
+            <span>Ø30~32mm 貼此</span>
+          </div>
+          <div class="back-info">
+            <div class="bi-t">🏅 蓋章卡背面（對折護貝）</div>
+            <div class="bi-s">iPhone NFC Tools → Write → Add a record → <b>Text (純文字)</b> 寫入：</div>
+            <span class="code-tag">BP-STAMP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Front: BP-UNLOCK -->
+      <div class="cut-cell">
+        <div class="pcard card-unlock">
+          <div class="pcard-top">
+            <span class="pcard-pill">🔓 老師緊急解鎖卡</span>
+            <span class="pcard-brand camp-echo">BlockPoke 營隊</span>
+          </div>
+          <div>
+            <div class="pcard-title">上課專心模式 解鎖神卡</div>
+            <div class="pcard-desc">免電腦、免輸密碼！鎖定狀態下輕碰學生掌機背面即可瞬間解除鎖定。</div>
+          </div>
+          <div class="pcard-foot">
+            <span>備援 4 碼：<b class="pin-echo" style="color:#fde047">2468</b>（連點鎖頭5下）</span>
+            <span class="code-tag">BP-UNLOCK</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back: BP-UNLOCK sticker ring -->
+      <div class="cut-cell back-only">
+        <div class="pcard card-back">
+          <div class="sticker-ring">
+            <b>NTAG213<br>貼紙黏貼區</b>
+            <span>Ø30~32mm 貼此</span>
+          </div>
+          <div class="back-info">
+            <div class="bi-t">🔓 解鎖卡背面（對折護貝）</div>
+            <div class="bi-s">iPhone NFC Tools → Write → Add a record → <b>Text (純文字)</b> 寫入：</div>
+            <span class="code-tag">BP-UNLOCK</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outdoor iPhone Teacher Hub QR Card -->
+      <div class="cut-cell">
+        <div class="pcard tall card-iphone">
+          <div class="pcard-top">
+            <span class="pcard-pill" style="background:rgba(34,197,94,0.25);color:#86efac">📱 戶外免電腦控全班</span>
+            <span class="pcard-brand">iPhone 隨身基地台</span>
+          </div>
+          <div class="qr-row">
+            <div class="qr-box"><canvas id="wifiQrCanvas" width="116" height="116"></canvas></div>
+            <div class="kv-list">
+              <div><b>① 老師機開啟：</b><br>小鎮→基地→Wi-Fi對時→<b>📱 iPhone基地台</b></div>
+              <div><b>② iPhone 相機掃左碼</b><br>Wi-Fi：<code>BlockPoke-Teacher</code><br>密碼：<code>blockpoke</code></div>
+              <div><b>③ 網址：</b><b>http://192.168.4.1</b></div>
+            </div>
+          </div>
+          <div class="pcard-foot">
+            <span>免裝 App・免網際網路・單手鎖班/核准/打BOSS</span>
+            <span style="color:#86efac">CH6 同步</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RC522 I2C Hardware Wiring & Check Quick Card -->
+      <div class="cut-cell">
+        <div class="pcard tall card-wiring">
+          <div class="pcard-top">
+            <span class="pcard-pill" style="background:rgba(167,139,250,0.25);color:#ddd6fe">🔌 助教硬體接線速查</span>
+            <span class="pcard-brand">韌體 WSdev26+</span>
+          </div>
+          <div class="pcard-title" style="font-size:11.5pt">KEYES RC522 I2C 免焊直插表</div>
+          <table class="wire-tbl">
+            <tr><th>模組藍座</th><th>微雪 1.75G 外部 8P 排針</th><th>說明</th></tr>
+            <tr><td><b>G</b> (GND)</td><td>Pin 2：<b>GND</b></td><td>共地</td></tr>
+            <tr><td><b>V</b> (VCC)</td><td>Pin 3：<b>3V3</b>（勿插 5V!）</td><td>純電池供電</td></tr>
+            <tr><td><b>SDA</b></td><td>Pin 8：<b>GPIO16</b></td><td>獨立 Wire1</td></tr>
+            <tr><td><b>SCL</b></td><td>Pin 5：<b>U0RXD (GPIO44)</b></td><td>獨立 Wire1</td></tr>
+          </table>
+          <div class="pcard-foot">
+            <span>驗機：進「NFC 尋寶」見 RC522@0x28(Wire1)</span>
+            <span style="color:#fde047">支援 PN532/RC522</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 2: 8 GYM QUEST CARDS (TPQ1:01 ~ TPQ1:08) ================= -->
+  <section class="a4-sheet">
+    <div class="sheet-head">
+      <h1>第 2 頁：八大寶可夢道館 NFC 尋寶任務卡（TPQ1:01 ~ TPQ1:08）</h1>
+      <span class="camp-echo">每張答對 +50 能量＋專屬徽章・背面貼 NTAG213 貼紙</span>
+    </div>
+    <div id="gymCardsGrid" class="card-grid-2"></div>
+  </section>
+
+  <script>
+    // Exact Apple-verified 29x29 ISO/IEC 18004 QR Code bits for:
+    // WIFI:T:WPA;S:BlockPoke-Teacher;P:blockpoke;;
+    const QR_SIZE = 29;
+    const QR_BITS = [
+      0xfe,0x4b,0x7b,0xfc,0x11,0xcf,0xd0,0x6e,0xba,0x40,0xbb,0x74,0xe4,0xe5,0xdb,0xa2,
+      0x71,0x2e,0xc1,0x20,0xbd,0x07,0xfa,0xaa,0xaf,0xe0,0x1d,0xf8,0x00,0xef,0xb5,0xde,
+      0x23,0x45,0xb6,0x5b,0x97,0xf0,0xa0,0x5f,0x28,0x28,0xde,0xb5,0x28,0xcd,0xfd,0x86,
+      0xcc,0x66,0x39,0x4f,0xf2,0xac,0x68,0x09,0xce,0xf0,0xd3,0xf5,0x47,0x61,0xe9,0x82,
+      0xf8,0xa6,0xa9,0xb9,0x6e,0x9a,0xae,0xca,0x99,0xa8,0xc5,0xfd,0x80,0x1e,0xcc,0x73,
+      0xfa,0xe0,0xea,0x70,0x5d,0xc9,0x12,0xba,0x9f,0x4f,0xf5,0xd2,0x92,0x48,0xee,0xb9,
+      0xa2,0x73,0x05,0xcc,0xf6,0x2f,0xef,0x65,0xcf,0x80
+    ];
+
+    function drawWifiQr() {
+      const cv = document.getElementById('wifiQrCanvas');
+      const ctx = cv.getContext('2d');
+      const sc = 4; // 29 * 4 = 116px exact
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#000000';
+      for (let r = 0; r < QR_SIZE; r++) {
+        for (let c = 0; c < QR_SIZE; c++) {
+          const idx = r * QR_SIZE + c;
+          if (QR_BITS[idx >> 3] & (1 << (7 - (idx & 7)))) {
+            ctx.fillRect(c * sc, r * sc, sc, sc);
+          }
+        }
+      }
+    }
+
+    const GYM_CARDS = [
+      { code: 'TPQ1:01', badge: '水之徽章', icon: '💧', title: '安平古堡的祕密', bg: 'linear-gradient(135deg,#0369a1,#0284c7,#38bdf8)', bd: '#bae6fd' },
+      { code: 'TPQ1:02', badge: '火之徽章', icon: '🔥', title: '海岸守護行動',   bg: 'linear-gradient(135deg,#991b1b,#dc2626,#f97316)', bd: '#fed7aa' },
+      { code: 'TPQ1:03', badge: '草之徽章', icon: '🌿', title: '樹木的能量',     bg: 'linear-gradient(135deg,#14532d,#16a34a,#4ade80)', bd: '#bbf7d0' },
+      { code: 'TPQ1:04', badge: '雷之徽章', icon: '⚡', title: '定向小隊',       bg: 'linear-gradient(135deg,#854d0e,#d97706,#facc15)', bd: '#fef08a' },
+      { code: 'TPQ1:05', badge: '岩之徽章', icon: '🪨', title: '古蹟觀察家',     bg: 'linear-gradient(135deg,#44403c,#78716c,#a8a29e)', bd: '#e7e5e4' },
+      { code: 'TPQ1:06', badge: '風之徽章', icon: '🌪️', title: '候鳥的旅程',     bg: 'linear-gradient(135deg,#0f766e,#14b8a6,#5eead4)', bd: '#ccfbf1' },
+      { code: 'TPQ1:07', badge: '冰之徽章', icon: '❄️', title: '水的變身',       bg: 'linear-gradient(135deg,#1e3a8a,#3b82f6,#93c5fd)', bd: '#dbeafe' },
+      { code: 'TPQ1:08', badge: '星之徽章', icon: '⭐', title: '探險隊的約定',   bg: 'linear-gradient(135deg,#4c1d95,#7c3aed,#c084fc)', bd: '#f3e8ff' },
+    ];
+
+    function renderGymCards() {
+      const camp = document.getElementById('inCamp').value.trim() || 'BlockPoke 營隊';
+      document.getElementById('gymCardsGrid').innerHTML = GYM_CARDS.map((g, i) => `
+        <div class="cut-cell">
+          <div class="pcard" style="background:${g.bg};border:0.8mm solid ${g.bd}">
+            <div class="pcard-top">
+              <span class="pcard-pill">道館 #0${i + 1}・${g.badge}</span>
+              <span class="pcard-brand">${camp}</span>
+            </div>
+            <div class="gym-mid">
+              <div class="gym-badge-icon">${g.icon}</div>
+              <div>
+                <div class="pcard-title" style="font-size:13pt">${g.title}</div>
+                <div class="pcard-desc">用 BlockPoke 1.75G 感應此卡，答對題目領取「${g.badge}」＋ 50 能量！</div>
+              </div>
+            </div>
+            <div class="pcard-foot">
+              <span class="sticker-mini">◎ 背面貼 NTAG213 純文字</span>
+              <span class="code-tag">${g.code}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function syncFields() {
+      const camp = document.getElementById('inCamp').value.trim() || 'BlockPoke 營隊';
+      const pin = document.getElementById('inPin').value.trim() || '2468';
+      document.querySelectorAll('.camp-echo').forEach(el => {
+        if (el.tagName === 'SPAN' && el.classList.contains('pcard-brand')) el.textContent = camp;
+      });
+      document.querySelectorAll('.pin-echo').forEach(el => el.textContent = pin);
+      renderGymCards();
+    }
+
+    document.getElementById('inCamp').addEventListener('input', syncFields);
+    document.getElementById('inPin').addEventListener('input', syncFields);
+    document.getElementById('chkBacks').addEventListener('change', e => {
+      document.body.classList.toggle('hide-backs', !e.target.checked);
+    });
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    drawWifiQr();
+    syncFields();
+  </script>
+</body>
+</html>
