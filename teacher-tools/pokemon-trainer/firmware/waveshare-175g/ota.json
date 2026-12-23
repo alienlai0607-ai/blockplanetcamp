@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "board": "waveshare-175g",
-  "version": "1.18-WSdev25-questbook-iphone",
+  "version": "1.18-WSdev26-universal-nfc",
   "url": "https://blockplanetcamp.com/teacher-tools/pokemon-trainer/firmware/waveshare-175g/game.bin",
-  "bytes": 3021696,
-  "sha256": "5483f6cc3c86f32cc2e8a3f158dcc53fb579067d21a13aba86b98d0d11c3e8cf",
-  "notes": "全新「冒險任務書（6 格每日課表＋4 階段進化進度條＋A/B/C 老師認證蓋章動畫）」＋「戶外 iPhone 隨身老師基地台（SoftAP + ESP-NOW CH6 同步＋圓屏 Wi-Fi QR 碼掃描即控全班）」＋2.5 秒黃金絕招節奏與九大神獸投影 BOSS 戰！"
+  "bytes": 3025312,
+  "sha256": "687f3320d65fbae48efc48ad0f3be362c23fb2499538240cc70ac45b1ee06f08",
+  "notes": "通用雙晶片雙匯流排 NFC/RFID 終極定版：免設定自動偵測 KEYES 樂高 RC522 I2C / WS1850S / FM17522 (0x28~0x2F) 與 PN532 (0x24)，同步支援主板 I2C (GPIO15/14) 與外接 8-pin 排針免焊直插 (GPIO16/44)，搭配 6 格冒險任務書、A/B/C 老師認證與戶外 iPhone 基地台！"
 }
