@@ -35,7 +35,7 @@ export function buildPhotoPDF(sheets, frame, fill, guides) {
   object(2, "<< /Type /Pages /Count " + sheets.length + " /Kids [" +
     pageIds.map(id => id + " 0 R").join(" ") + "] >>");
   sheets.forEach((photos, pageIndex) => {
-    if (!photos.length || photos.length > 4) throw new Error("Invalid sheet");
+    if (!photos.length || photos.length > frame.slots.length) throw new Error("Invalid sheet");
     const pageId = pageIds[pageIndex];
     const images = [];
     let paint = "";
@@ -52,20 +52,26 @@ export function buildPhotoPDF(sheets, frame, fill, guides) {
         " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode", jpeg);
 
       // The PDF origin is at bottom left. Row one is the upper half.
-      const cx = 74.25 + 148.5 * (slot % 2);
-      const cy = slot < 2 ? 157.5 : 52.5;
+      const {cx, cy: fromTop} = frame.slots[slot];
+      const cy = 210 - fromTop;
       const scale = (fill ? Math.max : Math.min)(frame.width / w, frame.height / h);
       const dw = (photo.flipped ? -1 : 1) * w * scale;
       const dh = (photo.flipped ? -1 : 1) * h * scale;
       paint += "q\n" + rect(cx - frame.width/2, cy - frame.height/2,
         frame.width, frame.height) + " re W n\n";
-      paint += pt(dw) + " 0 0 " + pt(dh) + " " + pt(cx - dw/2) + " " + pt(cy - dh/2) +
-        " cm\n" + name + " Do\nQ\n";
+      // Portrait JPEGs were turned clockwise at import. Restore their
+      // original orientation around the centre of a square, including flips.
+      const matrix = frame.square && photo.portrait
+        ? [0, dw, -dh, 0, cx + dh/2, cy - dw/2]
+        : [dw, 0, 0, dh, cx - dw/2, cy - dh/2];
+      paint += matrix.map(pt).join(" ") + " cm\n" + name + " Do\nQ\n";
     });
     if (guides) {
-      paint += "q\n0.70 G " + pt(0.15) + " w [4 4] 0 d\n" +
-        pt(148.5) + " 0 m " + pt(148.5) + " " + pt(210) + " l S\n" +
-        "0 " + pt(105) + " m " + pt(297) + " " + pt(105) + " l S\nQ\n";
+      paint += "q\n0.70 G " + pt(0.15) + " w [4 4] 0 d\n";
+      for (const [x1,y1,x2,y2] of frame.lines) {
+        paint += pt(x1) + " " + pt(210-y1) + " m " + pt(x2) + " " + pt(210-y2) + " l S\n";
+      }
+      paint += "Q\n";
     }
     stream(pageId + 1, "", paint);
     object(pageId, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
