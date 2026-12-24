@@ -68,25 +68,41 @@ function Ts(){
     };
   }, [m, e, n, i, wideMargins, square]);
 
-  function D() {
-    // Stay on the click stack. Print CSS hides the portal and scroll lock.
-    // Keep both PDF links available even if the host ignores window.print().
-    const images = document.querySelectorAll(".print-pages img");
-    if (!images.length || Array.from(images).some(img => !img.complete || !img.naturalWidth)) {
-      setPrintNote("照片仍在載入。請稍後再試，或直接下載 A4 PDF。");
-      return;
-    }
-    try {
-      window.print();
-      setPrintNote("沒有出現列印視窗嗎？請下載 A4 PDF，開啟檔案後再列印。");
-    } catch {
-      setPrintNote("這個瀏覽器無法開啟列印視窗，請改按「開啟 PDF 列印」。");
-    }
-  }
-
   const mobilePrint = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
+  const macPrint = /Mac/i.test(navigator.platform || navigator.userAgent);
+  const shortcut = macPrint ? "⌘P" : "Ctrl＋P";
+  // Only offer a one-click print action on desktop viewers that expose it.
+  // WebKit and installed Mac web apps use the standalone PDF link instead.
+  const canEmbed = !mobilePrint && navigator.pdfViewerEnabled === true &&
+    /(?:Chrome|Chromium|Firefox)\//.test(navigator.userAgent);
+  const [readyPDF, setReadyPDF] = (0,_.useState)(null);
+  const pdfFrame = (0,_.useRef)(null);
+  const lastCount = x.length % Cs;
+  const partialNote = !lastCount ? "" : "最後一頁有 " + lastCount + " 張，" +
+    (lastCount <= 2 ? "下半頁會留白。" : "右下角會留白。");
+  function pdfLoaded(event) {
+    // A viewer may restrict scripting even when inline viewing is enabled.
+    const el = event.currentTarget;
+    if (el !== pdfFrame.current || el.src !== pdfLink) return;
+    try {
+      if (typeof el.contentWindow?.print === "function") setReadyPDF(pdfLink);
+    } catch {
+      setReadyPDF(null);
+    }
+  }
+  function printFixedPDF() {
+    // Print only the prepared PDF, never the app, its scroll position or footer.
+    const el = pdfFrame.current;
+    try {
+      if (!pdfLink || readyPDF !== pdfLink || el?.src !== pdfLink) throw Error("PDF not ready");
+      el.contentWindow.print();
+      setPrintNote("若沒有出現列印視窗，請開啟 PDF，再按 " + shortcut + " 列印。");
+    } catch {
+      setReadyPDF(null);
+      setPrintNote("請按「開啟 PDF 列印」，在 PDF 畫面按 " + shortcut + "。");
+    }
+  }
   function printActions() {
     return (0,V.jsxs)("div",{className:"print-actions",children:[
       pdfLink ? (0,V.jsxs)("div",{className:"pdf-actions",children:[
@@ -98,7 +114,11 @@ function Ts(){
           children:"下載 PDF"})
       ]}) : (0,V.jsx)("p",{role:"status",className:"dialog-note",
         children:pdfLink===null?"正在準備 PDF…":"無法建立 PDF，請減少一次選取的張數再試。"}),
-      !mobilePrint && (0,V.jsxs)("button",{type:"button",className:"btn native-print",onClick:D,
+      m && canEmbed && pdfLink && (0,V.jsx)("iframe",{title:"A4 列印檔案",className:"pdf-print-frame",
+        "aria-hidden":true,tabIndex:-1,ref:pdfFrame,src:pdfLink,onLoad:pdfLoaded,
+        onError:()=>setReadyPDF(null)},pdfLink),
+      canEmbed && pdfLink && readyPDF===pdfLink && (0,V.jsxs)("button",{
+        type:"button",className:"btn native-print",onClick:printFixedPDF,
         children:[(0,V.jsx)(N,{size:18}),"開啟列印視窗"]}),
       printNote && (0,V.jsx)("p",{role:"status",className:"print-feedback",children:printNote})
     ]});
@@ -147,7 +167,7 @@ function Ts(){
       (0,V.jsx)("p",{id:"margin-help",children:wideMargins?"已預留更多進紙空間":"試印時若照片邊緣被切到，請開啟"})
     ]}),
     (0,V.jsx)(ti,{id:"wide-margins","aria-describedby":"margin-help",checked:wideMargins,onCheckedChange:setWideMargins})
-  ]}),(0,V.jsxs)(`div`,{className:`setting-row`,children:[(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`label`,{htmlFor:`fill`,children:`填滿相框`}),(0,V.jsx)(`p`,{children:n?`置中裁切，請確認人物沒有被切到`:`完整保留照片，比例不同時留白`})]}),(0,V.jsx)(ti,{id:`fill`,checked:n,onCheckedChange:r})]}),(0,V.jsxs)(`div`,{className:`setting-row`,children:[(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`label`,{htmlFor:`guides`,children:square?"正方形裁切線":"十字裁切線"}),(0,V.jsx)(`p`,{children:square?"標示外圍和中線，方便裁成 10 公分正方形":"只在紙張正中間標示橫線和直線"})]}),(0,V.jsx)(ti,{id:`guides`,checked:i,onCheckedChange:a})]})]})]}),(0,V.jsxs)(`section`,{className:`preview-area`,"aria-label":`A4 排版預覽`,children:[(0,V.jsxs)(`div`,{className:`preview-heading`,children:[(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`span`,{className:`live-dot`}),(0,V.jsx)(`h2`,{children:`列印預覽`}),(0,V.jsx)(`span`,{children:`與列印使用相同版面`})]}),(0,V.jsx)(`span`,{className:`paper-tag`,children:`A4 · 橫式`})]}),(0,V.jsxs)(`div`,{className:`preview-desk`,children:[(0,V.jsx)(`div`,{className:`ruler`,children:(0,V.jsx)(`span`,{children:`297 mm`})}),S.length?S.map((e,t)=>(0,V.jsxs)(`div`,{className:`page-preview`,children:[F(e),(0,V.jsxs)(`div`,{className:`page-footer`,children:[(0,V.jsxs)(`span`,{children:[`第 `,t+1,` 頁 / 共 `,S.length,` 頁`]}),(0,V.jsxs)(`span`,{children:[e.length,` 張照片`]})]})]},t)):(0,V.jsxs)(`div`,{className:`page-preview`,children:[F([],!0),(0,V.jsxs)(`div`,{className:`empty-caption`,children:[(0,V.jsx)(ne,{size:17}),e.length?`勾選照片，即可產生列印版面`:`一次可加入多張照片，超過 4 張自動分頁`]})]})]}),(0,V.jsxs)(`div`,{className:`layout-notes`,children:[(0,V.jsxs)(`span`,{children:[(0,V.jsx)(k,{size:16}),square?"直式照片保持直向":"直式照片自動轉 90°"]}),(0,V.jsxs)(`span`,{children:[(0,V.jsx)(ae,{size:16}),square?"裁好每張 100 × 100 mm":"每張紙卡 148.5 × 105 mm"]}),(0,V.jsxs)(`span`,{children:[(0,V.jsx)(k,{size:16}),n?"置中填滿，請確認裁切範圍":"保留全圖，比例不同會留白"]})]}),C.length>0&&(0,V.jsxs)(`div`,{className:`warning`,children:[(0,V.jsx)(A,{size:19}),(0,V.jsxs)(`div`,{children:[(0,V.jsxs)(`strong`,{children:[C.length,` 張照片解析度偏低`]}),(0,V.jsx)(`p`,{children:`列印可能不夠清晰，建議使用原始照片。`}),(0,V.jsxs)(`details`,{children:[(0,V.jsx)(`summary`,{children:`查看照片名稱`}),C.map(e=>(0,V.jsx)(`p`,{children:e.name},e.id))]})]})]}),u.length>0&&(0,V.jsxs)(`div`,{className:`warning`,role:`alert`,children:[(0,V.jsx)(A,{size:19}),(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`strong`,{children:`有些照片未能加入或列印`}),u.map((e,t)=>(0,V.jsx)(`p`,{children:e},t)),(0,V.jsx)(`p`,{children:`HEIC 照片請先匯出成 JPG。`})]})]}),(0,V.jsxs)(`div`,{className:`print-tip`,children:[(0,V.jsx)(N,{size:20}),(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`strong`,{children:square?"先裁去四周白邊，再沿正中間橫直各剪一刀":"先從中間橫剪，兩半疊齊後再從中間直剪一刀"}),(0,V.jsx)(`p`,{children:(square?"左右各裁掉 48.5 mm，上下各裁掉 5 mm。":frame.border+"。")+"請開啟 PDF，以 A4 橫向、100% 實際大小試印一頁。"})]})]})]})]}),(0,V.jsxs)(`footer`,{className:`bottom-bar`,children:[(0,V.jsx)(`p`,{"aria-live":`polite`,children:o?c:x.length?(0,V.jsxs)(V.Fragment,{children:[(0,V.jsx)(`strong`,{children:x.length}),` 張照片 `,(0,V.jsx)(`span`,{children:`→`}),` `,(0,V.jsx)(`strong`,{children:S.length}),` 張 A4 紙`]}):`準備好了，從加入第一張照片開始。`}),(0,V.jsx)(`span`,{children:`照片框 ${frame.size}`})]})]})]}),(0,V.jsx)(`div`,{className:`print-pages`,children:S.map((e,t)=>(0,V.jsx)(`div`,{className:`printed-page`,children:F(e)},t))}),(0,V.jsx)(_s,{open:m,onOpenChange:h,children:(0,V.jsxs)(bs,{className:`print-dialog`,children:[(0,V.jsx)(xs,{children:`列印或下載 A4 PDF`}),(0,V.jsxs)(Ss,{children:[`已排好 `,x.length,` 張照片，共 `,S.length,` 頁。`,mobilePrint?"請先開啟 PDF，再從選單列印。iPhone 或 iPad 請點「分享」→「列印」。":"建議先開啟 PDF 再列印，可避免照片跨頁。若沒有跳出列印視窗，請直接下載 PDF。"]}),printActions(),(0,V.jsxs)(`dl`,{className:`print-checklist`,children:[(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`dt`,{children:`紙張 / 方向`}),(0,V.jsx)(`dd`,{children:`A4 / 橫向`})]}),(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`dt`,{children:`比例`}),(0,V.jsx)(`dd`,{children:`100% 或實際大小`})]}),(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`dt`,{children:`版面配置`}),(0,V.jsx)(`dd`,{children:`每張紙印 1 頁 PDF`})]}),!mobilePrint&&(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`dt`,{children:`直接列印網頁`}),(0,V.jsx)(`dd`,{children:`邊界選「無」，關閉頁首頁尾`})]})]}),(0,V.jsx)(`p`,{className:`dialog-note`,children:`照片框 ${frame.size}，${frame.border}。請勿選「符合頁面」或無邊界放大。`+(square?"請先試印一頁，量一下每格的邊長是否為 10 公分。":"請先試印一頁，確認四邊都印得完整。")}),n&&(0,V.jsx)(`p`,{className:`warning-text`,children:`已啟用填滿裁切，請確認所有照片的人物都完整。`}),C.length>0&&(0,V.jsxs)(`p`,{className:`warning-text`,children:[`有 `,C.length,` 張照片解析度偏低。`]})]})})]})}
+  ]}),(0,V.jsxs)(`div`,{className:`setting-row`,children:[(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`label`,{htmlFor:`fill`,children:`填滿相框`}),(0,V.jsx)(`p`,{children:n?`置中裁切，請確認人物沒有被切到`:`完整保留照片，比例不同時留白`})]}),(0,V.jsx)(ti,{id:`fill`,checked:n,onCheckedChange:r})]}),(0,V.jsxs)(`div`,{className:`setting-row`,children:[(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`label`,{htmlFor:`guides`,children:square?"正方形裁切線":"十字裁切線"}),(0,V.jsx)(`p`,{children:square?"標示外圍和中線，方便裁成 10 公分正方形":"只在紙張正中間標示橫線和直線"})]}),(0,V.jsx)(ti,{id:`guides`,checked:i,onCheckedChange:a})]})]})]}),(0,V.jsxs)(`section`,{className:`preview-area`,"aria-label":`A4 排版預覽`,children:[(0,V.jsxs)(`div`,{className:`preview-heading`,children:[(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`span`,{className:`live-dot`}),(0,V.jsx)(`h2`,{children:`列印預覽`}),(0,V.jsx)(`span`,{children:`與列印使用相同版面`})]}),(0,V.jsx)(`span`,{className:`paper-tag`,children:`A4 · 橫式`})]}),(0,V.jsxs)(`div`,{className:`preview-desk`,children:[(0,V.jsx)(`div`,{className:`ruler`,children:(0,V.jsx)(`span`,{children:`297 mm`})}),S.length?S.map((e,t)=>(0,V.jsxs)(`div`,{className:`page-preview`,children:[F(e),(0,V.jsxs)(`div`,{className:`page-footer`,children:[(0,V.jsxs)(`span`,{children:[`第 `,t+1,` 頁 / 共 `,S.length,` 頁`]}),(0,V.jsxs)(`span`,{children:[e.length,` 張照片`]})]})]},t)):(0,V.jsxs)(`div`,{className:`page-preview`,children:[F([],!0),(0,V.jsxs)(`div`,{className:`empty-caption`,children:[(0,V.jsx)(ne,{size:17}),e.length?`勾選照片，即可產生列印版面`:`一次可加入多張照片，超過 4 張自動分頁`]})]})]}),(0,V.jsxs)(`div`,{className:`layout-notes`,children:[(0,V.jsxs)(`span`,{children:[(0,V.jsx)(k,{size:16}),square?"直式照片保持直向":"直式照片自動轉 90°"]}),(0,V.jsxs)(`span`,{children:[(0,V.jsx)(ae,{size:16}),square?"裁好每張 100 × 100 mm":"每張紙卡 148.5 × 105 mm"]}),(0,V.jsxs)(`span`,{children:[(0,V.jsx)(k,{size:16}),n?"置中填滿，請確認裁切範圍":"保留全圖，比例不同會留白"]})]}),C.length>0&&(0,V.jsxs)(`div`,{className:`warning`,children:[(0,V.jsx)(A,{size:19}),(0,V.jsxs)(`div`,{children:[(0,V.jsxs)(`strong`,{children:[C.length,` 張照片解析度偏低`]}),(0,V.jsx)(`p`,{children:`列印可能不夠清晰，建議使用原始照片。`}),(0,V.jsxs)(`details`,{children:[(0,V.jsx)(`summary`,{children:`查看照片名稱`}),C.map(e=>(0,V.jsx)(`p`,{children:e.name},e.id))]})]})]}),u.length>0&&(0,V.jsxs)(`div`,{className:`warning`,role:`alert`,children:[(0,V.jsx)(A,{size:19}),(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`strong`,{children:`有些照片未能加入或列印`}),u.map((e,t)=>(0,V.jsx)(`p`,{children:e},t)),(0,V.jsx)(`p`,{children:`HEIC 照片請先匯出成 JPG。`})]})]}),(0,V.jsxs)(`div`,{className:`print-tip`,children:[(0,V.jsx)(N,{size:20}),(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`strong`,{children:square?"先裁去四周白邊，再沿正中間橫直各剪一刀":"先從中間橫剪，兩半疊齊後再從中間直剪一刀"}),(0,V.jsx)(`p`,{children:(square?"左右各裁掉 48.5 mm，上下各裁掉 5 mm。":frame.border+"。")+"請開啟 PDF，以 A4 橫向、100% 實際大小試印一頁。"})]})]})]})]}),(0,V.jsxs)(`footer`,{className:`bottom-bar`,children:[(0,V.jsx)(`p`,{"aria-live":`polite`,children:o?c:x.length?(0,V.jsxs)(V.Fragment,{children:[(0,V.jsx)(`strong`,{children:x.length}),` 張照片 `,(0,V.jsx)(`span`,{children:`→`}),` `,(0,V.jsx)(`strong`,{children:S.length}),` 張 A4 紙`]}):`準備好了，從加入第一張照片開始。`}),(0,V.jsx)(`span`,{children:`照片框 ${frame.size}`})]})]})]}),(0,V.jsx)(`div`,{className:`print-pages`,children:S.map((e,t)=>(0,V.jsx)(`div`,{className:`printed-page`,children:F(e)},t))}),(0,V.jsx)(_s,{open:m,onOpenChange:h,children:(0,V.jsxs)(bs,{className:`print-dialog`,children:[(0,V.jsx)(xs,{children:`列印或下載 A4 PDF`}),(0,V.jsxs)(Ss,{children:[`已排好 `,x.length,` 張照片，共 `,S.length,` 頁。`,partialNote,(0,V.jsx)("br",{}),mobilePrint?"請先開啟 PDF，再從選單列印。iPhone 或 iPad 請點「分享」→「列印」。":"按「開啟 PDF 列印」，再於 PDF 畫面按 "+shortcut+"。若未開啟，請下載 PDF 後列印。"]}),printActions(),(0,V.jsxs)(`dl`,{className:`print-checklist`,children:[(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`dt`,{children:`紙張 / 方向`}),(0,V.jsx)(`dd`,{children:`A4 / 橫向`})]}),(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`dt`,{children:`比例`}),(0,V.jsx)(`dd`,{children:`100% 或實際大小`})]}),(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`dt`,{children:`版面配置`}),(0,V.jsx)(`dd`,{children:`每張紙印 1 頁 PDF`})]}),!mobilePrint&&(0,V.jsxs)(`div`,{children:[(0,V.jsx)(`dt`,{children:`若看到網頁選項`}),(0,V.jsx)(`dd`,{children:`取消勾選「列印標頭和註腳」`})]})]}),(0,V.jsx)(`p`,{className:`dialog-note`,children:`照片框 ${frame.size}，${frame.border}。請勿選「符合頁面」或無邊界放大。`+(square?"請先試印一頁，量一下每格的邊長是否為 10 公分。":"請先試印一頁，確認四邊都印得完整。")}),n&&(0,V.jsx)(`p`,{className:`warning-text`,children:`已啟用填滿裁切，請確認所有照片的人物都完整。`}),C.length>0&&(0,V.jsxs)(`p`,{className:`warning-text`,children:[`有 `,C.length,` 張照片解析度偏低。`]})]})})]})}
 function PhotoPrintPage() {
   return (0,V.jsxs)(V.Fragment, {children: [
     (0,V.jsx)("div", {className:"official-tool-nav",children:

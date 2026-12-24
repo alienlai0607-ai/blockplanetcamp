@@ -110,6 +110,18 @@
     height: 210mm;
   }
 }
+/* Keep the optional desktop PDF viewer mounted while the dialog is open. */
+.pdf-print-frame {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+}
+.print-checklist dd { text-align: right; }
 /* Both outputs remain reachable on short mobile viewports. */
 .print-dialog {
   max-height: calc(100vh - 32px);
@@ -139,12 +151,21 @@
   .pdf-actions .btn { font-size: 14px; }
 }
 @media print {
-  html, body, #root {
+  /* Also neutralize modal scroll locking for File > Print on the web page. */
+  html, body, #root, .print-pages {
+    width: 297mm !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    inset: auto !important;
+    scrollbar-gutter: auto !important;
     overflow: visible !important;
     position: static !important;
     height: auto !important;
     max-height: none !important;
     transform: none !important;
   }
-  .print-dialog, .print-actions { display: none !important; }
+  .print-dialog, .print-actions, .pdf-print-frame { display: none !important; }
 }
